@@ -1,11 +1,12 @@
 # Apresentação: "Zzzz… é Aedes?"
 
-Versão **para leigos** (24 slides), atualizada para o caderno enxuto, que guarda só a dupla campeã. Conta a história do projeto sem entrar em código. Pouco texto por slide, uma ideia por vez, e animações: o mosquito voando, o zumbido como onda, o som virando imagem, os exemplos entrando na "máquina", os dois especialistas, números que contam e gráficos que crescem. Há botões para ouvir sons sintéticos (um zumbido, um enxame e um apito).
+34 slides, atualizados para o caderno enxuto, que guarda só a dupla campeã. Os slides 1 a 20 contam a história **para leigos**, sem código: pouco texto por slide, uma ideia por vez, e animações (o mosquito voando, o zumbido como onda, o som virando imagem, os exemplos entrando na "máquina", os dois especialistas, números que contam e gráficos que crescem). Os slides 21 a 31 são a **parte técnica**, feita para a pós-graduação em computação científica voltada à indústria: rótulos, representação, calibração, o artigo de referência do estágio 1 (VecNet), as duas redes, treino, validação, métricas, reprodutibilidade e uso em campo. Os slides 32 a 34 fecham (o que falta, referências e conclusão). Há botões para ouvir sons sintéticos (um zumbido, um enxame e um apito).
 
 - `Apresentacao_Mosquito_Interpretabilidade.html`: versão animada e autocontida. Abra no navegador; setas ou clique para avançar, `f` para tela cheia. Nos slides 6, 10, 16, 18 e 20 o conteúdo aparece **em passos**, um a cada clique (há um aviso "clique ▸" no canto).
 - `Apresentacao_Mosquito_Interpretabilidade.pdf`: versão estática, com tudo já revelado.
 - `videos/`: os vídeos usados nos slides (ver abaixo).
 - `fotos/`: as fotos do laboratório usadas nos slides 12 a 14, já recortadas e comprimidas.
+- `artigos/`: a primeira página do artigo de referência do estágio 1, usada no slide 25 (ver abaixo).
 
 As versões anteriores continuam no histórico do Git: a versão para leigos que acompanhava o caderno completo (23 slides, commit `baa72ef`) e a versão técnica (30 slides, com modelos, métricas e código, commit `4cab181`).
 
@@ -26,6 +27,10 @@ Os quatro vídeos (`videos/`) vêm de Mukundarajan H., Hol F. J. H., Castillo E.
 
 Os slides 12 a 14 usam dez fotos e um vídeo curto feitos no laboratório durante as gravações: a bancada, os potes da criação, o aspirador, os mosquitos adormecidos no frio, a armadilha (uma garrafa cortada com o Arduino dentro) e o computador gravando. Duas fotos mostram a data na tela do computador (05/11/2026 e 21/10/2026); o vídeo é de 05/11/2026. As fotos foram **recortadas para não mostrar o rosto de ninguém**, porque este repositório é público. O vídeo `videos/armadilha_arduino.mp4` está sem som.
 
+## Artigo de referência
+
+O slide 25 mostra a primeira página de Campos S., Khandelwal D., Nagaraj S. C., Nugen F., Todeschini A. *Deep Learning-Based Acoustic Mosquito Detection in Noisy Conditions Using Trainable Kernels and Augmentations*. **ACM Multimedia (MM ’22)**, Lisboa, 2022, [doi:10.1145/3503161.3551586](https://doi.org/10.1145/3503161.3551586), na versão do arXiv ([arXiv:2207.13843v2](https://arxiv.org/abs/2207.13843v2)). A página impressa traz a licença **Creative Commons BY-NC 4.0**, e o arXiv lista a versão como CC BY 4.0. A imagem (`artigos/vecnet_pagina1.jpg`) é a página 1 renderizada a 170 dpi, com as margens aparadas. No artigo, Sean Campos e Devesh Khandelwal têm contribuição igual, e Campos aparece primeiro (os metadados do arXiv invertem a ordem). O slide diz o que o artigo propõe e o que ficou no nosso estágio 1, a ConvNeXt 2D sobre o espectrograma. Não atribui ao artigo nenhum número nosso.
+
 ## Como a apresentação se liga ao caderno
 
 | Slides | Assunto | Seção do caderno |
@@ -42,10 +47,23 @@ Os slides 12 a 14 usam dez fotos e um vídeo curto feitos no laboratório durant
 | 18 | truque 3: 30/09 segundo a segundo, com o gabarito automático (26 segundos de "ruído"), o de quem ouviu e a resposta da máquina com 30/09 fora do estudo (aviso em 86 dos 87 segundos de Aedes, até em 21 dos 22 "ruídos" do gabarito automático) | §3 e §6 |
 | 19 | resultado no Arduino: 88% (87,6%) dos segundos de Aedes viram aviso, contra 1 em 215 do ruído e 1 em 96 do outro mosquito; por dia, 80%, 93% e 99% | §6 |
 | 20 | 17/11 segundo a segundo: armadilha vazia, 0 aviso em 198 segundos; varredura de tom puro, 5 em 129 | §6 e §7 |
-| 22 | o que falta | §8 |
+| 21 | parte técnica, visão geral do detector em cascata: STFT, Mel e dB → C2 → ConvNeXt 2D; 80 atributos → C2 → CNN 1D; regra p_m > 0,5 e p_a > t_d | §1 a §7 |
+| 22 | rótulos automáticos por soma harmônica (FFT de 8.192 pontos, f0 de 380 a 760 Hz, limiares de 12 e 8 dB); 07/11 pela linha de 1,10–1,35 kHz; 30/09 de ouvido | §3 |
+| 23 | espectrograma Log-Mel (Hann de 512, salto de 128, 32 filtros Mel de 80 Hz a 4 kHz, imagem 32 × 63) e os 80 atributos (5 medidas × 16 faixas) | §2 e §4 |
+| 24 | calibração C2: (x − µ_s) / σ_s, com µ e σ do ruído da sessão (Arduino) ou balanceados por classe (base pública) | §4, §5 e §7 |
+| 25 | o artigo de referência do estágio 1 (VecNet, ACM MM 2022): a primeira página, o que ele propõe e o que ficou no nosso estágio 1 | artigo (ver acima) e §4 |
+| 26 | estágio 1: ConvNeXt 2D compacto (85.113 parâmetros), as formas dos tensores e o bloco | §2 e §4 |
+| 27 | estágio 2: CNN 1D sobre 5 × 16 (9.889 parâmetros) | §5 |
+| 28 | treino: AdamW, épocas, equilíbrio por fonte, enxames e tons sintéticos, *label smoothing* e a perda | §4 e §5 |
+| 29 | validação: um dia de fora (4 rodadas), limite t_d aninhado (6 pares, teto de 2%), bootstrap em blocos de 10 s e os 5 critérios | §4, §5 e §6 |
+| 30 | métricas: matriz de confusão (205/9/1, 20/75/1 e 19/46/461), detecção, alarme falso, AUROC e acurácia balanceada | §6 |
+| 31 | reprodutibilidade (ambiente, sementes, caches, 33 treinos por estágio, 3,3 min para o modelo de campo) e uso em campo com `prever_wav_arduino` | §1, §7 e §8 |
+| 32 | o que falta | §8 |
+
+Na parte técnica, os hiperparâmetros vêm do código do caderno. As contas derivadas dele foram conferidas pela aritmética do próprio código: as formas dos tensores, os 33 treinos por estágio e os cerca de 95 mil parâmetros treináveis. As contagens de parâmetros batem com as que o caderno imprime. O espectro do slide 22 e as curvas do slide 24 são ilustrações, e os slides dizem isso.
 
 As sequências segundo a segundo dos slides 18 e 20 foram recalculadas a partir das notas que o caderno guarda (`cache_notebook/principal_e1_e2.json`), com a mesma regra de decisão da §6, e os totais batem com as tabelas do caderno (461/526, 1/215, 1/96, 0/198 e 5/129). O gabarito automático de 30/09 é a regra da §3 (`separar_janelas`), que o caderno ainda calcula antes de trocar pelo rótulo de quem ouviu.
 
-Em relação à versão anterior, saíram os slides apoiados em seções que o caderno enxuto não tem mais: o resultado na base pública (de cada 100 avisos, 76 eram Aedes; de cada 100 Aedes, 52 avisados; antigas §11 e §12), a importância de cada faixa do som (antiga §15) e a escada 54% → 62% → 69% → 81% do Arduino (antigas §19.16 a §19.19).
+Em relação à versão anterior, saíram os slides apoiados em seções que o caderno enxuto não tem mais: o resultado na base pública (de cada 100 avisos, 76 eram Aedes; de cada 100 Aedes, 52 avisados; antigas §11 e §12), a importância de cada faixa do som (antiga §15) e a escada 54% → 62% → 69% → 81% do Arduino (antigas §19.16 a §19.19). O slide sobre os assistentes de IA (LLMs) também saiu, a pedido do autor.
 
-**Limites** (detalhados na §8 do caderno e ditos nos slides 19 e 22): todos os números vêm dos mesmos 4 dias usados no desenvolvimento. A validação aninhada protege o limite do aviso de cada dia (`t_d`), mas não a escolha da arquitetura, da grade de limites nem do teto de 2%. Toda a classe "outro mosquito" do Arduino vem de uma única gravação (07/11), e o limite para uso em campo é baixo (`p_a > 0,05`). Cada sessão nova precisa gravar alguns segundos de armadilha vazia, em arquivo separado, para a calibração. Falta um teste às cegas num dia novo, de preferência com outra espécie na mesma armadilha.
+**Limites** (detalhados na §8 do caderno e ditos nos slides 19 e 32): todos os números vêm dos mesmos 4 dias usados no desenvolvimento. A validação aninhada protege o limite do aviso de cada dia (`t_d`), mas não a escolha da arquitetura, da grade de limites nem do teto de 2%. Toda a classe "outro mosquito" do Arduino vem de uma única gravação (07/11), e o limite para uso em campo é baixo (`p_a > 0,05`). Cada sessão nova precisa gravar alguns segundos de armadilha vazia, em arquivo separado, para a calibração. Falta um teste às cegas num dia novo, de preferência com outra espécie na mesma armadilha.
