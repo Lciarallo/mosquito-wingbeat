@@ -824,12 +824,13 @@ body.static .slide{transform:none;transition:none}
     <p class="rise" style="--d:2;font-size:32px;line-height:1.3;color:#d8d1bf;margin-top:16px">Um detector em cascata: o estágio 2 só decide quando o estágio 1 diz que há mosquito.</p>
   </div>
   <svg class="abs rise" style="--d:3;left:120px;top:330px" width="1680" height="470" viewBox="0 0 1680 470" id="pipeSvg"></svg>
-  <div class="termos rise" style="--d:5;top:842px;--n:5"><b>o que quer dizer</b><dl>
+  <div class="termos rise" style="--d:5;top:818px;--n:6"><b>o que quer dizer</b><dl>
     <div><dt>STFT</dt><dd>a transformada de Fourier em trechos curtos do som: mostra quanta energia cada frequência tem a cada instante.</dd></div>
     <div><dt>Mel e dB</dt><dd>Mel agrupa as frequências como o ouvido humano; dB mede a intensidade em escala logarítmica.</dd></div>
     <div><dt>C2</dt><dd>calibração: os números de cada sessão são medidos em relação ao ruído da própria armadilha.</dd></div>
     <div><dt>ConvNeXt e CNN</dt><dd>redes neurais convolucionais, que aprendem filtros para reconhecer padrões; os parâmetros são os números ajustados no treino.</dd></div>
-    <div><dt>p<sub>m</sub>, p<sub>a</sub> e t<sub>d</sub></dt><dd>a nota de 0 a 1 para “tem mosquito”, a nota para “é Aedes” e o limite que a nota de Aedes precisa passar.</dd></div>
+    <div><dt>p<sub>m</sub> e p<sub>a</sub></dt><dd>as notas de 0 a 1 para “tem mosquito” (estágio 1) e “é Aedes” (estágio 2).</dd></div>
+    <div><dt>t<sub>d</sub></dt><dd>o corte de p<sub>a</sub>: só há alarme de Aedes se p<sub>a</sub> passar dele. O d é o dia de prova, que o corte nunca vê (slide 30). Em campo, 0,05.</dd></div>
   </dl></div>
   <div class="foot"><span>3 sementes por estágio, com a média das notas · em campo: prever_wav_arduino(wav, armadilha vazia) · caderno §1 a §7</span><span class="pn"></span></div>
 </section>
@@ -1038,9 +1039,48 @@ body.static .slide{transform:none;transition:none}
   <div class="foot"><span><svg><use href="#mini"/></svg>funções treinar_e1 e treinar_cnn_e2 · treino na GPU AMD (PyTorch com ROCm) · caderno §4 e §5</span><span class="pn"></span></div>
 </section>
 
-<!-- ============ 29 · TÉCNICA: VALIDAÇÃO ============ -->
+<!-- ============ 29 · TÉCNICA: FICHA TÉCNICA DAS REDES ============ -->
+<section class="slide" data-title="Técnica: ficha técnica das redes">
+  <div class="kicker rise">técnica 7 · as redes, camada por camada</div>
+  <h2 class="rise" style="--d:1">Ficha técnica <span class="hl">das redes</span></h2>
+  <div class="card rise abs tab compacto" style="--d:2;left:120px;top:240px;width:1010px;padding:2px 22px 6px;font-size:20px;grid-template-columns:1fr 190px 120px">
+    <div class="th" style="color:#8a6d1d;font-size:24px">Estágio 1 · ConvNeXt 2D</div><div class="th" style="font-size:24px">saída</div><div class="th" style="font-size:24px;text-align:right">parâm.</div>
+    <div>entrada: Log-Mel calibrado (C2)</div><div class="mono">1 × 32 × 63</div><div class="muted" style="text-align:right">—</div>
+    <div>Conv 3×3 (1→24) + GN + bloco · MaxPool 2</div><div class="mono">24 × 16 × 31</div><div style="text-align:right">4.536</div>
+    <div>Conv 3×3 (24→48) + GN + bloco · MaxPool 2</div><div class="mono">48 × 8 × 15</div><div style="text-align:right">25.920</div>
+    <div>Conv 3×3 (48→64) + GN + bloco</div><div class="mono">64 × 8 × 15</div><div style="text-align:right">54.528</div>
+    <div>média ‖ máximo · Dropout 0,35 · Linear 128→1</div><div class="mono">1 (p<sub>m</sub>)</div><div style="text-align:right">129</div>
+    <div style="grid-column:span 2;font-weight:700;border-bottom:none">total · 720 passos por treino (30 épocas × 24 lotes de 64)</div><div style="text-align:right;font-weight:700">85.113</div>
+  </div>
+  <div class="card rise abs tab compacto" style="--d:3;left:1150px;top:240px;width:650px;padding:2px 22px 6px;font-size:20px;grid-template-columns:1fr 120px 80px">
+    <div class="th teal" style="font-size:24px">Estágio 2 · CNN 1D</div><div class="th" style="font-size:24px">saída</div><div class="th" style="font-size:24px;text-align:right">parâm.</div>
+    <div>entrada: 80 atributos (C2)</div><div class="mono">5 × 16</div><div class="muted" style="text-align:right">—</div>
+    <div>Conv1d k3 (5→32), ReLU</div><div class="mono">32 × 16</div><div style="text-align:right">512</div>
+    <div>Conv1d k3 (32→32), ReLU, MaxPool 2</div><div class="mono">32 × 8</div><div style="text-align:right">3.104</div>
+    <div>Conv1d k3 (32→64), ReLU, máx. global</div><div class="mono">64</div><div style="text-align:right">6.208</div>
+    <div>Dropout 0,3 · Linear 64→1</div><div class="mono">1 (p<sub>a</sub>)</div><div style="text-align:right">65</div>
+    <div style="grid-column:span 2;font-weight:700;border-bottom:none">total · taxa de aprendizado fixa, 32 bits</div><div style="text-align:right;font-weight:700">9.889</div>
+  </div>
+  <p class="rise abs" style="--d:4;left:130px;top:612px;width:1660px;font-size:20px;color:var(--ink2)"><b>bloco ConvNeXt:</b> DW 5×5 → GN → 1×1 (C→3C) → GELU → 1×1 (3C→C), × γ (começa em 0,1) + atalho residual · formas: canais × faixas × instantes</p>
+  <div class="card rise abs" style="--d:5;left:120px;top:668px;width:1680px;padding:12px 26px;background:#fdf3d8;display:grid;grid-template-columns:repeat(4,1fr);gap:4px 28px;font-size:20px;line-height:1.35;color:var(--ink)">
+    <div><b class="red">treino</b><br>a base pública inteira e 3 dos 4 dias do Arduino</div>
+    <div><b class="red">teste</b><br>o dia que ficou de fora (4 rodadas) e o 17/11, que nenhuma rede viu</div>
+    <div><b class="red">validação</b><br>só para escolher o t<sub>d</sub>, dentro dos dias de treino (slide 30)</div>
+    <div><b class="red">early stopping</b><br>não há: o número de épocas é fixo e fica a rede da última época</div>
+  </div>
+  <div class="termos rise" style="--d:6;top:860px;--n:5"><b>o que quer dizer</b><dl>
+    <div><dt>saída</dt><dd>o formato do que sai da camada: quantos mapas (canais) e de que tamanho.</dd></div>
+    <div><dt>DW 5×5 e 1×1</dt><dd>DW: um filtro 5×5 para cada canal, sozinho; 1×1: mistura os canais num mesmo ponto.</dd></div>
+    <div><dt>passo</dt><dd>um ajuste dos pesos, feito depois de cada lote.</dd></div>
+    <div><dt>treino, validação e teste</dt><dd>treino ajusta os pesos; validação escolhe ajustes (aqui, só o t<sub>d</sub>); teste mede em dados nunca vistos.</dd></div>
+    <div><dt>early stopping</dt><dd>parar o treino quando a validação piora; aqui não se usa.</dd></div>
+  </dl></div>
+  <div class="foot"><span><svg><use href="#mini"/></svg>classes ConvNeXtEstagio1 e CNN1DEstagio2 · parâmetros conferidos com o que o caderno imprime · caderno §4 e §5</span><span class="pn"></span></div>
+</section>
+
+<!-- ============ 30 · TÉCNICA: VALIDAÇÃO ============ -->
 <section class="slide" data-title="Técnica: validação aninhada e bootstrap">
-  <div class="kicker rise">técnica 7 · a validação</div>
+  <div class="kicker rise">técnica 8 · a validação</div>
   <h2 class="rise" style="--d:1">Validação: <span class="hl">um dia de fora</span>, e outro dentro dele</h2>
   <div class="card rise abs" style="--d:2;left:120px;top:258px;width:920px;padding:14px 22px 4px">
     <svg width="876" height="340" viewBox="0 0 876 356" id="lodoSvg"></svg>
@@ -1078,9 +1118,9 @@ body.static .slide{transform:none;transition:none}
   <div class="foot"><span><svg><use href="#mini"/></svg>17/11 só vê redes treinadas com os 4 dias · funções escolher_corte e medidas · caderno §4, §5 e §6</span><span class="pn"></span></div>
 </section>
 
-<!-- ============ 30 · TÉCNICA: MÉTRICAS ============ -->
+<!-- ============ 31 · TÉCNICA: MÉTRICAS ============ -->
 <section class="slide" data-title="Técnica: métricas e matriz de confusão">
-  <div class="kicker rise">técnica 8 · as métricas</div>
+  <div class="kicker rise">técnica 9 · as métricas</div>
   <h2 class="rise" style="--d:1">Métricas e <span class="hl">matriz de confusão</span></h2>
   <div class="card rise abs" style="--d:2;left:120px;top:262px;width:760px;padding:12px 16px 8px">
     <svg width="728" height="500" viewBox="0 0 728 500" id="confSvg"></svg>
@@ -1096,9 +1136,9 @@ body.static .slide{transform:none;transition:none}
   <div class="foot"><span><svg><use href="#mini"/></svg>dias de fora, média de 3 sementes · as mesmas contas da Tabela 2 e da figura da §6 · caderno §6</span><span class="pn"></span></div>
 </section>
 
-<!-- ============ 31 · TÉCNICA: REPRODUTIBILIDADE E IMPLANTAÇÃO ============ -->
+<!-- ============ 32 · TÉCNICA: REPRODUTIBILIDADE E IMPLANTAÇÃO ============ -->
 <section class="slide" data-title="Técnica: reprodutibilidade e implantação">
-  <div class="kicker rise">técnica 9 · do caderno para a indústria</div>
+  <div class="kicker rise">técnica 10 · do caderno para a indústria</div>
   <h2 class="rise" style="--d:1">Reprodutível e <span class="hl">pronto para campo</span></h2>
   <div class="card rise abs" style="--d:2;left:120px;top:262px;width:800px;padding:22px 28px">
     <h3 style="font-size:32px">Reprodutível</h3>
@@ -1132,7 +1172,7 @@ body.static .slide{transform:none;transition:none}
   <div class="foot"><span><svg><use href="#mini"/></svg>README: pip install -r requirements.txt, ffmpeg no sistema e “Run All” · caderno §1, §7 e §8</span><span class="pn"></span></div>
 </section>
 
-<!-- ============ 32 · O QUE FALTA ============ -->
+<!-- ============ 33 · O QUE FALTA ============ -->
 <section class="slide" data-title="O que ainda falta">
   <div class="kicker rise">próximos passos</div>
   <h2 class="rise" style="--d:1">O que ainda <span class="hl">falta</span></h2>
@@ -1165,7 +1205,7 @@ body.static .slide{transform:none;transition:none}
   <div class="foot"><span><svg><use href="#mini"/></svg>o que falta para levar o detector a campo · caderno §8</span><span class="pn"></span></div>
 </section>
 
-<!-- ============ 33 · REFERÊNCIAS ============ -->
+<!-- ============ 34 · REFERÊNCIAS ============ -->
 <section class="slide" data-title="Referências">
   <div class="kicker rise">de onde veio tudo isso</div>
   <h2 class="rise" style="--d:1">Referências</h2>
@@ -1192,7 +1232,7 @@ body.static .slide{transform:none;transition:none}
   <div class="foot"><span><svg><use href="#mini"/></svg>Zzzz… é Aedes?</span><span class="pn"></span></div>
 </section>
 
-<!-- ============ 34 · CONCLUSÃO ============ -->
+<!-- ============ 35 · CONCLUSÃO ============ -->
 <section class="slide dark" data-title="Conclusão">
   <svg class="abs" style="left:0;top:0" width="1920" height="1080">
     <path d="M1250 1000 C1500 980 1700 900 1800 800 C1880 720 1900 650 2000 600" fill="none" stroke="#f5c84b" stroke-width="3" stroke-dasharray="4 14" opacity=".5"/>
@@ -1374,7 +1414,7 @@ const PAL=t=>{const a=[[29,36,51],[61,90,152],[47,127,134],[245,200,75],[209,69,
   el('text',{x:1660,y:495,'text-anchor':'end','font-family':'Space Grotesk','font-size':24,fill:'#8a8577'},leg,'cada quadrado = 1 segundo');
 })();
 
-/* ============ parte técnica (slides 21 a 30) ============ */
+/* ============ parte técnica (slides 21 a 32) ============ */
 const caixaT=(g,x,y,w,h,fill='#fffaf0',o={})=>el('rect',Object.assign({x,y,width:w,height:h,rx:14,fill,stroke:'#1d2433','stroke-width':3},o),g);
 const setaT=(g,x1,y1,x2,y2,o={})=>el('path',Object.assign({d:`M${x1} ${y1} L${x2} ${y2}`,stroke:'#1d2433','stroke-width':4,fill:'none','marker-end':'url(#arr)'},o),g);
 const MT=(g,x,y,t,o={})=>el('text',Object.assign({x,y,'font-family':'JetBrains Mono','font-size':20,fill:'#4a5163','text-anchor':'middle'},o),g,t);
