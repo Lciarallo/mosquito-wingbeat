@@ -4,6 +4,7 @@
 !/.gitattributes
 !/.nojekyll
 !/README.md
+!/DADOS.md
 !/requirements.txt
 !/notebooks/
 !/apresentacao/

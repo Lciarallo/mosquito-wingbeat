@@ -57,9 +57,9 @@ python -c "import torch; print(torch.version.hip, torch.cuda.is_available(), tor
 
 A última linha deve mostrar a versão do HIP, `True` e o nome da placa. Na §1.4 o caderno imprime `Configuração da GPU: AMD (ROCm): MIOpen desligado | treino em bf16`, a mesma configuração da execução original. Com GPU NVIDIA, troque o índice do `torch` por um de CUDA (por exemplo `https://download.pytorch.org/whl/cu128`); sem GPU, `pip install torch` basta (os caches deixam a execução rápida, e o retreino em CPU é lento).
 
-Os dados ficam fora do Git. Para restaurá-los localmente, siga `.dados-backup.md`: o download tem cerca de 31 GB, e baixar e extrair tudo pede cerca de 85 GB livres.
+Os dados ficam fora do Git, num dataset público no **Zenodo** ([registro 24720733](https://zenodo.org/records/24720733), DOI [10.5281/zenodo.24720733](https://doi.org/10.5281/zenodo.24720733), 2,1 GB; conteúdo, licenças e citações em [`DADOS.md`](DADOS.md)). Para baixá-los localmente, abra o caderno, mude `BAIXAR_DADOS_LOCAL` para `True` na §0.9 e rode essa célula: ela baixa em fluxo, confere o SHA-256 e extrai na pasta do projeto (é preciso o programa `zstd`).
 
-**No Google Colab:** abra o caderno, guarde nos *Secrets* do Colab um token do GitHub com o nome `GH_TOKEN` (leitura do repositório privado de dados, ver `.dados-backup.md`) e execute tudo. A primeira célula (§0.9) clona este repositório e restaura do backup, em fluxo e com o SHA-256 conferido, só os arquivos que o caderno lê.
+**No Google Colab:** clique no botão "Open in Colab" no topo e execute tudo (*Run All*). A primeira célula (§0.9) clona este repositório e baixa os dados do Zenodo, sem precisar de token.
 
 ## Ressalvas
 
