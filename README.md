@@ -11,7 +11,7 @@ Detector ternário de mosquitos pelo som para armadilhas com Arduino: dada uma g
 | Pasta / arquivo | Conteúdo |
 |---|---|
 | `notebooks/detector_ternario_treinamento_teste_aplicacao.ipynb` | **Caderno didático, para a pós-graduação, com o pipeline enxuto e completo da dupla campeã** (`ConvNeXt 2D` sem laço no Estágio 1 + `CNN 1D E2-ref` no Estágio 2, calibração `C2` pelo ruído da armadilha, corte aninhado `t_d`, avaliação e aplicação a um WAV novo). Cada seção explica a ideia, a teoria (com as fórmulas), o código e o que observar na saída; há células didáticas com figuras, exercícios, referências e um índice de termos. Roda em GPU NVIDIA (CUDA) ou AMD (ROCm), em CPU e no Google Colab. Tudo que reprovou ou era legado foi removido; o histórico experimental completo segue salvo no Git (commit `924a657` e anteriores). |
-| `apresentacao/` | Os slides ("Zzzz… é Aedes?", 20 slides para 15 minutos, HTML e PDF), em cinco partes: o problema em Florianópolis, os trabalhos anteriores e por que os números deles enganam, a trajetória do projeto, a solução final (dados, artigos, parte técnica e demonstração) e o resultado no Arduino para a vigilância. |
+| `apresentacao/` | Os slides ("Zzzz… é Aedes?", 31 slides para 15 minutos, HTML e PDF), em cinco partes: o problema em Florianópolis, os trabalhos anteriores e por que os números deles enganam, a trajetória do projeto, a solução final (dados, artigos, parte técnica e demonstração) e o resultado no Arduino para a vigilância. |
 | `data/` | Os áudios (não publicados no Git) e os metadados em `data/metadata/`. |
 | `requirements.txt` | Dependências mínimas do caderno (sem `onnxruntime`, `transformers` ou `huggingface_hub`). |
 
