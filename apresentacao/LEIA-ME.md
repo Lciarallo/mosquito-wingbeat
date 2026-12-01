@@ -64,11 +64,29 @@ Total: cerca de 14 min 45 s.
 
 ## Arquivos
 
-- `Apresentacao_Mosquito_Interpretabilidade.html`: versão animada e autocontida (1,6 MB). Abra no navegador; setas ou clique para avançar, `f` para tela cheia. Nos slides 7, 16, 18, 23 e 27 o conteúdo aparece **em passos**, um a cada clique (há um aviso "clique ▸" no canto). Os botões do slide 17 tocam sons sintéticos (um enxame e um apito).
+- `Apresentacao_Mosquito_Interpretabilidade.html`: versão animada e autocontida (2,4 MB). Abra no navegador; setas ou clique para avançar, `f` para tela cheia. Nos slides 7, 16, 18, 23 e 27 o conteúdo aparece **em passos**, um a cada clique (há um aviso "clique ▸" no canto). Os botões do slide 17 tocam sons sintéticos (um enxame e um apito).
 - `Apresentacao_Mosquito_Interpretabilidade.pdf`: versão estática dos 31 slides, com tudo já revelado. Para gerá-lo de novo, abra o HTML com `?static` no fim do endereço e imprima em PDF, ou rode `chromium --headless --no-pdf-header-footer --print-to-pdf=Apresentacao_Mosquito_Interpretabilidade.pdf "Apresentacao_Mosquito_Interpretabilidade.html?static"` nesta pasta.
 - `fotos/` e `videos/`: as fotos e o vídeo do laboratório. Esta versão usa as do slide 15 (`aspirador`, `aspirando`, `gelo`, `arduino_na_garrafa` e o vídeo `armadilha_arduino`) e a do slide 28 (`arduino_no_pote`). As outras fotos e os vídeos do artigo do eLife ficaram na versão de 53 slides.
-- `artigos/`: a primeira página do artigo VecNet, usada no slide 22.
+- `artigos/`: a primeira página do artigo VecNet, usada nos slides 21 e 22, e `artigos/primeiras_paginas/`, as miniaturas das primeiras páginas dos outros artigos citados (slides 8, 11 e 21; tabela abaixo).
 - `figuras/`: a figura da demonstração (slide 25), copiada da saída do caderno (§7).
+
+### As primeiras páginas dos artigos
+
+Cada miniatura é a página 1 do PDF publicado pelos autores ou pela revista, renderizada com `pdftoppm`. As de artigos com licença Creative Commons têm 420 px de largura. As dos preprints que estão só com a licença padrão do arXiv (sem permissão de redistribuição) têm 300 px, tamanho em que o texto não se lê: servem para identificar o trabalho citado, como uma citação. O artigo de Joelianto et al. (2024) não tem versão aberta e ficou sem miniatura.
+
+| Arquivo | Artigo | Fonte do PDF | Licença | Slides |
+|---|---|---|---|---|
+| `mukundarajan_2017.jpg` | Mukundarajan et al., *eLife* 6:e27854, 2017 | eLife | CC BY 4.0 | 21 |
+| `vasconcelos_2020.jpg` | Vasconcelos, Nunes e Gomes, *Scientific Data* 7:382, 2020 | Nature | CC BY 4.0 | 21 |
+| `kiskin_humbugdb_2021.jpg` | Kiskin et al., HumBugDB, NeurIPS 2021 | arXiv:2110.07607 | CC BY 4.0 | 21 |
+| `mosquitosong_2024.jpg` | Supratak et al., MosquitoSong+, *PLOS ONE* 19, 2024 | PLOS ONE | CC BY 4.0 | 8 |
+| `fernandes_2021.jpg` | Fernandes, Cordeiro e Recamonde-Mendoza, 2021 | arXiv:2008.09024 | licença padrão do arXiv | 8 |
+| `paim_2023.jpg` | Paim et al., 2023 | arXiv:2306.10091 | licença padrão do arXiv | 8 |
+| `drbiol_2025.jpg` | Hou, Liu, Shen e Roberts, DR-BioL, 2025 | arXiv:2510.00346 | licença padrão do arXiv | 8 |
+| `biodcase_2026.jpg` | Hou et al., BioDCASE 2026 | arXiv:2603.20118 | licença padrão do arXiv | 11 e 21 |
+| `gong_2026.jpg` | Gong et al., 2026 | arXiv:2610.09737 | licença padrão do arXiv | 11 |
+| `kapoor_narayanan_2023.jpg` | Kapoor e Narayanan, *Patterns* 4(9), 2023 (versão do arXiv) | arXiv:2207.07048 | licença padrão do arXiv | 21 |
+| `../vecnet_pagina1.jpg` | Campos et al., VecNet, ACM MM 2022 | arXiv:2207.13843v2 | CC BY-NC 4.0 | 21 e 22 |
 
 As fotos foram **recortadas para não mostrar o rosto de ninguém**, porque este repositório é público; o vídeo é de 05/11/2026 e está sem som. As referências cruzadas dentro dos slides ("slides 3 a 7") são calculadas pelo título de cada slide quando a página abre, e os desenhos de cada slide ficam protegidos: se um slide sair, a navegação continua funcionando.
 
