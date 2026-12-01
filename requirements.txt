@@ -1,6 +1,6 @@
 # Dependências do caderno notebooks/detector_ternario_treinamento_teste_aplicacao.ipynb
-# Testado com Python 3.11, NumPy 2.4, pandas 3.0, SciPy 1.17, scikit-learn 1.9, Matplotlib 3.11,
-# SoundFile 0.14 e PyTorch 2.9.1 (ROCm 6.4). Para GPU, instale o torch da sua plataforma em pytorch.org.
+# Testado localmente com Python 3.11, PyTorch 2.9.1 (ROCm 6.4) numa GPU AMD, e no Google Colab com Python 3.13,
+# PyTorch 2.14 (CUDA 13.0) numa GPU NVIDIA A100. Para GPU, instale o torch da sua plataforma em pytorch.org (ROCm ou CUDA).
 # Também é preciso o programa ffmpeg no sistema (lê os arquivos .m4a do Dryad).
 numpy>=2.0,<3
 scipy>=1.14,<2
