@@ -141,6 +141,9 @@ b,strong{font-weight:700}
 /* pulsing alert */
 .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.3s ease-in-out infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+/* radar sweep (emblema da vigilância) */
+.spin{animation:spin 4.5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 /* bars that grow when the slide opens */
 .growx{transform-origin:left center;transform:scaleX(0)}
 .slide.active .growx{animation:growx 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0) * 260ms + 500ms)}
@@ -213,6 +216,7 @@ body.static .pop{transform:rotate(var(--r,0deg))}
 body.static .draw .ln{animation:none!important;stroke-dashoffset:0}
 body.static .growx,body.static .growy{animation:none!important;transform:none}
 body.static .eq,body.static .pulse,body.static .hover{animation:none!important}
+body.static .spin{animation:none!important;transform:rotate(-40deg)}
 body.static .ring{animation:none!important;opacity:calc(.5 - var(--i,0) * .12);transform:scale(calc(.45 + var(--i,0) * .22))}
 body.static .arc{animation:none!important;opacity:.8}
 body.static .chip{animation:none!important;opacity:1;left:calc(130px + var(--k) * 62px)}
@@ -562,6 +566,25 @@ pre.sai b{color:#f2b8ae}
 <section class="slide" data-title="Como a cidade vigia o mosquito hoje">
   <div class="kicker rise">a vigilância de hoje</div>
   <h2 class="rise" style="--d:1">Como a cidade <span class="hl">vigia o mosquito</span> hoje</h2>
+  <!-- emblema ilustrativo da vigilância de Florianópolis (desenho próprio, não é o logo oficial) -->
+  <svg class="abs pop" style="--d:3;--r:3deg;left:1530px;top:26px" width="280" height="236" viewBox="0 0 300 252" aria-label="Emblema ilustrativo da Vigilância de Florianópolis">
+    <defs><clipPath id="vgClip"><circle cx="150" cy="96" r="66"/></clipPath></defs>
+    <path filter="url(#sketch)" d="M150 6 L274 32 L264 118 Q252 176 150 206 Q48 176 36 118 L26 32 Z" fill="#fffaf0" stroke="#1d2433" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="150" cy="96" r="66" fill="#e8f1f6" stroke="#1d2433" stroke-width="3"/>
+    <g clip-path="url(#vgClip)">
+      <path d="M70 40 q22 10 24 34 q-6 22 8 40 q-4 26 -12 60 L70 180 Z" fill="#e8f1e4" stroke="#1d2433" stroke-width="3"/>
+      <path d="M152 34 q16 8 13 26 q-8 12 4 24 q10 16 -2 34 q-4 16 -16 26 q-12 -8 -9 -22 q-11 -14 -2 -30 q-7 -18 3 -32 q2 -16 9 -26z" fill="#e8f1e4" stroke="#1d2433" stroke-width="3" stroke-linejoin="round"/>
+      <g class="spin" style="transform-origin:150px 96px"><path d="M150 96 L216 96 A66 66 0 0 0 197 49 Z" fill="#d1453b" opacity=".22"/><line x1="150" y1="96" x2="216" y2="96" stroke="#d1453b" stroke-width="3"/></g>
+      <g fill="#d1453b"><circle class="blink" cx="156" cy="56" r="4.5"/><circle class="blink" style="animation-delay:.35s" cx="160" cy="86" r="4.5"/><circle class="blink" style="animation-delay:.7s" cx="150" cy="112" r="4.5"/><circle class="blink" style="animation-delay:1.05s" cx="146" cy="136" r="4.5"/><circle class="blink" style="animation-delay:.5s" cx="88" cy="70" r="4.5"/><circle class="blink" style="animation-delay:.9s" cx="96" cy="130" r="4.5"/></g>
+    </g>
+    <circle class="ring" style="--i:0" cx="150" cy="96" r="66" fill="none" stroke="#2f7f86" stroke-width="3"/>
+    <circle class="ring" style="--i:1" cx="150" cy="96" r="66" fill="none" stroke="#2f7f86" stroke-width="3"/>
+    <g class="hover"><use href="#aedes" x="200" y="18" width="78" height="56"/></g>
+    <path d="M14 150 L286 150 L274 168 L286 186 L14 186 L26 168 Z" fill="#d1453b" stroke="#1d2433" stroke-width="4" stroke-linejoin="round"/>
+    <text x="150" y="178" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="25" letter-spacing="3" fill="#fff">VIGILÂNCIA</text>
+    <text x="150" y="228" text-anchor="middle" font-family="Caveat" font-size="30" fill="#1d2433">Florianópolis · SC</text>
+    <text x="150" y="248" text-anchor="middle" font-family="Caveat" font-size="19" fill="#4a5163">emblema ilustrativo</text>
+  </svg>
   <svg class="abs rise" style="--d:2;left:120px;top:250px" width="1680" height="350" viewBox="0 0 1680 350">
     <g filter="url(#sketch)">
       <rect x="10" y="20" width="330" height="200" rx="22" fill="#fffaf0" stroke="#1d2433" stroke-width="4"/>
@@ -612,6 +635,11 @@ pre.sai b{color:#f2b8ae}
     <div style="display:flex;gap:30px;align-items:baseline;margin-top:10px">
       <div><div style="font-size:66px;font-weight:700;color:var(--red);line-height:1">1.200</div><p style="font-size:23px">ovitrampas na Ilha e no continente</p></div>
       <div><div style="font-size:66px;font-weight:700;color:var(--teal);line-height:1">300 m</div><p style="font-size:23px">entre uma e outra, como pede o Ministério da Saúde</p></div>
+      <svg width="96" height="140" viewBox="0 0 96 140" style="flex:none;align-self:center" aria-label="Ovitrampas espalhadas pela Ilha e pelo continente">
+        <path d="M2 20 q16 8 18 28 q-6 20 6 36 q-4 22 -10 54 L2 138 Z" fill="#e8f1e4" stroke="#1d2433" stroke-width="2.5"/>
+        <path d="M54 8 q14 6 11 22 q-7 11 4 22 q9 15 -2 31 q-4 15 -15 24 q-10 8 -8 24 q-12 -6 -10 -22 q-10 -13 -2 -28 q-6 -17 3 -30 q2 -15 8 -23z" fill="#e8f1e4" stroke="#1d2433" stroke-width="2.5" stroke-linejoin="round"/>
+        <g fill="#d1453b"><circle class="dot" style="--i:20" cx="52" cy="22" r="4"/><circle class="dot" style="--i:30" cx="60" cy="40" r="4"/><circle class="dot" style="--i:40" cx="48" cy="52" r="4"/><circle class="dot" style="--i:50" cx="62" cy="66" r="4"/><circle class="dot" style="--i:60" cx="50" cy="80" r="4"/><circle class="dot" style="--i:70" cx="58" cy="96" r="4"/><circle class="dot" style="--i:80" cx="46" cy="108" r="4"/><circle class="dot" style="--i:90" cx="54" cy="122" r="4"/><circle class="dot" style="--i:100" cx="20" cy="40" r="4"/><circle class="dot" style="--i:110" cx="22" cy="70" r="4"/><circle class="dot" style="--i:120" cx="18" cy="100" r="4"/></g>
+      </svg>
     </div>
     <p style="font-size:23px;margin-top:6px;color:var(--ink)">Palhetas trocadas e analisadas em laboratório; <b>monitoramento mensal</b>.</p>
   </div>
