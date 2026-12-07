@@ -47,7 +47,7 @@
 | 20 | Os dados que mais ajudaram | 35 s |
 | 21 | Os artigos que mais ajudaram (o VecNet deu a arquitetura do estágio 1) | 35 s |
 | 22 | Duas perguntas, dois especialistas | 25 s |
-| 23 | Por dentro da máquina | 40 s |
+| 23 | Por dentro da máquina (do zumbido ao alarme em 4 passos: ouve, desenha o som, desconta o fundo, duas perguntas) | 40 s |
 | 24 | Demonstração: um WAV novo | 35 s |
 
 **5 · O resultado e a importância do Arduino para a vigilância sanitária** (2 min 20 s)
@@ -65,7 +65,7 @@ Total: cerca de 14 min 40 s.
 
 ## Arquivos
 
-- `Apresentacao_Mosquito_Interpretabilidade.html`: versão animada e autocontida (2,4 MB). Abra no navegador; setas ou clique para avançar, `f` para tela cheia. Nos slides 7, 16, 18, 22 e 26 o conteúdo aparece **em passos**, um a cada clique (há um aviso "clique ▸" no canto). Os botões do slide 17 tocam sons sintéticos (um enxame e um apito).
+- `Apresentacao_Mosquito_Interpretabilidade.html`: versão animada e autocontida (2,4 MB). Abra no navegador; setas ou clique para avançar, `f` para tela cheia. Nos slides 7, 16, 18, 22, 23 e 26 o conteúdo aparece **em passos**, um a cada clique (há um aviso "clique ▸" no canto). Os botões do slide 17 tocam sons sintéticos (um enxame e um apito).
 - `Apresentacao_Mosquito_Interpretabilidade.pdf`: versão estática dos 30 slides, com tudo já revelado. Para gerá-lo de novo, abra o HTML com `?static` no fim do endereço e imprima em PDF, ou rode `chromium --headless --no-pdf-header-footer --print-to-pdf=Apresentacao_Mosquito_Interpretabilidade.pdf "Apresentacao_Mosquito_Interpretabilidade.html?static"` nesta pasta.
 - `fotos/` e `videos/`: as fotos e o vídeo do laboratório. Esta versão usa as do slide 15 (`aspirador`, `aspirando`, `gelo`, `arduino_na_garrafa` e o vídeo `armadilha_arduino`) e a do slide 27 (`arduino_no_pote`). As outras fotos e os vídeos do artigo do eLife ficaram na versão de 53 slides.
 - `artigos/`: a primeira página do artigo VecNet, usada no slide 21, e `artigos/primeiras_paginas/`, as miniaturas das primeiras páginas dos outros artigos citados (slides 8, 11 e 21; tabela abaixo).
