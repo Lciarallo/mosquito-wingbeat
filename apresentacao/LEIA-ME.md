@@ -37,7 +37,7 @@
 | 15 | Do pote para a armadilha (as gravações no laboratório) | 20 s |
 | 16 | Truque 1, 10/11: ouvir a armadilha vazia | 25 s |
 | 17 | Truque 2, 10/11 e 27/11: enxames e apitos | 25 s |
-| 18 | Truque 3, 11/11: quem errou, a máquina ou o gabarito? | 30 s |
+| 18 | As bases de treino e de teste (gráfico de pontos animado: só treino, treino e teste, só teste) | 30 s |
 | 19 | Fase 2: a escada no Arduino, de 25% a 88% (o ponto atual) | 40 s |
 
 **4 · Os dados e os artigos que mais ajudaram e a demonstração da solução final** (2 min 50 s)
@@ -65,7 +65,7 @@ Total: cerca de 14 min 40 s.
 
 ## Arquivos
 
-- `Apresentacao_Mosquito_Interpretabilidade.html`: versão animada e autocontida (2,4 MB). Abra no navegador; setas ou clique para avançar, `f` para tela cheia. Nos slides 7, 16, 18, 22, 23 e 26 o conteúdo aparece **em passos**, um a cada clique (há um aviso "clique ▸" no canto). Os botões do slide 17 tocam sons sintéticos (um enxame e um apito).
+- `Apresentacao_Mosquito_Interpretabilidade.html`: versão animada e autocontida (2,4 MB). Abra no navegador; setas ou clique para avançar, `f` para tela cheia. Nos slides 7, 16, 22, 23 e 26 o conteúdo aparece **em passos**, um a cada clique (há um aviso "clique ▸" no canto). Os botões do slide 17 tocam sons sintéticos (um enxame e um apito).
 - `Apresentacao_Mosquito_Interpretabilidade.pdf`: versão estática dos 30 slides, com tudo já revelado. Para gerá-lo de novo, abra o HTML com `?static` no fim do endereço e imprima em PDF, ou rode `chromium --headless --no-pdf-header-footer --print-to-pdf=Apresentacao_Mosquito_Interpretabilidade.pdf "Apresentacao_Mosquito_Interpretabilidade.html?static"` nesta pasta.
 - `fotos/` e `videos/`: as fotos e o vídeo do laboratório. Esta versão usa as do slide 15 (`aspirador`, `aspirando`, `gelo`, `arduino_na_garrafa` e o vídeo `armadilha_arduino`) e a do slide 27 (`arduino_no_pote`). As outras fotos e os vídeos do artigo do eLife ficaram na versão de 53 slides.
 - `artigos/`: a primeira página do artigo VecNet, usada no slide 21, e `artigos/primeiras_paginas/`, as miniaturas das primeiras páginas dos outros artigos citados (slides 8, 11 e 21; tabela abaixo).
@@ -112,7 +112,8 @@ Versões anteriores no Git: 53 slides, com a parte técnica completa (commit `95
 | 10 | relatório v1 (29/09), reanálise v2 (20/10) e análise de 01/11/2026 | atalhos de fonte, de aparelho e de taxa de amostragem; duplicatas; grupos independentes; acurácia com classe rara |
 | 11 | Hou et al., arXiv:2603.20118 (Tabela V); Gong et al., arXiv:2610.09737; relatórios de 03/10, 20/10 e 01/11/2026 | o acerto "em casa" contra o acerto num lugar novo |
 | 14 | relatórios de 29/09 a 01/11/2026 | as cinco versões da fase 1 |
-| 16 a 18 | caderno §3 a §7 | calibração C2, enxames e apitos sintéticos, 30/09 segundo a segundo (aviso em 86 dos 87 segundos de *Aedes*) |
+| 16 e 17 | caderno §4 e §5 | calibração C2, enxames e apitos sintéticos |
+| 18 | caderno §2.7 e §3 | base pública do estágio 2 (5.643: Funchal 1.867 *Aedes* e 1.077 outros; Torres 300 *Aedes*; Abuzz, HumBug, MosquitoSong e UFRGS 1.973 outros e 137 ruídos; ESC-50 289 ruídos), os 4 dias do Arduino (30/09: 87 *Aedes*; 21/10: 180 *Aedes* e 63 ruídos; 05/11: 259 *Aedes* e 137 ruídos; 07/11: 96 outros e 15 ruídos) e a prova limpa de 17/11 (198 da armadilha vazia e 129 da varredura); cada ponto vale 10 exemplos, arredondado |
 | 19 | versão completa do caderno (commit `592fef0`), §19.13 a §19.24 | a escada: até 25% sem o Arduino no treino, 54%, 62% (calibração C2), 69% (enxames), 81% (30/09 de ouvido), 79% (apitos), 87,6% (ConvNeXt 2D e corte aninhado) |
 | 20 | caderno §2.7, §2.8 e §3; versão completa §19.13, §19.23 e §19.24 | os 4 dias do Arduino (849 janelas); as 5.643 gravações públicas do estágio 2 por fonte; o que atrapalhou |
 | 22 e 23 | caderno §1 a §7 | a cascata: ConvNeXt 2D (85.113 parâmetros) e CNN 1D (9.889), calibração C2 e a regra p_m > 0,5 e p_a > t_d |
@@ -121,6 +122,6 @@ Versões anteriores no Git: 53 slides, com a parte técnica completa (commit `95
 | 26 | caderno §6 e §7 | 17/11: armadilha vazia, 0 aviso em 198 segundos; varredura de tom puro, 5 em 129 |
 | 28 | ficha técnica do Arduino Nano 33 BLE Sense; caderno §7 e §8; v1 no Git (commit `8e04b88`) | 6 redes e 285 mil parâmetros (3 × 85.113 + 3 × 9.889), cerca de 285 KB em 8 bits, contra 1 MB de memória de programa e 256 KB de RAM; o classificador INT8 de 892 bytes da v1 |
 
-As sequências segundo a segundo dos slides 18 e 26 foram recalculadas a partir das notas que o caderno guarda (`cache_notebook/principal_e1_e2.json`), com a mesma regra de decisão da §6, e os totais batem com as tabelas do caderno. São ilustrações, e os slides dizem isso: as barras do slide 16, as ondas do slide 17 e os esquemas de quadradinhos do slide 9.
+A sequência segundo a segundo do slide 26 foi recalculada a partir das notas que o caderno guarda (`cache_notebook/principal_e1_e2.json`), com a mesma regra de decisão da §6, e os totais batem com as tabelas do caderno. São ilustrações, e os slides dizem isso: as barras do slide 16, as ondas do slide 17 e os esquemas de quadradinhos do slide 9.
 
 **Limites** (detalhados na §8 do caderno e resumidos no slide 25): todos os números do detector vêm dos mesmos 4 dias usados no desenvolvimento. A validação aninhada protege o limite do aviso de cada dia (`t_d`), mas não a escolha da arquitetura, da grade de limites nem do teto de 2%. Toda a classe "outro mosquito" do Arduino vem de uma única gravação (07/11), e o limite para uso em campo é baixo (`p_a > 0,05`). Hoje a placa grava e o computador decide; rodar as redes na própria placa ainda não foi testado. Falta um teste às cegas num dia novo, de preferência com outra espécie na mesma armadilha.
