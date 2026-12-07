@@ -976,9 +976,10 @@ pre.sai b{color:#f2b8ae}
   <div style="position:absolute;left:150px;top:84px;width:1620px">
     <div class="kicker rise" style="color:var(--yellow)">a solução final · por dentro</div>
     <h1 class="rise" style="--d:1;font-size:92px;margin:8px 0 0">Por dentro <span style="color:var(--yellow)">da máquina</span></h1>
-    <p class="rise" style="--d:2;font-size:32px;line-height:1.3;color:#d8d1bf;margin-top:16px">Um detector em cascata: o estágio 2 só decide quando o estágio 1 diz que há mosquito.</p>
+    <p class="rise" style="--d:2;font-size:40px;line-height:1.3;color:#d8d1bf;margin-top:16px">Do zumbido ao alarme, em <b style="color:#fff">4 passos</b>.</p>
   </div>
-  <svg class="abs rise" style="--d:3;left:120px;top:400px" width="1680" height="470" viewBox="0 0 1680 470" id="pipeSvg"></svg>
+  <svg class="abs rise" style="--d:3;left:120px;top:330px" width="1680" height="620" viewBox="0 0 1680 620" id="pipeSvg"></svg>
+  <div class="stephint">clique ▸</div>
   <div class="foot"><span>caderno, §1 a §7</span><span class="pn"></span></div>
 </section>
 
@@ -1407,41 +1408,52 @@ const TS=(g,x,y,partes,o={})=>{const t=el('text',Object.assign({x,y,'font-family
   const fs=+(o['font-size']||24);partes.forEach(p=>typeof p==='string'?el('tspan',{},t,p):el('tspan',{'baseline-shift':'sub','font-size':Math.round(fs*.68)},t,p.sub));return t};
 let semT=5;const rndT=()=>(semT=(semT*16807)%2147483647)/2147483647;
 
-/* visão geral: o detector em cascata (caderno §1 a §7) */
+/* visão geral, didática: do zumbido ao alarme em 4 passos (caderno §1 a §7) */
 (function(){try{
-  const s=document.getElementById('pipeSvg'),L='#f4eedf',L2='#cfc8b6',Y='#f5c84b',C='#7fc8d0';
-  const mk=el('marker',{id:'arrL',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},el('defs',{},s));
+  const s=document.getElementById('pipeSvg'),L='#f4eedf',L2='#aab0bf',Y='#f5c84b',C='#7fc8d0',R='#e0574c';
+  const mk=el('marker',{id:'arrL',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},el('defs',{},s));
   el('path',{d:'M0 0 L10 5 L0 10 z',fill:L},mk);
-  const seta=(x1,y1,x2,y2,tr)=>el('path',Object.assign({d:`M${x1} ${y1} L${x2} ${y2}`,stroke:L,'stroke-width':4,fill:'none','marker-end':'url(#arrL)'},tr?{'stroke-dasharray':tr}:{}),s);
-  const caixa=(x,y,w,h,fill,cor,t1,t2,mono=true)=>{el('rect',{x,y,width:w,height:h,rx:16,fill,stroke:cor,'stroke-width':3},s);
-    T(s,x+w/2,y+h/2-4,t1,{'font-size':28,'font-weight':700,fill:L});
-    el('text',{x:x+w/2,y:y+h/2+30,'text-anchor':'middle','font-family':mono?'JetBrains Mono':'Space Grotesk','font-size':22,fill:L2},s,t2);};
-  const fa='rgba(245,200,75,.16)',fb='rgba(127,200,208,.16)',fc='rgba(244,238,223,.07)';
-  caixa(0,195,230,130,fc,L,'arquivo WAV','8 kHz, mono');
-  H(s,115,368,'janelas de 0,992 s,',{fill:Y,'font-size':30});H(s,115,400,'uma por segundo',{fill:Y,'font-size':30});
-  T(s,290,30,'estágio 1 · tem mosquito?',{'text-anchor':'start','font-size':26,'font-weight':700,fill:Y});
-  T(s,290,320,'estágio 2 · é Aedes?',{'text-anchor':'start','font-size':26,'font-weight':700,fill:C});
-  caixa(290,48,330,120,fa,Y,'STFT · Mel · dB','1 × 32 × 63');
-  caixa(680,48,230,120,fc,L,'C2','(x − µ) / σ');
-  caixa(970,48,300,120,fa,Y,'ConvNeXt 2D','85.113 parâmetros',false);
-  caixa(290,338,330,120,fb,C,'80 atributos','5 × 16');
-  caixa(680,338,230,120,fc,L,'C2','(x − µ) / σ');
-  caixa(970,338,300,120,fb,C,'CNN 1D','9.889 parâmetros',false);
-  el('rect',{x:680,y:208,width:230,height:90,rx:14,fill:'none',stroke:L2,'stroke-width':2.5,'stroke-dasharray':'8 7'},s);
-  T(s,795,246,'armadilha vazia',{'font-size':24,'font-weight':700,fill:L});
-  el('text',{x:795,y:280,'text-anchor':'middle','font-family':'JetBrains Mono','font-size':19,fill:L2},s,'µ, σ do ruído');
-  seta(795,208,795,176,'6 5');seta(795,298,795,330,'6 5');
-  seta(230,236,282,120);seta(230,284,282,394);
-  seta(620,108,672,108);seta(910,108,962,108);seta(620,398,672,398);seta(910,398,962,398);
-  seta(1270,108,1342,206);seta(1270,398,1342,314);
-  TS(s,1284,92,['p',{sub:'m'}],{'text-anchor':'start','font-family':'JetBrains Mono','font-size':26,fill:Y});
-  TS(s,1284,440,['p',{sub:'a'}],{'text-anchor':'start','font-family':'JetBrains Mono','font-size':26,fill:C});
-  el('rect',{x:1350,y:150,width:330,height:220,rx:20,fill:'#d1453b',stroke:L,'stroke-width':3},s);
-  H(s,1515,192,'a regra',{fill:'#fbe38a','font-size':34});
-  TS(s,1515,242,['p',{sub:'m'},' > 0,5'],{'font-family':'JetBrains Mono','font-size':28,fill:'#fff'});
-  TS(s,1515,284,['e p',{sub:'a'},' > t',{sub:'d'}],{'font-family':'JetBrains Mono','font-size':28,fill:'#fff'});
-  T(s,1515,340,'ruído · outro · Aedes',{'font-size':23,'font-weight':600,fill:'#fff'});
-}catch(e){return {i:-1,passo(){},zera(){},desenha(){}}}})();
+  const W=360,X=[0,440,880,1320],cores=[L,Y,C,R];
+  const coluna=(k,titulo,simples,tecnico)=>{const g=el('g',k?{class:'step'}:{},s),x=X[k];
+    el('rect',{x,y:0,width:W,height:420,rx:22,fill:'rgba(244,238,223,.06)',stroke:cores[k],'stroke-width':3},g);
+    el('circle',{cx:x+42,cy:42,r:24,fill:cores[k]},g);
+    T(g,x+42,51,String(k+1),{'font-size':28,'font-weight':700,fill:'#121722'});
+    T(g,x+W/2,300,titulo,{'font-size':36,'font-weight':700,fill:'#fff'});
+    H(g,x+W/2,342,simples,{fill:cores[k],'font-size':34});
+    el('text',{x:x+W/2,y:395,'text-anchor':'middle','font-family':'JetBrains Mono','font-size':20,fill:L2},g,tecnico);
+    if(k) el('path',{d:`M${x-68} 160 L${x-14} 160`,stroke:L,'stroke-width':5,fill:'none','marker-end':'url(#arrL)'},g);
+    return g};
+  /* 1 · fatiar o som */
+  let g=coluna(0,'Ouve','fatias de 1 segundo','WAV de 8 kHz');
+  let d='';for(let x=30;x<=330;x+=3){const a=38*Math.sin(x*.45)*(.55+.45*Math.sin(x*.05));d+=(x>30?' L':'M')+x+' '+(160+a).toFixed(1);}
+  el('path',{d,fill:'none',stroke:Y,'stroke-width':3},g);
+  [90,160,230].forEach(x=>el('line',{x1:x,y1:96,x2:x,y2:224,stroke:L,'stroke-width':2.5,'stroke-dasharray':'7 6'},g));
+  H(g,125,92,'1 s',{fill:L,'font-size':30});
+  /* 2 · desenhar o som */
+  g=coluna(1,'Desenha o som','uma “foto” do zumbido','espectrograma Mel');
+  const pal=v=>`hsl(${230-180*v},70%,${18+52*v}%)`,x0=X[1]+60,y0=86,cw=20,ch=18;
+  for(let c=0;c<12;c++)for(let r=0;r<8;r++){const band=[1,3,5].includes(r)?.85-.15*(r/5):.12;
+    const v=Math.min(1,band*(c>1&&c<10?1:.35)+.12*rndT());el('rect',{x:x0+c*cw,y:y0+(7-r)*ch,width:cw-1,height:ch-1,fill:pal(v)},g);}
+  T(g,x0+120,y0+172,'tempo →',{'font-size':20,fill:L2});
+  T(g,x0-18,y0+72,'tom ↑',{'font-size':20,fill:L2,transform:`rotate(-90 ${x0-18} ${y0+72})`});
+  /* 3 · descontar o fundo */
+  g=coluna(2,'Desconta o fundo','tira o barulho da armadilha','calibração C2');
+  const barras=(bx,hs,cor)=>hs.forEach((h,n)=>el('rect',{x:bx+n*11,y:200-h,width:8,height:h,fill:cor},g));
+  barras(X[2]+22,[60,48,95,52,40,88,44],L2);T(g,X[2]+124,160,'−',{'font-size':44,fill:L});
+  barras(X[2]+150,[56,46,50,48,38,42,40],L2);T(g,X[2]+245,160,'=',{'font-size':44,fill:L});
+  barras(X[2]+262,[4,2,45,4,2,46,4].map(v=>v),C);
+  H(g,X[2]+60,236,'gravação',{fill:L2,'font-size':26});H(g,X[2]+188,236,'vazia',{fill:L2,'font-size':26});H(g,X[2]+300,236,'mosquito',{fill:C,'font-size':26});
+  /* 4 · duas perguntas */
+  g=coluna(3,'Duas perguntas','avisa se as duas dizem sim','ConvNeXt 2D + CNN 1D');
+  const perg=(y,t,cor)=>{el('rect',{x:X[3]+40,y,width:280,height:60,rx:14,fill:'rgba(244,238,223,.08)',stroke:cor,'stroke-width':3},g);T(g,X[3]+180,y+40,t,{'font-size':28,'font-weight':700,fill:L});};
+  perg(66,'Tem mosquito?',Y);perg(134,'É Aedes?',C);
+  el('rect',{x:X[3]+90,y:224,width:180,height:44,rx:22,fill:R},g);T(g,X[3]+180,254,'é Aedes!',{'font-size':26,'font-weight':700,fill:'#fff'});
+  el('path',{d:`M${X[3]+180} 196 L${X[3]+180} 218`,stroke:L,'stroke-width':4,'marker-end':'url(#arrL)'},g);
+  /* a regra, em uma linha */
+  const r=el('g',{class:'step'},s);
+  TS(r,840,500,['alarme  =  p',{sub:'m'},' > 0,5   e   p',{sub:'a'},' > 0,05'],{'font-family':'JetBrains Mono','font-size':38,fill:'#fff'});
+  H(r,840,556,'p = nota de 0 a 1 que cada rede dá: m = “tem mosquito?”, a = “é Aedes?”',{fill:Y,'font-size':34});
+}catch(e){console.error(e);return {i:-1,passo(){},zera(){},desenha(){}}}})();
 
 /* rótulos: o espectro e o pente de harmônicos (ilustração da regra da §3) */
 (function(){try{
