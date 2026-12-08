@@ -13,8 +13,8 @@
 | 1 | Capa | 15 s |
 | 2 | Florianópolis: a dengue já mora aqui (um mosquito, três doenças; casos, internações e mortes; El Niño) | 50 s |
 | 3 | Como a cidade vigia o mosquito hoje (ciclo da ovitrampa, fotos, 1.200 ovitrampas; e se a armadilha pudesse ouvir?, com a comparação ovitrampa × armadilha que ouve) | 60 s |
-| 4 | Os ecos, numa gravação real (espectrograma e espectro de um *Aedes* no Arduino: a nota em 523 Hz e os ecos em 2, 3, 4 e 5 vezes) | 35 s |
-| 5 | O tom do zumbido não basta | 40 s |
+| 4 | O tom do zumbido não basta | 40 s |
+| 5 | Os ecos, numa gravação real (espectrograma e espectro de um *Aedes* no Arduino: a nota em 523 Hz e os ecos em 2, 3, 4 e 5 vezes) | 35 s |
 
 **2 · Os trabalhos já feitos e por que um detector próprio** (1 min 40 s)
 
@@ -96,7 +96,7 @@ Versões anteriores no Git: 26 slides, com roteiro (commit `9b69813`); 53 slides
 **Os números do detector final saem do caderno** `notebooks/detector_ternario_treinamento_teste_aplicacao.ipynb`, que é a única fonte da verdade do resultado. Se os dois divergirem, vale o caderno. Os outros números têm a fonte dita no rodapé de cada slide:
 
 - **A trajetória** (slides 6, 8 a 13, A2 e A3) vem dos relatórios e cadernos guardados no histórico do Git: os relatórios em `reports/` até o commit `8d73f3c` (29/09 a 01/11/2026) e a versão completa do caderno (commit `592fef0`), com as §19.1 a §19.24 e todas as tentativas no Arduino. Os cadernos da fase 1 são `mosquito_wingbeat_estudo.ipynb`, `validacao_corrigida_2026_10_01.ipynb`, `confiabilidade_binaria_aedes_2026_10_01.ipynb`, `reproducao_estudos_originais_2026_10_03.ipynb` e as versões antigas do detector ternário.
-- **O tom do zumbido** (slide 5) vem da §3 da versão completa do caderno (commit `924a657`).
+- **O tom do zumbido** (slide 4) vem da §3 da versão completa do caderno (commit `924a657`).
 - **As notícias** (slides 2 e 3) vêm de reportagens e boletins públicos, listados no apêndice A4.
 - **Os números dos outros trabalhos** (slide 6 e apêndice A2) são os relatados pelos autores. Os de DR-BioL e MosquitoSong+ foram reexecutados com os pesos originais em 03/10/2026 (85,26% e 92,78%), e as auditorias das partições estão em `reports/reproducao_estudos_originais_2026_10_03.md` (commit `bc14545`).
 
@@ -105,7 +105,7 @@ Versões anteriores no Git: 26 slides, com roteiro (commit `9b69813`); 53 slides
 | 2 | ND Mais, 11/11/2025 (dados da Secretaria Municipal de Saúde) | Florianópolis, janeiro a outubro: 11.740 casos confirmados, 283 internações e 23 mortes em 2024; 1.867, 140 e 3 em 2025 |
 | 2 | ND Mais, 26/11/2026 | SC: +120% de casos prováveis nas três primeiras semanas de novembro (727 em 2026 contra 331 em 2025); a frase do secretário de Estado da Saúde sobre o El Niño |
 | 3 | ND Mais, 11/11/2025 e 21/11/2025 (o segundo é conteúdo pago pela prefeitura) | 1.200 ovitrampas, uma a cada 300 m, palhetas analisadas em laboratório, monitoramento mensal |
-| 4 | `data/external/arduino_lab_2026_11_05/…Armadilha1_v5.wav`, 28 a 40 s | espectrograma (0 a 3 kHz) e espectro médio acima do fundo (percentil 20 da gravação, como no rótulo da §3): picos em 523, 1.049, 1.578, 2.078 e 2.645 Hz; nota estimada pelo pente harmônico em 526 Hz |
+| 5 | `data/external/arduino_lab_2026_11_05/…Armadilha1_v5.wav`, 28 a 40 s | espectrograma (0 a 3 kHz) e espectro médio acima do fundo (percentil 20 da gravação, como no rótulo da §3): picos em 523, 1.049, 1.578, 2.078 e 2.645 Hz; nota estimada pelo pente harmônico em 526 Hz |
 | 6 | os 5 artigos/preprints citados (Fernandes 2021, MosquitoSong+ 2024, Joelianto 2024, DR-BioL 2025, Paim 2023) | as acurácias relatadas e a tarefa de cada artigo |
 | 6 e A2 | relatório de 03/10/2026 (`reproducao_estudos_originais`) e Kapoor & Narayanan (2023) | sobreposição de gravações no notebook público de MosquitoSong+, risco de vazamento em Paim et al. (2023) e regra de divisão antes do corte |
 | 6 | Hou et al., arXiv:2603.20118 (Tabela V); resultados BioDCASE 2026 Task 5; reexecução de MosquitoSong+ (03/10/2026) | BioDCASE baseline (0,88 → 0,18), melhor de 13 equipes (0,31) e MosquitoSong+ (92,8% → 0 de 107 em áudio mono de enxame) |
