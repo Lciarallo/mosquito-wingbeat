@@ -27,7 +27,7 @@
 | Slide | Título | Tempo |
 |---|---|---|
 | 7 | Três meses em uma linha (29/09 a 01/12, as três fases e as técnicas de cada uma) | 50 s |
-| 8 | Cada rede, um resultado (os 11 modelos testados, nas bases públicas e no Arduino com 1 dia de fora, e por que a cascata final) | 50 s |
+| 8 | Cada rede, um resultado (gráfico com a AUROC de 10 modelos nas bases públicas e no Arduino com 1 dia de fora, e por que a cascata final) | 50 s |
 | 9 | Do pote para a armadilha (as gravações no laboratório) | 30 s |
 | 10 | Como validamos no Arduino (LODO em 4 rodadas + corte aninhado `t_d` + prova limpa 17/11) | 50 s |
 | 11 | A escada no Arduino: de 25% a 88% (o próprio Arduino, C2, enxames, apitos, corte aninhado) | 60 s |
@@ -108,7 +108,7 @@ Versões anteriores no Git: 26 slides, com roteiro (commit `9b69813`); 53 slides
 | 5 e A2 | relatório de 03/10/2026 (`reproducao_estudos_originais`) e Kapoor & Narayanan (2023) | sobreposição de gravações no notebook público de MosquitoSong+, risco de vazamento em Paim et al. (2023) e regra de divisão antes do corte |
 | 5 | Hou et al., arXiv:2603.20118 (Tabela V); resultados BioDCASE 2026 Task 5; reexecução de MosquitoSong+ (03/10/2026) | BioDCASE baseline (0,88 → 0,18), melhor de 13 equipes (0,31) e MosquitoSong+ (92,8% → 0 de 107 em áudio mono de enxame) |
 | 7 | relatórios de 29/09 a 01/11/2026 e caderno §4–§5 | linha do tempo de 63 dias, 5 versões reprovadas na Fase 1 (`v1: 49%`, `artigos: 0/107`, `v2–v4: 0 aprov.`, `ópticos: 12%`), salto na Fase 2 com C2 + enxames (30%, ±6 dB) e apitos sintéticos (35% no E1), e caderno final + Zenodo |
-| 8 | versão completa do caderno (commits `5ffb57c` e `592fef0`), §10, §19.6 e §19.13 a §19.24 | AUROC nas bases públicas (§10: SVM 0,83, DANN 0,83, MLP 0,82, Bi-LSTM 0,81, árvores 0,81, LSTM 0,79, CNN 0,79, logística 0,71, CORAL 0,51; AST 0,78 e Perch 0,80 na §19.6) e resultado no Arduino com 1 dia de fora (logística AUROC 0,84 e 51%; árvores acc. bal. 0,54; SVM 70–77% com 85–97% do outro mosquito em alarme; CORAL 0,73; MLP 0,61; LSTM 0,44; Bi-LSTM 0,50; DANN 0,62; AST 52% do *Aedes*; Perch 29% do ruído em alarme; CNN 69% e AUROC 0,94; cascata final 87,6%, 0,5% e 1%, AUROC 0,97) |
+| 8 | versão completa do caderno (commits `5ffb57c` e `592fef0`), §10, §19.6 e §19.13 a §19.24 | AUROC nas bases públicas (§10: SVM 0,83, DANN 0,83, MLP 0,82, Bi-LSTM 0,81, árvores 0,81, LSTM 0,79, CNN 0,79, logística 0,71, CORAL 0,51; AST 0,78 e Perch 0,80 na §19.6) e resultado no Arduino com 1 dia de fora (logística AUROC 0,84 e 51%; árvores acc. bal. 0,54, fora do gráfico; SVM AUROC 0,69 (detecta 70–77% com 85–97% do outro mosquito em alarme); Perch + SVM AUROC 0,81 em 05/11 sem retreino, com 0% de detecção; CORAL 0,73; MLP 0,61; LSTM 0,44; Bi-LSTM 0,50; DANN 0,62; AST 52% do *Aedes*; Perch 29% do ruído em alarme; CNN 69% e AUROC 0,94; cascata final 87,6%, 0,5% e 1%, AUROC 0,97) |
 | 11 e A3 | caderno §4 | calibração C2 pelo ruído da própria armadilha vazia |
 | 10 | caderno §2.7, §3 e §6 | protocolo LODO (4 rodadas, 849 janelas do Arduino com 1 dia inteiro fora e corte aninhado `t_d` com FPR ≤ 2%), base de apoio pública (5.643 gravações de 7 fontes, só treino) e prova limpa 17/11 (198 s vazia + 129 s varredura, nunca treinada) |
 | 11 | versão completa do caderno (commit `592fef0`), §19.13 a §19.24 | a escada: até 25% sem o Arduino no treino, 54%, 62% (calibração C2), 69% (enxames), 81% (30/09 de ouvido), 79% (apitos), 87,6% (ConvNeXt 2D e corte aninhado) |

@@ -945,12 +945,110 @@ body.mostra-nav .nav,.nav:focus-within{opacity:1}
 
 <section data-parte="3" class="slide" data-title="Cada rede, um resultado">
   <h2>Cada rede, <span class="hl">um resultado</span></h2>
-  <div class="card rise abs tabm" style="--d:1;left:120px;top:214px;width:1680px">
-    <div class="tl th"><span class="tn">modelo</span><span class="tb">bases públicas<small>AUROC</small></span><span class="tr">Arduino, 1 dia inteiro fora do treino</span><span class="ti"></span></div>
-    <div class="tl"><span class="tn">Regressão logística<small>clássico</small></span><span class="tb">0,71</span><span class="tr">AUROC 0,84 com C2 · detecta 51%</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#d1453b"/><path d="M6.6 6.6 L13.4 13.4 M13.4 6.6 L6.6 13.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span></div><div class="tl"><span class="tn">Árvores (HistGB + ET)<small>clássico</small></span><span class="tb">0,81</span><span class="tr">acurácia balanceada 0,54 (acaso: 0,33)</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#d1453b"/><path d="M6.6 6.6 L13.4 13.4 M13.4 6.6 L6.6 13.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span></div><div class="tl"><span class="tn">SVM (RBF)<small>clássico</small></span><span class="tb">0,83</span><span class="tr">detecta 70–77%, mas chama de <i>Aedes</i> 85–97% do outro mosquito</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#d1453b"/><path d="M6.6 6.6 L13.4 13.4 M13.4 6.6 L6.6 13.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span></div><div class="tl"><span class="tn">CORAL + árvores<small>adaptação de domínio</small></span><span class="tb">0,51</span><span class="tr">AUROC 0,73</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#d1453b"/><path d="M6.6 6.6 L13.4 13.4 M13.4 6.6 L6.6 13.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span></div><div class="tl"><span class="tn">MLP<small>rede neural</small></span><span class="tb">0,82</span><span class="tr">AUROC 0,61</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#d1453b"/><path d="M6.6 6.6 L13.4 13.4 M13.4 6.6 L6.6 13.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span></div><div class="tl"><span class="tn">LSTM<small>rede neural</small></span><span class="tb">0,79</span><span class="tr">AUROC 0,44 · 34% do ruído em alarme</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#d1453b"/><path d="M6.6 6.6 L13.4 13.4 M13.4 6.6 L6.6 13.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span></div><div class="tl"><span class="tn">Bi-LSTM<small>rede neural</small></span><span class="tb">0,81</span><span class="tr">AUROC 0,50 (acaso)</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#d1453b"/><path d="M6.6 6.6 L13.4 13.4 M13.4 6.6 L6.6 13.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span></div><div class="tl"><span class="tn">DANN<small>rede neural</small></span><span class="tb">0,83</span><span class="tr">AUROC 0,62</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#d1453b"/><path d="M6.6 6.6 L13.4 13.4 M13.4 6.6 L6.6 13.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span></div><div class="tl"><span class="tn">AST · Perch 2.0<small>redes pré-treinadas</small></span><span class="tb">0,78 · 0,80</span><span class="tr">AST acha mosquito (AUROC 0,92), mas só 52% do <i>Aedes</i> · Perch: 29% do ruído em alarme</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#d1453b"/><path d="M6.6 6.6 L13.4 13.4 M13.4 6.6 L6.6 13.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span></div><div class="tl"><span class="tn">CNN 1D<small>rede neural</small></span><span class="tb">0,79</span><span class="tr"><b>69%</b> · AUROC 0,94 (com C2 e enxames) · <b>virou o estágio 2</b></span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#4c8a4a"/><path d="M5.6 10.4 L8.6 13.3 L14.4 7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="tl fin"><span class="tn">ConvNeXt 2D + CNN 1D<small>cascata final</small></span><span class="tb">—</span><span class="tr"><b class="red">87,6%</b> · ruído em alarme <b>0,5%</b> · outro mosquito 1% · AUROC 0,97</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#4c8a4a"/><path d="M5.6 10.4 L8.6 13.3 L14.4 7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-  </div>
-  <div class="postit rise abs" style="--d:4;left:120px;top:884px;width:1680px;font-size:31px;text-align:center;transform:rotate(-.4deg)">Nas bases públicas, quase todos empatam. No Arduino, só a CNN aprendeu algo do mosquito: por isso a cascata final.</div>
-  <div class="foot"><span><svg><use href="#mini"/></svg>versão completa do caderno, §10, §19.6 e §19.13 a §19.24</span><span class="pn"></span></div>
+<svg class="abs" style="left:120px;top:212px" width="1680" height="640" viewBox="0 0 1680 640" aria-label="AUROC de cada modelo nas bases públicas e no Arduino">
+<defs><marker id="ah-up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#2f7f86"/></marker><marker id="ah-dn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#d1453b"/></marker></defs>
+<line x1="520" y1="50" x2="520" y2="584" stroke="#1d2433" stroke-width="1.5" opacity=".25" stroke-dasharray="3 7"/>
+<text x="520" y="40" text-anchor="middle" font-family="JetBrains Mono" font-size="19" fill="#8a8577">0,4</text>
+<line x1="633" y1="50" x2="633" y2="584" stroke="#d1453b" stroke-width="2" opacity=".7"/>
+<text x="633" y="40" text-anchor="middle" font-family="JetBrains Mono" font-size="19" fill="#8a8577">0,5</text>
+<line x1="747" y1="50" x2="747" y2="584" stroke="#1d2433" stroke-width="1.5" opacity=".25" stroke-dasharray="3 7"/>
+<text x="747" y="40" text-anchor="middle" font-family="JetBrains Mono" font-size="19" fill="#8a8577">0,6</text>
+<line x1="860" y1="50" x2="860" y2="584" stroke="#1d2433" stroke-width="1.5" opacity=".25" stroke-dasharray="3 7"/>
+<text x="860" y="40" text-anchor="middle" font-family="JetBrains Mono" font-size="19" fill="#8a8577">0,7</text>
+<line x1="973" y1="50" x2="973" y2="584" stroke="#1d2433" stroke-width="1.5" opacity=".25" stroke-dasharray="3 7"/>
+<text x="973" y="40" text-anchor="middle" font-family="JetBrains Mono" font-size="19" fill="#8a8577">0,8</text>
+<line x1="1087" y1="50" x2="1087" y2="584" stroke="#1d2433" stroke-width="1.5" opacity=".25" stroke-dasharray="3 7"/>
+<text x="1087" y="40" text-anchor="middle" font-family="JetBrains Mono" font-size="19" fill="#8a8577">0,9</text>
+<line x1="1200" y1="50" x2="1200" y2="584" stroke="#1d2433" stroke-width="1.5" opacity=".25" stroke-dasharray="3 7"/>
+<text x="1200" y="40" text-anchor="middle" font-family="JetBrains Mono" font-size="19" fill="#8a8577">1,0</text>
+<text x="633" y="614" text-anchor="middle" font-family="Caveat" font-size="28" fill="#d1453b">acaso</text>
+<text x="490" y="40" text-anchor="end" font-family="Space Grotesk" font-size="19" font-weight="600" fill="#8a8577">AUROC →</text>
+<g class="rise" style="--d:1.00">
+<rect x="0" y="67.0" width="1680" height="46" rx="10" fill="#fdf1d2"/>
+<text x="16" y="98.0" font-family="Space Grotesk" font-size="26" font-weight="700" fill="#1d2433">ConvNeXt 2D + CNN 1D</text>
+<text x="490" y="97.0" text-anchor="end" font-family="Space Grotesk" font-size="18" fill="#8a8577">cascata final</text>
+<circle cx="1166" cy="90.0" r="14" fill="#d1453b" stroke="#1d2433" stroke-width="3"/>
+<text x="1240" y="98.0" font-family="JetBrains Mono" font-size="25" font-weight="700" fill="#d1453b">0,97</text>
+<text x="1320" y="97.0" font-family="Space Grotesk" font-size="20" fill="#4a5163">detecta 87,6% · ruído em alarme 0,5%</text>
+</g>
+<g class="rise" style="--d:1.35">
+<text x="16" y="150.0" font-family="Space Grotesk" font-size="26" font-weight="700" fill="#1d2433">CNN 1D</text>
+<text x="490" y="149.0" text-anchor="end" font-family="Space Grotesk" font-size="18" fill="#8a8577">rede neural</text>
+<line x1="974" y1="142.0" x2="1117" y2="142.0" stroke="#2f7f86" stroke-width="4" marker-end="url(#ah-up)"/>
+<circle cx="962" cy="142.0" r="10" fill="#fffaf0" stroke="#1d2433" stroke-width="3"/>
+<circle cx="1132" cy="142.0" r="11" fill="#2f7f86" stroke="#1d2433" stroke-width="3"/>
+<text x="1240" y="150.0" font-family="JetBrains Mono" font-size="25" font-weight="700" fill="#1d2433">0,94</text>
+<text x="1320" y="149.0" font-family="Space Grotesk" font-size="20" fill="#4a5163">virou o estágio 2</text>
+</g>
+<g class="rise" style="--d:1.70">
+<text x="16" y="202.0" font-family="Space Grotesk" font-size="26" font-weight="700" fill="#1d2433">Regressão logística</text>
+<text x="490" y="201.0" text-anchor="end" font-family="Space Grotesk" font-size="18" fill="#8a8577">clássico</text>
+<line x1="883" y1="194.0" x2="1004" y2="194.0" stroke="#2f7f86" stroke-width="4" marker-end="url(#ah-up)"/>
+<circle cx="871" cy="194.0" r="10" fill="#fffaf0" stroke="#1d2433" stroke-width="3"/>
+<circle cx="1019" cy="194.0" r="11" fill="#2f7f86" stroke="#1d2433" stroke-width="3"/>
+<text x="1240" y="202.0" font-family="JetBrains Mono" font-size="25" font-weight="700" fill="#1d2433">0,84</text>
+<text x="1320" y="201.0" font-family="Space Grotesk" font-size="20" fill="#4a5163">com C2 · detecta 51%</text>
+</g>
+<g class="rise" style="--d:2.05">
+<text x="16" y="254.0" font-family="Space Grotesk" font-size="26" font-weight="700" fill="#1d2433">Perch 2.0 + SVM</text>
+<text x="490" y="253.0" text-anchor="end" font-family="Space Grotesk" font-size="18" fill="#8a8577">pré-treinada</text>
+<circle cx="973" cy="246.0" r="10" fill="#fffaf0" stroke="#1d2433" stroke-width="3"/>
+<circle cx="985" cy="246.0" r="11" fill="#2f7f86" stroke="#1d2433" stroke-width="3"/>
+<text x="1240" y="254.0" font-family="JetBrains Mono" font-size="25" font-weight="700" fill="#1d2433">0,81</text>
+<text x="1320" y="253.0" font-family="Space Grotesk" font-size="20" fill="#4a5163">mas detecta 0%</text>
+</g>
+<g class="rise" style="--d:2.40">
+<text x="16" y="306.0" font-family="Space Grotesk" font-size="26" font-weight="700" fill="#1d2433">CORAL + árvores</text>
+<text x="490" y="305.0" text-anchor="end" font-family="Space Grotesk" font-size="18" fill="#8a8577">adaptação de domínio</text>
+<line x1="657" y1="298.0" x2="879" y2="298.0" stroke="#2f7f86" stroke-width="4" marker-end="url(#ah-up)"/>
+<circle cx="645" cy="298.0" r="10" fill="#fffaf0" stroke="#1d2433" stroke-width="3"/>
+<circle cx="894" cy="298.0" r="11" fill="#2f7f86" stroke="#1d2433" stroke-width="3"/>
+<text x="1240" y="306.0" font-family="JetBrains Mono" font-size="25" font-weight="700" fill="#1d2433">0,73</text>
+</g>
+<g class="rise" style="--d:2.75">
+<text x="16" y="358.0" font-family="Space Grotesk" font-size="26" font-weight="700" fill="#1d2433">SVM (RBF)</text>
+<text x="490" y="357.0" text-anchor="end" font-family="Space Grotesk" font-size="18" fill="#8a8577">clássico</text>
+<line x1="995" y1="350.0" x2="864" y2="350.0" stroke="#d1453b" stroke-width="4" marker-end="url(#ah-dn)"/>
+<circle cx="1007" cy="350.0" r="10" fill="#fffaf0" stroke="#1d2433" stroke-width="3"/>
+<circle cx="849" cy="350.0" r="11" fill="#d1453b" stroke="#1d2433" stroke-width="3"/>
+<text x="1240" y="358.0" font-family="JetBrains Mono" font-size="25" font-weight="700" fill="#1d2433">0,69</text>
+</g>
+<g class="rise" style="--d:3.10">
+<text x="16" y="410.0" font-family="Space Grotesk" font-size="26" font-weight="700" fill="#1d2433">DANN</text>
+<text x="490" y="409.0" text-anchor="end" font-family="Space Grotesk" font-size="18" fill="#8a8577">rede neural</text>
+<line x1="995" y1="402.0" x2="784" y2="402.0" stroke="#d1453b" stroke-width="4" marker-end="url(#ah-dn)"/>
+<circle cx="1007" cy="402.0" r="10" fill="#fffaf0" stroke="#1d2433" stroke-width="3"/>
+<circle cx="769" cy="402.0" r="11" fill="#d1453b" stroke="#1d2433" stroke-width="3"/>
+<text x="1240" y="410.0" font-family="JetBrains Mono" font-size="25" font-weight="700" fill="#1d2433">0,62</text>
+</g>
+<g class="rise" style="--d:3.45">
+<text x="16" y="462.0" font-family="Space Grotesk" font-size="26" font-weight="700" fill="#1d2433">MLP</text>
+<text x="490" y="461.0" text-anchor="end" font-family="Space Grotesk" font-size="18" fill="#8a8577">rede neural</text>
+<line x1="984" y1="454.0" x2="773" y2="454.0" stroke="#d1453b" stroke-width="4" marker-end="url(#ah-dn)"/>
+<circle cx="996" cy="454.0" r="10" fill="#fffaf0" stroke="#1d2433" stroke-width="3"/>
+<circle cx="758" cy="454.0" r="11" fill="#d1453b" stroke="#1d2433" stroke-width="3"/>
+<text x="1240" y="462.0" font-family="JetBrains Mono" font-size="25" font-weight="700" fill="#1d2433">0,61</text>
+</g>
+<g class="rise" style="--d:3.80">
+<text x="16" y="514.0" font-family="Space Grotesk" font-size="26" font-weight="700" fill="#1d2433">Bi-LSTM</text>
+<text x="490" y="513.0" text-anchor="end" font-family="Space Grotesk" font-size="18" fill="#8a8577">rede neural</text>
+<line x1="973" y1="506.0" x2="648" y2="506.0" stroke="#d1453b" stroke-width="4" marker-end="url(#ah-dn)"/>
+<circle cx="985" cy="506.0" r="10" fill="#fffaf0" stroke="#1d2433" stroke-width="3"/>
+<circle cx="633" cy="506.0" r="11" fill="#d1453b" stroke="#1d2433" stroke-width="3"/>
+<text x="1240" y="514.0" font-family="JetBrains Mono" font-size="25" font-weight="700" fill="#1d2433">0,50</text>
+</g>
+<g class="rise" style="--d:4.15">
+<text x="16" y="566.0" font-family="Space Grotesk" font-size="26" font-weight="700" fill="#1d2433">LSTM</text>
+<text x="490" y="565.0" text-anchor="end" font-family="Space Grotesk" font-size="18" fill="#8a8577">rede neural</text>
+<line x1="950" y1="558.0" x2="580" y2="558.0" stroke="#d1453b" stroke-width="4" marker-end="url(#ah-dn)"/>
+<circle cx="962" cy="558.0" r="10" fill="#fffaf0" stroke="#1d2433" stroke-width="3"/>
+<circle cx="565" cy="558.0" r="11" fill="#d1453b" stroke="#1d2433" stroke-width="3"/>
+<text x="1240" y="566.0" font-family="JetBrains Mono" font-size="25" font-weight="700" fill="#1d2433">0,44</text>
+</g>
+<g class="rise" style="--d:5"><circle cx="1248" cy="33" r="9" fill="#fffaf0" stroke="#1d2433" stroke-width="3"/><text x="1266" y="40" font-family="Space Grotesk" font-size="20" fill="#4a5163">bases públicas</text><circle cx="1440" cy="33" r="9" fill="#2f7f86" stroke="#1d2433" stroke-width="3"/><text x="1458" y="40" font-family="Space Grotesk" font-size="20" fill="#4a5163">Arduino, 1 dia fora</text></g>
+</svg>
+  <div class="postit rise abs" style="--d:6;left:120px;top:862px;width:1680px;font-size:31px;text-align:center;transform:rotate(-.4deg)">Nas bases públicas, quase todos empatam perto de 0,8. No Arduino, só a CNN sobe: por isso a cascata final.</div>
+  <div class="foot"><span><svg><use href="#mini"/></svg>versão completa do caderno, §10, §19.6 e §19.13 a §19.24 · árvores (0,81 na base) e AST foram medidos no Arduino com outra métrica</span><span class="pn"></span></div>
 </section>
 
 <section data-parte="3" class="slide" data-title="Do pote para a armadilha">
