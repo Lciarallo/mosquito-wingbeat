@@ -1229,7 +1229,7 @@ body.mostra-nav .nav,.nav:focus-within{opacity:1}
       <div class="rh">Sementes</div><div>3 sementes (caderno, §4–§5)</div>
       <div class="rh">Dados</div><div>pesos inversos por fonte · 1 janela por gravação pública no E2 · janelas longas (0,992 s) no E1</div>
       <div class="rh">Aumento de dados</div><div>30% enxames (±6 dB) e 35% tons puros · v2–v4 com pré-registro (SHA-256 antes do treino)</div>
-      <div class="rh">Calibração C2</div><div>z = (x − μ<sub>vazia</sub>) / σ<sub>vazia</sub> por faixa Mel (recorte ±8)</div>
+      <div class="rh">Calibração C2<span>pela armadilha vazia da sessão</span></div><div>z = (x − μ<sub>vazia</sub>) / σ<sub>vazia</sub> nos dois estágios · E1: em cada faixa Mel da imagem, com recorte em ±8 · E2: em cada um dos 80 números</div>
       <div class="rh">Validação</div><div>LODO: 4 rodadas, 1 dia inteiro de fora · limiar t<sub>d</sub> aninhado (falso alarme ≤ 2%) · IC 95% bootstrap em blocos</div>
     </div>
   </div>
@@ -1551,7 +1551,7 @@ let semT=5;const rndT=()=>(semT=(semT*16807)%2147483647)/2147483647;
     T(g,x+36,45,String(k+1),{'font-size':25,'font-weight':700,fill:'#121722'});
     T(g,x+w/2,326,titulo,{'font-size':k===3?32:34,'font-weight':700,fill:'#fff'});
     H(g,x+w/2,366,simples,{fill:cores[k],'font-size':k===3?30:33});
-    el('text',{x:x+w/2,y:410,'text-anchor':'middle','font-family':'JetBrains Mono','font-size':19,fill:L2},g,tecnico);
+    tecnico.split('|').forEach((t,k,arr)=>el('text',{x:x+w/2,y:arr.length>1?398+k*24:410,'text-anchor':'middle','font-family':'JetBrains Mono','font-size':arr.length>1?18:19,fill:L2},g,t));
     if(k){
       const x1=Xs[k-1]+Ws[k-1]+10,x2=x-12;
       el('path',{d:`M${x1} 160 L${x2} 160`,stroke:L,'stroke-width':5,fill:'none','marker-end':'url(#arrL)'},g);
@@ -1568,21 +1568,21 @@ let semT=5;const rndT=()=>(semT=(semT*16807)%2147483647)/2147483647;
   [84,148,212].forEach(x=>el('line',{x1:x,y1:96,x2:x,y2:224,stroke:L,'stroke-width':2.5,'stroke-dasharray':'7 6'},g));
   H(g,116,90,'1 s',{fill:L,'font-size':28});
   /* 2 · desenhar o som */
-  g=coluna(1,'Desenha o som','uma “foto” do zumbido','espectrograma Mel');
+  g=coluna(1,'Desenha o som','uma “foto” do zumbido','E1: Mel 32 × 63|E2: resumo de 80 números');
   const pal=v=>`hsl(${230-180*v},70%,${18+52*v}%)`,x0=Xs[1]+66,y0=86,cw=18,ch=18;
   for(let c=0;c<12;c++)for(let r=0;r<8;r++){const band=[1,3,5].includes(r)?.85-.15*(r/5):.12;
     const v=Math.min(1,band*(c>1&&c<10?1:.35)+.12*rndT());el('rect',{x:x0+c*cw,y:y0+(7-r)*ch,width:cw-1,height:ch-1,fill:pal(v)},g);}
   T(g,x0+108,y0+172,'tempo →',{'font-size':19,fill:L2});
   T(g,x0-18,y0+72,'tom ↑',{'font-size':19,fill:L2,transform:`rotate(-90 ${x0-18} ${y0+72})`});
   /* 3 · descontar o fundo */
-  g=coluna(2,'Desconta o fundo','tira o barulho da armadilha','calibração C2');
+  g=coluna(2,'Desconta o fundo','tira o barulho da armadilha','C2 nos dois estágios');
   const barras=(bx,hs,cor,ofs=0)=>hs.forEach((h,n)=>el('rect',{x:bx+n*10,y:202-h,width:7,height:h,fill:cor,class:'eq',style:`--i:${n+ofs};--t:${(0.95+(n%4)*0.18).toFixed(2)}s`},g));
   barras(Xs[2]+18,[60,48,95,52,40,88,44],L2,0);T(g,Xs[2]+110,162,'−',{'font-size':40,fill:L});
   barras(Xs[2]+134,[56,46,50,48,38,42,40],L2,3);T(g,Xs[2]+222,162,'=',{'font-size':40,fill:L});
   barras(Xs[2]+244,[4,2,45,4,2,46,4],C,6);
   H(g,Xs[2]+53,238,'gravação',{fill:L2,'font-size':25});H(g,Xs[2]+169,238,'vazia',{fill:L2,'font-size':25});H(g,Xs[2]+279,238,'mosquito',{fill:C,'font-size':25});
   /* 4 · diagrama de decisão em 2 fases (cascata) */
-  g=coluna(3,'Decisão em 2 fases','só testa Aedes se for mosquito','ConvNeXt 2D → CNN 1D');
+  g=coluna(3,'Decisão em 2 fases','só testa Aedes se for mosquito','E1: ConvNeXt 2D (imagem Mel)|E2: CNN 1D (80 números)');
   const x4=Xs[3],cx=x4+168,bx=x4+64,bw=208,outX=x4+344,outW=108;
   /* Fase 1: Tem mosquito? */
   el('rect',{x:bx,y:24,width:bw,height:62,rx:14,fill:'rgba(245,200,75,.12)',stroke:Y,'stroke-width':3},g);
