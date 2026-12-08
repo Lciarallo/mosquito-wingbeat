@@ -453,6 +453,11 @@ body.static .seta svg{animation:none!important}
 .nav{opacity:0;transition:opacity .35s ease}
 body.mostra-nav .nav,.nav:focus-within{opacity:1}
 
+.fases-t .fase{height:404px;gap:10px}
+.fases-t .fase p{font-size:23px}
+.tecs{font-size:22px;line-height:1.32;color:var(--ink2)}.tecs>span:not(.hand){white-space:nowrap}
+.tecs .hand{font-size:25px;margin-right:8px}
+
 </style>
 </head>
 <body>
@@ -892,23 +897,25 @@ body.mostra-nav .nav,.nav:focus-within{opacity:1}
 </section>
 
 <section data-parte="3" class="slide" data-title="Três meses em uma linha">
-  <div class="tec rise" style="--d:6"><b>trajetória</b><span>v2–v4 com pré-registro (SHA-256 antes do treino) · <i>data augmentation</i>: 30% enxames (±6 dB) e 35% tons puros</span></div>
   <h2>Três meses <span class="hl">em uma linha</span></h2>
   <svg class="abs rise" style="--d:2;left:120px;top:236px" width="1680" height="350" viewBox="0 0 1680 350" id="linhaSvg"></svg>
-  <div class="abs fases" style="left:120px;top:596px;width:1680px">
+  <div class="abs fases fases-t" style="left:120px;top:590px;width:1680px">
     <div class="card rise fase" style="--d:4;border-top:8px solid var(--teal)">
       <h3>Fase 1 · bases públicas</h3><div class="data">29/09 a 04/11 · 5 versões reprovadas</div>
       <div class="chips"><span class="ck">v1 <b>49%</b></span><span class="ck">artigos <b>0 / 107</b></span><span class="ck">v2–v4 <b>0 aprovadas</b></span><span class="ck">ópticos <b>12%</b></span></div>
+      <div class="tecs"><span class="hand red">técnicas</span><span>cepstro</span> · <span>9 modelos: árvores, SVM, MLP, CNN</span> · <span>transferência entre bases</span> · <span>pré-registro SHA-256</span></div>
       <p><b>Mais bases públicas não resolvem</b>: é preciso gravar no próprio aparelho.</p>
     </div>
     <div class="card rise fase" style="--d:5;border-top:8px solid var(--red)">
       <h3>Fase 2 · Arduino do laboratório</h3><div class="data">05/11 a 27/11 · 4 dias de gravação</div>
       <div class="chips"><span class="cn">calibração C2</span><span class="cn"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#4c8a4a"/><path d="M5.6 10.4 L8.6 13.3 L14.4 7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>enxames sintéticos</span><span class="cn"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#d1453b"/><path d="M6.6 6.6 L13.4 13.4 M13.4 6.6 L6.6 13.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>apitos sintéticos</span></div>
+      <div class="tecs"><span class="hand red">técnicas</span><span>ajuste fino no Arduino</span> · <span>Group DRO</span> · <span>3 classes</span> · <span>ConvNeXt 2D</span> · <span>corte aninhado</span></div>
       <p>A detecção sobe degrau a degrau: <span class="sref" data-ref="Fase 2: a escada no Arduino"></span>.</p>
     </div>
     <div class="card rise fase" style="--d:6;border-top:8px solid var(--green)">
       <h3>Fase 3 · caderno final</h3><div class="data">28/11 a 01/12</div>
       <div class="chips"><span class="cn">Colab.ipynb</span><span class="cn">Zenodo · 2,1 GB · DOI</span></div>
+      <div class="tecs"><span class="hand red">técnicas</span><span>LODO</span> · <span>3 sementes</span> · <span>bootstrap em blocos</span></div>
       <p>Pipeline reproduzível e <b>dados abertos</b>.</p>
     </div>
   </div>
