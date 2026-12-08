@@ -1617,8 +1617,14 @@ let semT=5;const rndT=()=>(semT=(semT*16807)%2147483647)/2147483647;
   T(pillA,cx,271,'é Aedes!',{'font-size':25,'font-weight':700,fill:'#fff'});
   /* a regra, em uma linha */
   const r=el('g',{class:'step'},s);
-  TS(r,840,510,['alarme  =  p',{sub:'m'},' > 0,5   e   p',{sub:'a'},' > 0,05'],{'font-family':'JetBrains Mono','font-size':38,fill:'#fff'});
-  H(r,840,564,'p = nota de 0 a 1 que cada rede dá: m = “tem mosquito?”, a = “é Aedes?”',{fill:Y,'font-size':34});
+  const casos=[[['p',{sub:'m'},' ≤ 0,5'],'ruído',L2,'rgba(244,238,223,.10)'],
+    [['p',{sub:'m'},' > 0,5  e  p',{sub:'a'},' ≤ 0,05'],'outro mosquito',C,'rgba(127,200,208,.14)'],
+    [['p',{sub:'m'},' > 0,5  e  p',{sub:'a'},' > 0,05'],'é Aedes! (aviso)',R,'rgba(224,87,76,.22)']];
+  casos.forEach(([cond,res,cor,fundo],k)=>{const x=k*570;
+    el('rect',{x,y:458,width:540,height:90,rx:16,fill:fundo,stroke:cor,'stroke-width':3},r);
+    TS(r,x+26,497,cond,{'text-anchor':'start','font-family':'JetBrains Mono','font-size':25,fill:'#fff'});
+    T(r,x+26,532,'→ '+res,{'text-anchor':'start','font-size':27,'font-weight':700,fill:cor});});
+  H(r,840,594,'p = média das notas (0 a 1) das 3 sementes · m = “tem mosquito?” · a = “é Aedes?”',{fill:Y,'font-size':30});
 }catch(e){console.error(e);return {i:-1,passo(){},zera(){},desenha(){}}}})();
 
 /* rótulos: o espectro e o pente de harmônicos (ilustração da regra da §3) */
