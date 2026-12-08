@@ -458,6 +458,15 @@ body.mostra-nav .nav,.nav:focus-within{opacity:1}
 .tecs{font-size:22px;line-height:1.32;color:var(--ink2)}.tecs>span:not(.hand){white-space:nowrap}
 .tecs .hand{font-size:25px;margin-right:8px}
 
+.tabt{padding:18px 26px 16px;display:flex;flex-direction:column;gap:4px}
+.tabt h3{font-size:30px}
+.tabt .sub{font-size:22px;color:var(--muted);margin:-2px 0 8px}
+.tabt .tl{display:grid;grid-template-columns:270px 1fr 30px;gap:14px;align-items:center;padding:7px 8px;border-top:1.5px dashed rgba(29,36,51,.22)}
+.tabt .tn{font-size:25px;font-weight:700;line-height:1.15}
+.tabt .tr{font-size:23px;line-height:1.25;color:var(--ink2)}
+.tabt .ti .ico{width:28px;height:28px;display:block}
+.tabt b.red{color:var(--red)}
+
 </style>
 </head>
 <body>
@@ -920,6 +929,20 @@ body.mostra-nav .nav,.nav:focus-within{opacity:1}
     </div>
   </div>
   <div class="foot"><span><svg><use href="#mini"/></svg>histórico completo no Git</span><span class="pn"></span></div>
+</section>
+
+<section data-parte="3" class="slide" data-title="Cada técnica, um número">
+  <h2>Cada técnica, <span class="hl">um número</span></h2>
+  <div class="card rise abs tabt" style="--d:1;left:120px;top:226px;width:760px;border-top:8px solid var(--teal)">
+    <h3>Fase 1 · bases públicas</h3><div class="sub">prova separando gravações, só com as bases públicas</div>
+    <div class="tl"><span class="tn">Cepstro (LFCC)</span><span class="tr">62,7% → 65,2% no Dryad, dentro do erro · 0 de 17 espécies externas</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#d1453b"/><path d="M6.6 6.6 L13.4 13.4 M13.4 6.6 L6.6 13.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span></div><div class="tl"><span class="tn">9 modelos</span><span class="tr">AUROC 0,71 a 0,83 · SVM, DANN e MLP empatados no topo</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#4c8a4a"/><path d="M5.6 10.4 L8.6 13.3 L14.4 7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="tl"><span class="tn">Transferência entre bases</span><span class="tr">base inteira de fora: detecção de 75–100% para 0–12%</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#d1453b"/><path d="M6.6 6.6 L13.4 13.4 M13.4 6.6 L6.6 13.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span></div><div class="tl"><span class="tn">Pré-registro SHA-256</span><span class="tr">v2 a v4: 0 versões aprovadas nos critérios fixados antes</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#4c8a4a"/><path d="M5.6 10.4 L8.6 13.3 L14.4 7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+  </div>
+  <div class="card rise abs tabt" style="--d:2;left:910px;top:226px;width:890px;border-top:8px solid var(--red)">
+    <h3>Fase 2 · Arduino</h3><div class="sub">detecção de <i>Aedes</i> com um dia inteiro fora do treino</div>
+    <div class="tl"><span class="tn">Ajuste fino no Arduino</span><span class="tr">1% → 53%, mas o estágio 2 passou a chamar tudo de <i>Aedes</i></span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#d1453b"/><path d="M6.6 6.6 L13.4 13.4 M13.4 6.6 L6.6 13.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span></div><div class="tl"><span class="tn">Arduino no treino (CNN)</span><span class="tr"><b>54%</b> · ruído em alarme 7%</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#4c8a4a"/><path d="M5.6 10.4 L8.6 13.3 L14.4 7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="tl"><span class="tn">Calibração C2</span><span class="tr"><b>62%</b> · ruído em alarme 2%</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#4c8a4a"/><path d="M5.6 10.4 L8.6 13.3 L14.4 7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="tl"><span class="tn">Enxames sintéticos</span><span class="tr"><b>69%</b> · ruído em alarme 2%</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#4c8a4a"/><path d="M5.6 10.4 L8.6 13.3 L14.4 7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="tl"><span class="tn">Group DRO</span><span class="tr">66% contra 62%, com AUROC menor (0,90 contra 0,93)</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#d1453b"/><path d="M6.6 6.6 L13.4 13.4 M13.4 6.6 L6.6 13.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span></div><div class="tl"><span class="tn">Apitos sintéticos</span><span class="tr"><b>79%</b> · alarme com apito de 60% para 6%</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#4c8a4a"/><path d="M5.6 10.4 L8.6 13.3 L14.4 7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><div class="tl" style="background:#fdf1d2;border-radius:8px"><span class="tn">3 classes + ConvNeXt 2D + corte aninhado</span><span class="tr"><b class="red">87,6%</b> · ruído em alarme <b>0,5%</b> · receita atual</span><span class="ti"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#4c8a4a"/><path d="M5.6 10.4 L8.6 13.3 L14.4 7.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+  </div>
+  <div class="postit rise abs" style="--d:4;left:120px;top:836px;width:1680px;font-size:32px;text-align:center;transform:rotate(-.4deg)">A regra: uma técnica só fica se melhorar o dia que ficou de fora. O SVM venceu a fase 1 por estabilidade e custo, não por desempenho.</div>
+  <div class="foot"><span><svg><use href="#mini"/></svg>versão completa do caderno, §10 e §19 · reanálise v2 (20/10) · auditoria do LFCC (14/10)</span><span class="pn"></span></div>
 </section>
 
 <section data-parte="3" class="slide" data-title="Do pote para a armadilha">
