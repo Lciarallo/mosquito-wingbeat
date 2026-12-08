@@ -1007,14 +1007,14 @@ body.mostra-nav .nav,.nav:focus-within{opacity:1}
 </section>
 
 <section data-parte="4" class="slide dark" data-title="Por dentro da máquina">
-  <div class="tec rise" style="--d:6"><b>treino</b><span>3 sementes · E1 ConvNeXt 2D (30 épocas) → E2 CNN 1D (60 épocas) · hiperparâmetros completos: <span class="aref" data-ref="Treino em detalhe"></span></span></div>
-  <div style="position:absolute;left:150px;top:96px;width:1620px">
+  <div class="tec rise" style="--d:6"><b>corte do E2</b><span>p<sub>a</sub> &gt; 0,05: o menor corte testado (0,05 a 0,50) com falso alarme ≤ 2% nos dias de treino · notas = média de 3 sementes · treino: <span class="aref" data-ref="Treino em detalhe"></span></span></div>
+  <div style="position:absolute;left:150px;top:96px;width:1620px;display:flex;align-items:baseline;gap:40px">
     <h1 class="rise" style="--d:1;font-size:84px;margin:0">Por dentro <span style="color:var(--yellow)">da máquina</span></h1>
-    <p class="rise" style="--d:2;font-size:38px;line-height:1.3;color:#d8d1bf;margin-top:12px">Do zumbido ao alarme, em <b style="color:#fff">4 passos</b>.</p>
+    <p class="rise" style="--d:2;font-size:38px;line-height:1.3;color:#d8d1bf;margin-top:0">Do zumbido ao alarme, em <b style="color:#fff">4 passos</b>.</p>
   </div>
-  <svg class="abs rise" style="--d:3;left:120px;top:330px" width="1680" height="620" viewBox="0 0 1680 620" id="pipeSvg"></svg>
+  <svg class="abs rise" style="--d:3;left:120px;top:212px" width="1680" height="720" viewBox="0 0 1680 720" id="pipeSvg"></svg>
   <div class="stephint">clique</div>
-  <div class="foot"><span>caderno, §1 a §7</span><span class="pn"></span></div>
+  <div class="foot"><span>caderno, §1 a §7 · p<sub>m</sub>: notas de cada dia fora do treino (§4 e §6)</span><span class="pn"></span></div>
 </section>
 
 <section data-parte="5" class="slide" data-title="No laboratório: quase 9 em cada 10">
@@ -1616,15 +1616,34 @@ let semT=5;const rndT=()=>(semT=(semT*16807)%2147483647)/2147483647;
   el('rect',{x:cx-98,y:242,width:196,height:44,rx:22,fill:R,stroke:'#fff','stroke-width':2},pillA);
   T(pillA,cx,271,'é Aedes!',{'font-size':25,'font-weight':700,fill:'#fff'});
   /* a regra, em uma linha */
+  /* o que é p_m e por que 0,5: distribuição real das notas do E1 nos 4 dias (cada dia fora do treino) */
+  const q=el('g',{class:'step'},s),Y0=452;
+  el('rect',{x:0,y:Y0,width:1680,height:160,rx:18,fill:'rgba(244,238,223,.05)',stroke:'rgba(244,238,223,.28)','stroke-width':2,'stroke-dasharray':'8 7'},q);
+  TS(q,28,Y0+40,['O que é p',{sub:'m'},'? E por que 0,5?'],{'text-anchor':'start','font-size':27,'font-weight':700,fill:Y});
+  [['a nota de 0 a 1 que a rede 1 dá a cada segundo:',L],['a chance estimada de ter mosquito.',L],['0,5 é o meio: acima, mosquito é mais provável que ruído.',Y],['fixo de propósito, sem ajuste olhando a prova.',L2]]
+    .forEach(([t,c],k)=>T(q,28,Y0+76+k*25,t,{'text-anchor':'start','font-size':21,fill:c}));
+  const rr=[185,7,6,5,2,0,0,3,2,5],oo=[0,2,1,7,10,11,16,18,18,13],aa=[3,1,5,4,6,27,28,45,50,357],cx0=710,lb=50,yA=Y0+88,esc=70;
+  const alt=(n,tot)=>n?Math.max(4,n/tot*esc):0;
+  for(let k=0;k<10;k++){const x=cx0+k*lb+5,hm=alt(oo[k]+aa[k],622),ha=hm*(aa[k]/Math.max(1,oo[k]+aa[k])),hr=alt(rr[k],215);
+    if(hm){el('rect',{x,y:yA-hm,width:lb-10,height:hm-ha,fill:C},q);el('rect',{x,y:yA-ha,width:lb-10,height:ha,fill:R},q);}
+    if(hr)el('rect',{x,y:yA+2,width:lb-10,height:hr,fill:L2},q);}
+  el('line',{x1:cx0,y1:yA+1,x2:cx0+500,y2:yA+1,stroke:L,'stroke-width':2.5},q);
+  el('line',{x1:cx0+250,y1:Y0+14,x2:cx0+250,y2:Y0+156,stroke:Y,'stroke-width':3,'stroke-dasharray':'7 5'},q);
+  T(q,cx0+262,Y0+30,'0,5',{'text-anchor':'start','font-size':20,'font-weight':700,fill:Y});
+  T(q,cx0-10,yA+8,'0',{'text-anchor':'end','font-size':20,fill:L2});T(q,cx0+510,yA+8,'1',{'text-anchor':'start','font-size':20,fill:L2});
+  H(q,cx0+6,Y0+36,'com mosquito ↑',{'text-anchor':'start','font-size':26,fill:L});H(q,cx0+494,Y0+150,'ruído ↓',{'text-anchor':'end','font-size':26,fill:L2});
+  T(q,1268,Y0+38,'4 dias do Arduino, cada um fora do treino',{'text-anchor':'start','font-size':18,fill:L2});
+  [['ruído','95% abaixo de 0,5 (205/215)',L2],['Aedes','96% acima (507/526)',R],['outro mosquito','79% acima (76/96)',C]].forEach(([n,t,c],k)=>{
+    const tx=el('text',{x:1268,y:Y0+78+k*32,'font-family':'Space Grotesk','font-size':23,fill:L},q);el('tspan',{'font-weight':700,fill:c},tx,n+': ');el('tspan',{},tx,t);});
+  /* os três casos da decisão */
   const r=el('g',{class:'step'},s);
   const casos=[[['p',{sub:'m'},' ≤ 0,5'],'ruído',L2,'rgba(244,238,223,.10)'],
     [['p',{sub:'m'},' > 0,5  e  p',{sub:'a'},' ≤ 0,05'],'outro mosquito',C,'rgba(127,200,208,.14)'],
     [['p',{sub:'m'},' > 0,5  e  p',{sub:'a'},' > 0,05'],'é Aedes! (aviso)',R,'rgba(224,87,76,.22)']];
   casos.forEach(([cond,res,cor,fundo],k)=>{const x=k*570;
-    el('rect',{x,y:458,width:540,height:90,rx:16,fill:fundo,stroke:cor,'stroke-width':3},r);
-    TS(r,x+26,497,cond,{'text-anchor':'start','font-family':'JetBrains Mono','font-size':25,fill:'#fff'});
-    T(r,x+26,532,'→ '+res,{'text-anchor':'start','font-size':27,'font-weight':700,fill:cor});});
-  H(r,840,594,'p = média das notas (0 a 1) das 3 sementes · m = “tem mosquito?” · a = “é Aedes?”',{fill:Y,'font-size':30});
+    el('rect',{x,y:628,width:540,height:84,rx:16,fill:fundo,stroke:cor,'stroke-width':3},r);
+    TS(r,x+26,664,cond,{'text-anchor':'start','font-family':'JetBrains Mono','font-size':25,fill:'#fff'});
+    T(r,x+26,698,'→ '+res,{'text-anchor':'start','font-size':27,'font-weight':700,fill:cor});});
 }catch(e){console.error(e);return {i:-1,passo(){},zera(){},desenha(){}}}})();
 
 /* rótulos: o espectro e o pente de harmônicos (ilustração da regra da §3) */
