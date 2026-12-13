@@ -1,0 +1,61 @@
+% =====================================================================
+% Capítulo 8: Discussão
+% =====================================================================
+\chapter{Discussão}
+\label{cap:discussao}
+
+Os capítulos anteriores mostraram uma trajetória longa e um resultado final bom, mas exploratório. Esta discussão organiza o que a trajetória ensinou: o que funcionou, o que não funcionou e por quê, como os resultados se comparam com a literatura, quais são as limitações e o que eles significam para a vigilância do \textit{Aedes}.
+
+\section{O que funcionou}
+\label{sec:funcionou}
+
+O ganho veio de um conjunto pequeno de decisões, quase todas ligadas aos dados e à avaliação, e não à sofisticação dos modelos:
+
+\begin{alineas}
+	\item gravar no próprio aparelho: a análise de escala de dados da Fase 1 já indicava que poucos \textit{clusters} do domínio de uso valem mais que bases públicas adicionais (\autoref{sec:v5}), e o salto de 25\% para 54\% de detecção veio da entrada de outros dias do Arduino no treino (\autoref{fig:escada});
+	\item calibrar cada sessão pelo seu próprio ruído: a C2 transforma cada atributo em ``desvios acima da armadilha vazia'' e foi a mudança com melhor evidência da Fase 2, porque foi escrita antes de rodar e melhorou dois dos três modelos testados, com ou sem Arduino no treino (\autoref{sec:c2-historia});
+	\item aumentar os dados com o que a armadilha produz: enxames sintéticos, que imitam vários mosquitos voando juntos, e apitos sintéticos, que ensinaram o estágio 1 a não confundir um tom puro com um zumbido (\autoref{sec:tons});
+	\item usar redes convolucionais pequenas: no experimento de níveis de separação, a CNN manteve a AUROC entre 0,86 e 0,90 da mesma gravação até outro dia, enquanto a acurácia balanceada da SVM caía de 0,81 para 0,45 (\autoref{sec:misturar}); a ConvNeXt 2D sobre o espectrograma Mel melhorou a acurácia balanceada em três classes em relação à CNN 1D e ficou perto dos três juízes baseados no AST com cerca de 900 vezes menos parâmetros (\autoref{sec:ablacao});
+	\item separar os dois cortes da cascata e escolher o do estágio 2 por validação aninhada: com um estágio 1 que barra quase todo o ruído, o corte do estágio 2 pôde descer sem aumentar os alarmes, e a detecção subiu 6,8 pontos (\autoref{sec:receita-final});
+	\item ouvir os dados: a escuta de 30/09 mostrou que a regra automática tinha chamado de ruído um enxame inteiro, e a varredura de 17/11 revelou um ponto cego que nenhuma métrica da época media.
+\end{alineas}
+
+O protocolo de avaliação também foi parte do resultado. Deixar um dia inteiro de fora, escolher o limiar sem olhar a prova, fixar critérios antes de rodar, registrar protocolos com resumo criptográfico e estimar a incerteza por \textit{bootstrap} em blocos \cite{kunsch1989} não melhoram nenhum número; ao contrário, derrubaram vários. Mas são o que permite acreditar nos números que restaram, e foram esses cuidados que impediram que cifras como os 90\% da reforma ternária ou os 0,89 de acurácia balanceada da divisão de cada gravação no tempo fossem tomados como resultado.
+
+\section{O que não funcionou e por quê}
+\label{sec:nao-funcionou}
+
+A lista do que não funcionou é mais longa, e é o principal achado negativo do trabalho. Nas bases públicas, nenhuma combinação de atributos manuais, comitês de modelos, representações pré-treinadas (Perch 2.0, AST, CLAP e BioLingual), técnicas de adaptação de domínio (CORAL, DANN e MMD), aprendizado contrastivo, aumento por reverberação ou dados ópticos massivos levou um detector a reconhecer o \textit{Aedes} em aparelhos não vistos com poucos alarmes falsos. No Arduino, também falharam o ajuste fino das redes da Fase 1, o uso das redes massivas como classificadores completos, as peças específicas da VecNet, o núcleo STFT treinável, os recortes curtos repetidos em laço e a inclusão dos \textit{Aedes} de todas as fontes públicas no estágio 2.
+
+A explicação comum é o aprendizado por atalho \cite{geirhos2020}. Nas bases públicas, a origem da gravação foi decodificável em 92\% a 94\% dos casos, mesmo a partir de nove descritores físicos do batimento, e uma sonda separou Abuzz de HumBug com acurácia balanceada de 0,96 (\autoref{sec:v2} e \autoref{sec:v4}). Em algumas delas, a fonte quase determina o rótulo: a base de \citeonline{torres2025} só tem \textit{Aedes}, e a ESC-50 só tem ruído; um modelo treinado com ela reconhecia os \textit{Aedes} de Torres com AUROC de 0,98, pela fonte, e os de outros aparelhos com 0,41, abaixo do acaso (\autoref{sec:v5}). Um modelo que minimiza o erro de treino aprende o caminho mais curto, e o caminho mais curto é o aparelho. A oclusão de bandas da versão 2 mostrou isso diretamente: a faixa de 130 a 280~Hz, abaixo do batimento do \textit{Aedes}, pesava mais na decisão do que as bandas do próprio batimento. As técnicas de adaptação de domínio, que tentam alinhar as distribuições das fontes \cite{sun2016,ganin2016,gretton2012}, não resolveram o problema; uma explicação provável é que, quando a fonte e a classe estão confundidas, alinhar as fontes também apaga parte da classe. O mesmo raciocínio ajuda a entender por que juntar mais bases públicas ajudou pouco: cada base nova trazia outro atalho de aparelho.
+
+Do lado do Arduino, o caso mais instrutivo é o da divisão por tempo. Separando o início e o fim de cada gravação, os modelos pareciam separar o \textit{Aedes} da segunda espécie com até 0,89 de acurácia balanceada; deixando um grupo inteiro de fora, caíam para 0,36--0,55 (\autoref{sec:segunda-especie}). Uma sonda de origem separava as sessões só pelo ruído, com AUROC de 1,000. Cada sessão tem uma assinatura, e qualquer prova que deixa a mesma sessão dos dois lados mede, em parte, a assinatura. É a versão em miniatura do problema das bases públicas, e é a razão do protocolo com um dia inteiro de fora.
+
+\section{Comparação com a literatura}
+\label{sec:comparacao}
+
+Os trabalhos da \autoref{tab:literatura} relatam acertos de 80\% a 98\%, medidos dentro de uma mesma base; em dois deles, a auditoria encontrou divisões que deixam pedaços da mesma gravação dos dois lados da prova (\autoref{sec:auditoria}). Quando a prova muda de domínio, os números da literatura também despencam: no BioDCASE 2026, o modelo de referência caiu de 0,88 para 0,18 de acurácia balanceada em domínios não vistos, e a melhor equipe chegou a 0,31 \cite{hou2026biodcase}. A reprodução feita neste trabalho foi coerente com isso: os pesos originais de um modelo publicado com 92,8\% de acerto reconheceram 0 de 107 segundos de um enxame gravado no projeto (\autoref{sec:auditoria}).
+
+Os 87,6\% de detecção deste trabalho não são comparáveis diretamente a esses números, por duas razões. Primeiro, o detector foi treinado com dias do próprio aparelho: o que ele mostra é que o reconhecimento funciona num dia novo do mesmo Arduino, e não num aparelho qualquer; as análises da \autoref{sec:generalizacao} confirmam que ele não reconhece \textit{Aedes} de aparelhos nunca vistos. Segundo, a tarefa é diferente: além de separar espécies, o detector precisa rejeitar o ruído da armadilha e tons como os de uma varredura. A contribuição, portanto, não é um número maior que os da literatura, mas um caminho para chegar a um detector útil num aparelho específico e um protocolo que mede esse desempenho sem vazamento \cite{kapoor2023}. Esse caminho é coerente com a literatura recente: no BioDCASE, os domínios são definidos pelo equipamento e pelo local de gravação, e é justamente entre domínios que o desempenho cai \cite{hou2026biodcase}; e mesmo a representação pré-treinada que se saiu melhor em locais nunca vistos, a do Perch, ficou com desempenho baixo \cite{gong2026}.
+
+\section{Limitações}
+\label{sec:limitacoes}
+
+Os resultados têm sete limitações, da mais grave para a menos grave:
+
+\begin{alineas}
+	\item exploratório nos mesmos quatro dias: a receita final foi escolhida entre dezenas de variantes testadas nos mesmos dias; a validação aninhada protege o valor de $t_d$, mas não a escolha da arquitetura, da grade de cortes nem do teto de 2\%; é o ``jardim dos caminhos que se bifurcam'' \cite{gelman2014}, em que cada escolha razoável feita depois de ver os dados aumenta a chance de um resultado bom por acaso; falta um teste cego num dia novo, gravado depois de congelar a receita \cite{nosek2018};
+	\item uma única gravação de ``outro mosquito'': toda essa classe vem de 07/11, de uma espécie não confirmada, rotulada por um critério (a linha de 1,2~kHz) parecido com uma interferência vista em outras sessões; como o corte de campo do estágio 2 é baixo (0,05, ou 0,20 no retreino da A100), espécies nunca vistas podem aumentar os alarmes falsos;
+	\item a calibração usa o ruído dos dias de prova: em 05/11 e 07/11 não houve gravação separada de armadilha vazia, e as janelas de ruído vieram dos intervalos sem mosquito das próprias gravações; elas entram na referência da C2 do dia e também na avaliação, uma aproximação otimista do uso real, embora restringir a referência às primeiras 20 janelas de ruído tenha mudado pouco o resultado;
+	\item rótulos automáticos: os rótulos de 05/11 e 07/11 vêm de regras sobre o espectro; a regra errou 22 janelas em 30/09, e redes que olham o mesmo espectro podem aprender a regra em vez do mosquito;
+	\item o que o intervalo de confiança não cobre: os intervalos tratam a amostra de janelas, com blocos de 10~s, mas não cobrem a variação entre treinos (\autoref{sec:variacao}) nem a seleção da receita;
+	\item microfone e montagem: a resposta do microfone do Arduino, com ressonância perto de 920~Hz, molda a escada de harmônicos de um jeito que depende da fundamental de cada mosquito e, provavelmente, da montagem; outras armadilhas e outros ambientes não foram testados;
+	\item ainda não roda na placa: hoje a placa grava e o computador decide; os dois modelos somam cerca de 95 mil parâmetros por semente, um tamanho compatível com microcontroladores, mas a versão embarcada não foi feita nem medida.
+\end{alineas}
+
+\section{Implicações para a vigilância}
+\label{sec:implicacoes}
+
+Para a vigilância de Florianópolis, o resultado sugere um caminho e não um produto pronto. Uma armadilha que ouve não substitui a rede de ovitrampas: ela poderia servir de sentinela em pontos escolhidos, avisando em segundos que um \textit{Aedes} entrou, enquanto as ovitrampas continuam a medir a infestação em toda a cidade (\autoref{qua:ovitrampa}). Os resultados indicam três condições para isso. Primeiro, cada armadilha precisa de uma referência própria de ruído, gravada com ela vazia, porque o detector mede o som em desvios acima desse ruído. Segundo, o detector precisa ser treinado e validado no mesmo modelo de aparelho e de montagem que será instalado, porque o reconhecimento não se transfere entre aparelhos. Terceiro, a classe ``outro mosquito'' precisa de mais espécies gravadas no próprio aparelho, a começar pelas que ocorrem nos locais de instalação, antes que a taxa de alarmes falsos possa ser estimada para uso real.
+
+O custo de errar também é assimétrico. Um alarme falso custa uma visita de agente; um \textit{Aedes} perdido custa um foco que só aparecerá na próxima leitura das ovitrampas. A regra de decisão do detector permite ajustar esse equilíbrio de forma explícita: o teto de alarmes falsos de 2\% usado na escolha do corte é um parâmetro de política, que a vigilância pode mover conforme a sua capacidade de resposta.
