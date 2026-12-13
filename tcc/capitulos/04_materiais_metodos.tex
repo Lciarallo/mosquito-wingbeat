@@ -1,0 +1,267 @@
+% =====================================================================
+% Capítulo 4: Materiais e métodos
+% =====================================================================
+\chapter{Materiais e métodos}
+\label{cap:metodos}
+
+Este capítulo descreve o que foi usado e como os dados foram produzidos: o aparelho de gravação, o trabalho no laboratório, as sessões gravadas, a forma de rotular cada segundo de áudio, a montagem do corpus a partir das bases públicas, o protocolo de avaliação e o ambiente computacional. Os modelos e a sua evolução são tratados nos capítulos \ref{cap:trajetoria} e \ref{cap:detector}.
+
+\section{O aparelho de gravação}
+\label{sec:aparelho}
+
+O sensor é um Arduino Nano 33 BLE Sense (\autoref{sec:tinyml}), escolhido por reunir na mesma placa um microcontrolador capaz de executar redes pequenas, um microfone digital e um rádio Bluetooth Low Energy, por um custo de placa de desenvolvimento. Nesta etapa do trabalho, a placa grava e o computador decide: o microfone é lido a 16~kHz e o áudio é transmitido pela porta USB a um notebook, onde um programa de monitoramento contínuo mostra a forma de onda e o espectro em tempo real e salva o sinal em arquivos WAV (PCM, mono, 16~kHz). O processamento do detector reamostra esse áudio para 8~kHz.
+
+A armadilha é uma garrafa plástica cortada, com a placa dentro e o cabo USB saindo para o notebook. A \autoref{fig:aparelho} mostra um quadro do vídeo da gravação de 05/11/2026, com o LED da placa aceso, e o notebook durante uma gravação, exibindo a forma de onda e o espectro do sinal; a placa dentro da garrafa, já com os mosquitos, aparece na \autoref{fig:captura}.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:aparelho}A armadilha com Arduino}
+	\centering
+	\begin{subfigure}[b]{0.27\textwidth}
+		\centering
+		\includegraphics[height=6.0cm]{figuras/armadilha_arduino_video.jpg}
+		\caption{a armadilha em 05/11}
+	\end{subfigure}\hfill
+	\begin{subfigure}[b]{0.70\textwidth}
+		\centering
+		\includegraphics[height=6.0cm]{figuras/gravando_garrafa.jpg}
+		\caption{monitoramento no notebook}
+	\end{subfigure}
+	\fonte{Acervo do autor.}
+\end{figure}
+
+A placa tem 45~mm por 18~mm e cabe dentro de uma garrafa ou da manga de tecido de uma gaiola. Algumas das gravações foram feitas com a placa introduzida pela manga de uma gaiola da colônia, ao lado do notebook (\autoref{fig:gravacao-gaiola}); nas demais, os mosquitos foram transferidos para a garrafa.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:gravacao-gaiola}Gravações junto às gaiolas da colônia}
+	\centering
+	\begin{subfigure}[b]{0.36\textwidth}
+		\centering
+		\includegraphics[height=6.0cm]{figuras/arduino_no_pote.jpg}
+		\caption{a placa dentro da gaiola}
+	\end{subfigure}\hfill
+	\begin{subfigure}[b]{0.60\textwidth}
+		\centering
+		\includegraphics[height=6.0cm]{figuras/gravando_pote.jpg}
+		\caption{gravando ao lado da gaiola}
+	\end{subfigure}
+	\fonte{Acervo do autor.}
+\end{figure}
+
+\section{O trabalho no laboratório}
+\label{sec:laboratorio}
+
+As gravações foram feitas num laboratório que mantém colônias de mosquitos em gaiolas identificadas por linhagem e data (\autoref{fig:colonias}). Para gravar na armadilha, o procedimento teve três passos:
+
+\begin{alineas}
+	\item capturar alguns mosquitos da gaiola com um aspirador entomológico, um tubo com tela em que o operador aspira os insetos sem tocá-los;
+	\item colocar os mosquitos por alguns instantes no frio, sobre uma placa de Petri apoiada em gelo, até que fiquem imóveis, o que permite manuseá-los sem ferimentos;
+	\item soltar os mosquitos na garrafa com o Arduino, fechar a armadilha e gravar enquanto eles se recuperam e voltam a voar.
+\end{alineas}
+
+A \autoref{fig:captura} mostra esses passos. O manuseio dos insetos foi feito com o apoio da equipe do laboratório.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:colonias}As colônias de mosquitos e a bancada do laboratório}
+	\centering
+	\begin{subfigure}[b]{0.36\textwidth}
+		\centering
+		\includegraphics[height=4.3cm]{figuras/prateleira.jpg}
+		\caption{gaiolas da colônia}
+	\end{subfigure}\hfill
+	\begin{subfigure}[b]{0.26\textwidth}
+		\centering
+		\includegraphics[height=4.3cm]{figuras/pote_de_perto.jpg}
+		\caption{uma gaiola de perto}
+	\end{subfigure}\hfill
+	\begin{subfigure}[b]{0.36\textwidth}
+		\centering
+		\includegraphics[height=4.3cm]{figuras/laboratorio.jpg}
+		\caption{bancada}
+	\end{subfigure}
+	\fonte{Acervo do autor.}
+\end{figure}
+
+\begin{figure}[htbp]
+	\caption{\label{fig:captura}Do pote para a armadilha}
+	\centering
+	\begin{subfigure}[b]{0.24\textwidth}
+		\centering
+		\includegraphics[height=4.0cm]{figuras/aspirador.jpg}
+		\caption{o aspirador}
+	\end{subfigure}\hfill
+	\begin{subfigure}[b]{0.27\textwidth}
+		\centering
+		\includegraphics[height=4.0cm]{figuras/aspirando.jpg}
+		\caption{capturando}
+	\end{subfigure}\hfill
+	\begin{subfigure}[b]{0.22\textwidth}
+		\centering
+		\includegraphics[height=4.0cm]{figuras/gelo.jpg}
+		\caption{no frio}
+	\end{subfigure}\hfill
+	\begin{subfigure}[b]{0.24\textwidth}
+		\centering
+		\includegraphics[height=4.0cm]{figuras/arduino_na_garrafa.jpg}
+		\caption{na garrafa}
+	\end{subfigure}
+	\fonte{Acervo do autor.}
+\end{figure}
+
+\section{As sessões de gravação}
+\label{sec:sessoes}
+
+Cada gravação foi dividida em janelas de $N = 7.936$ amostras a 8~kHz (0,992~s), uma por segundo, e cada janela recebeu um rótulo. A \autoref{tab:sessoes} resume as cinco sessões. Os quatro primeiros dias formam o conjunto de prova com um dia de fora (\autoref{sec:protocolo}); o quinto, 17/11, foi guardado como prova limpa e nunca entrou em treino nem em escolha de parâmetros.
+
+\begin{table}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{tab:sessoes}Sessões de gravação com o Arduino}
+	\centering
+	\begin{tabularx}{\textwidth}{@{}l X l l l@{}}
+		\toprule
+		\textbf{Dia} & \textbf{O que foi gravado} & \textbf{Rótulo} & \textbf{Janelas} & \textbf{Papel} \\
+		\midrule
+		05/11 & armadilhas 1 e 2: \textit{Aedes} e intervalos sem mosquito & soma harmônica & 259 A + 137 R & treino e prova \\
+		07/11 & outro mosquito (espécie não confirmada, linha perto de 1,2~kHz) e ruído & linha de 1,2~kHz & 96 O + 15 R & treino e prova \\
+		21/10 & arquivos de \textit{Aedes} e um arquivo separado de som ambiente & pelo arquivo & 180 A + 63 R & treino e prova \\
+		30/09 & pouco mosquito de 3 a 15~s; enxame de \textit{Aedes} a partir de 16~s & de ouvido & 87 A (+ 12 R) & treino e prova \\
+		17/11 & armadilha vazia e varredura de tom puro & --- & 198 + 129 & prova limpa \\
+		\bottomrule
+	\end{tabularx}
+	\fonte{Elaborada pelo autor (2026).}
+	\nota{A = \textit{Aedes}; O = outro mosquito; R = ruído. As 12 janelas de ruído de 30/09 servem só como referência da calibração e não entram na avaliação.}
+\end{table}
+
+Nos quatro dias de prova há 849 janelas: 526 de \textit{Aedes}, 96 de outro mosquito e 227 de ruído, das quais 215 entram na avaliação. A prova limpa de 17/11 soma 327 janelas: 198 de armadilha vazia e 129 de uma varredura de tom puro, um apito cuja frequência sobe ao longo do tempo e que imita a periodicidade de um mosquito sem ser um. A varredura testa se o detector confunde qualquer tom com um zumbido.
+
+\section{Rotulagem das janelas}
+\label{sec:rotulagem}
+
+Rotular à mão cada segundo de horas de gravação seria inviável, e por isso a maior parte dos rótulos vem de regras sobre o espectro, chamadas aqui de rótulos fracos. A regra principal, a soma harmônica, procura a estrutura da \autoref{eq:harmonicos} e foi aplicada a 05/11.
+
+Para cada janela $j$, calcula-se o espectro em dB com uma FFT de 8.192 pontos, com preenchimento por zeros (colunas a cada 0,98~Hz):
+\begin{equation}
+	L_j[k] = 10\log_{10}\big\lvert \mathrm{FFT}\{ w\cdot(x_j - \bar{x}_j) \}[k] \big\rvert^2 .
+	\label{eq:espectro-rotulo}
+\end{equation}
+O piso de ruído de cada frequência, $P_{20}[k]$, é o percentil 20 de $L_j[k]$ entre todas as janelas do arquivo, e a subida acima do piso é $R_j[k] = L_j[k] - P_{20}[k]$, suavizada por uma média móvel de 21 colunas (cerca de 20~Hz). Para cada candidato a fundamental $f_0 \in \{380, 382, \dots, 758\}$~Hz, lê-se a subida nos quatro primeiros harmônicos, descarta-se o menor dos quatro valores e calcula-se a média dos outros três. A nota da janela é o máximo sobre os candidatos:
+\begin{equation}
+	\nu_j = \max_{f_0}\ \text{média}\Big( \text{3 maiores de } \{ R_j(h f_0) \}_{h=1}^{4} \Big).
+	\label{eq:soma-harmonica}
+\end{equation}
+Descartar o menor harmônico tolera um harmônico enfraquecido pela resposta do microfone, e exigir três harmônicos altos rejeita picos isolados, como o de um tom puro. A decisão usa uma faixa de guarda: $\nu_j \ge 12$~dB indica mosquito, $\nu_j \le 8$~dB indica ruído e os valores intermediários são descartados, sem entrar no treino nem na prova.
+
+Antes da regra, um filtro de qualidade descarta as janelas com evento de banda larga (subida mediana acima de 15~dB entre 150 e 3.500~Hz, como uma batida na armadilha), saturação ($\lvert x \rvert \ge 0{,}95$), quase silêncio (valor eficaz abaixo de $10^{-4}$) ou artefato marcado à mão; as vizinhas de uma janela ruim também caem, porque o evento pode vazar para os segundos ao lado. A \autoref{fig:rotulos} mostra a regra num sinal sintético com ruído, um zumbido de $f_0 = 520$~Hz e um tom puro de 1~kHz: o zumbido vira mosquito, o ruído vira ruído e o tom cai na faixa de guarda e é descartado.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:rotulos}A regra da soma harmônica num sinal sintético}
+	\centering
+	\includegraphics[width=\textwidth]{figuras/nb_rotulos_soma_harmonica.png}
+	\fonte{Elaborada pelo autor (2026), com o caderno do projeto.}
+\end{figure}
+
+Os outros dias usaram critérios próprios. Em 07/11, o outro mosquito aparece como uma linha perto de 1,2~kHz, fora da faixa de busca de $f_0$; ali vale o critério da linha de 1,2~kHz, que compara o pico entre 1,10 e 1,35~kHz com a mediana dos flancos (0,85 a 1,10~kHz e 1,35 a 1,60~kHz): pelo menos 15~dB indica mosquito e no máximo 10~dB indica ruído. Também foram marcados à mão os primeiros 3,8~s (a partida da placa) e uma batida em 43,77~s. Em 21/10, o rótulo vem do arquivo: o arquivo de som ambiente é ruído e os demais são \textit{Aedes}. Em 30/09, a escuta mostrou que a regra harmônica tinha chamado de ruído 22 janelas que continham mosquito; por isso aquele dia usa o rótulo de quem ouviu a gravação: as janelas que começam entre 3 e 14~s formam a referência de ruído usada só na calibração, e as janelas a partir de 16~s são \textit{Aedes}.
+
+Esses rótulos têm dois riscos, discutidos no \autoref{cap:discussao}. O primeiro é a circularidade: redes que olham o mesmo espectro podem aprender a reproduzir a regra em vez do mosquito. O segundo é que o critério de 07/11 tem a mesma forma de uma interferência observada no ruído de outras sessões, de modo que toda a classe ``outro mosquito'' do aparelho se apoia numa única gravação e num critério frágil.
+
+\section{As bases públicas e o corpus}
+\label{sec:corpus}
+
+As bases da \autoref{sec:bases} foram reunidas num manifesto com 49.713 janelas de 6.106 arquivos, organizadas em 1.543 grupos de gravação. A unidade de agrupamento muda com a base: laboratório e aparelho no Abuzz; local, aparelho, arranjo e dia na HumBug; o arquivo original na ESC-50; o indivíduo na MosquitoSong. Foram removidas 255 janelas por problemas de qualidade, e 2.406 janelas com rótulos genéricos (sem espécie) ficaram de fora.
+
+Para impedir que gravações longas dominem o treino e que janelas irmãs apareçam como exemplos independentes, cada estágio usa uma regra de resumo. No estágio 2, cada grupo do Abuzz, da HumBug e da ESC-50 vira uma linha, a média das três janelas de maior energia; Funchal, MosquitoSong e UFRGS contribuem com uma linha por arquivo, e a base de Torres com os seus 300 espectrogramas publicados. No estágio 1, que olha a imagem do espectrograma, entram apenas janelas longas reais de 0,992~s, sem recortes curtos repetidos em laço (a razão está na \autoref{sec:ablacao}). A \autoref{tab:corpus} mostra a composição resultante.
+
+\begin{table}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{tab:corpus}Composição das bases públicas no treino de cada estágio}
+	\centering
+	\begin{tabular}{@{}l rrr r @{\hspace{1.2cm}} rrr r@{}}
+		\toprule
+		& \multicolumn{4}{c}{\textbf{Estágio 1 (janelas longas)}} & \multicolumn{4}{c}{\textbf{Estágio 2 (linhas)}} \\
+		\cmidrule(lr){2-5}\cmidrule(l){6-9}
+		\textbf{Base} & \textbf{Ruído} & \textbf{Outro} & \textbf{\textit{Aedes}} & \textbf{Total} & \textbf{Ruído} & \textbf{Outro} & \textbf{\textit{Aedes}} & \textbf{Total} \\
+		\midrule
+		Abuzz (Dryad)  & 128 & 1.595 & --- & 1.723 & 44 & 549 & --- & 593 \\
+		ESC-50         & 819 & --- & --- & 819 & 289 & --- & --- & 289 \\
+		Funchal        & --- & --- & --- & --- & --- & 1.077 & 1.867 & 2.944 \\
+		HumBug         & 279 & 1.320 & --- & 1.599 & 93 & 459 & --- & 552 \\
+		MosquitoSong+  & --- & 1.540 & --- & 1.540 & --- & 960 & --- & 960 \\
+		Torres         & --- & --- & --- & --- & --- & --- & 300 & 300 \\
+		UFRGS          & --- & 146 & --- & 146 & --- & 5 & --- & 5 \\
+		\midrule
+		\textbf{Total} & \textbf{1.226} & \textbf{4.601} & \textbf{---} & \textbf{5.827} & \textbf{426} & \textbf{3.050} & \textbf{2.167} & \textbf{5.643} \\
+		\bottomrule
+	\end{tabular}
+	\fonte{Elaborada pelo autor (2026).}
+	\nota{O estágio 2 é treinado só com as linhas de mosquito. Os \textit{Aedes} do Abuzz, da HumBug, da MosquitoSong+ e da UFRGS ficaram fora do treino para servir de teste de fontes nunca vistas (\autoref{sec:generalizacao}).}
+\end{table}
+
+A tabela mostra uma escolha deliberada. Os \textit{Aedes} públicos do estágio 2 vêm só de Torres e de Funchal; os das outras quatro fontes foram reservados para medir como o detector se comporta diante de fontes nunca vistas. No estágio 1, nenhuma janela longa pública de \textit{Aedes} entra no treino: a classe ``mosquito'' é aprendida com os outros mosquitos das bases públicas e com os \textit{Aedes} dos dias de treino do Arduino.
+
+\section{Protocolo de avaliação}
+\label{sec:protocolo}
+
+O protocolo foi desenhado para responder a uma pergunta: como o detector se sairia num dia que ele nunca viu? A \autoref{fig:lodo} resume o esquema.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:lodo}Validação com um dia de fora (LODO) e prova limpa}
+	\centering
+	\begin{tikzpicture}[
+		x=2.15cm, y=0.82cm,
+		cel/.style={minimum width=2.05cm, minimum height=0.70cm, draw=white, line width=1.2pt, font=\footnotesize, inner sep=1pt},
+		tr/.style={cel, fill=azulclaro, text=tinta},
+		te/.style={cel, fill=laranja, text=white, font=\footnotesize\bfseries},
+		na/.style={cel, fill=fundo, text=cinza},
+		hd/.style={font=\footnotesize\bfseries, text=tinta},
+		rl/.style={font=\footnotesize, text=tinta, anchor=east}
+	]
+		\node[hd] at (1,0.9) {Base pública};
+		\node[hd] at (2,0.9) {30/09};
+		\node[hd] at (3,0.9) {21/10};
+		\node[hd] at (4,0.9) {05/11};
+		\node[hd] at (5,0.9) {07/11};
+		\node[hd] at (6,0.9) {17/11};
+		% rodada 1: 05/11 de fora
+		\node[rl] at (0.45,0) {05/11 de fora};
+		\node[tr] at (1,0) {treino}; \node[tr] at (2,0) {treino}; \node[tr] at (3,0) {treino};
+		\node[te] at (4,0) {prova}; \node[tr] at (5,0) {treino}; \node[na] at (6,0) {---};
+		% rodada 2: 07/11 de fora
+		\node[rl] at (0.45,-1) {07/11 de fora};
+		\node[tr] at (1,-1) {treino}; \node[tr] at (2,-1) {treino}; \node[tr] at (3,-1) {treino};
+		\node[tr] at (4,-1) {treino}; \node[te] at (5,-1) {prova}; \node[na] at (6,-1) {---};
+		% rodada 3: 21/10 de fora
+		\node[rl] at (0.45,-2) {21/10 de fora};
+		\node[tr] at (1,-2) {treino}; \node[tr] at (2,-2) {treino}; \node[te] at (3,-2) {prova};
+		\node[tr] at (4,-2) {treino}; \node[tr] at (5,-2) {treino}; \node[na] at (6,-2) {---};
+		% rodada 4: 30/09 de fora
+		\node[rl] at (0.45,-3) {30/09 de fora};
+		\node[tr] at (1,-3) {treino}; \node[te] at (2,-3) {prova}; \node[tr] at (3,-3) {treino};
+		\node[tr] at (4,-3) {treino}; \node[tr] at (5,-3) {treino}; \node[na] at (6,-3) {---};
+		% modelo de campo
+		\node[rl] at (0.45,-4.25) {modelo de campo};
+		\node[tr] at (1,-4.25) {treino}; \node[tr] at (2,-4.25) {treino}; \node[tr] at (3,-4.25) {treino};
+		\node[tr] at (4,-4.25) {treino}; \node[tr] at (5,-4.25) {treino}; \node[te] at (6,-4.25) {prova limpa};
+		\draw[eixo, line width=0.6pt] (0.5,-3.62) -- (6.5,-3.62);
+	\end{tikzpicture}
+	\fonte{Elaborada pelo autor (2026).}
+	\nota{Em cada rodada, o corte $t_d$ do estágio 2 é escolhido só com os dias de treino daquela rodada, por validação interna (\autoref{sec:corte}).}
+\end{figure}
+
+Os elementos do protocolo são:
+
+\begin{alineas}
+	\item \textbf{um dia inteiro de fora por vez (LODO)}: para provar no dia $d$, os dois estágios treinam com a base pública e com os outros três dias do Arduino; as 849 janelas dos quatro dias recebem, assim, notas fora da dobra (OOF), cada uma vinda de modelos que nunca viram o seu dia;
+	\item \textbf{limiar escolhido sem olhar o dia de prova}: o corte $t_d$ do estágio 2 sai de uma validação interna com os dias de treino da rodada, em seis pares de dias internos (\autoref{sec:corte});
+	\item \textbf{uma prova limpa}: 17/11 nunca entra em treino nem em escolha; para ele, os modelos treinam com a base pública e os quatro dias, e o corte é escolhido com as notas OOF dos quatro dias;
+	\item \textbf{três sementes}: cada configuração é treinada com as sementes 11, 22 e 33, e as notas são a média das três; somando as rodadas externas, o modelo de 17/11 e os seis pares internos, são 33 treinos por estágio;
+	\item \textbf{incerteza honesta}: intervalos de confiança de 95\% por \textit{bootstrap} em blocos, com blocos de 10~s dentro de cada arquivo e 500 réplicas, pelo método dos percentis;
+	\item \textbf{critérios fixados antes de rodar}: detecção de \textit{Aedes} de pelo menos 50\%, alarme no ruído de no máximo 10\%, alarme no outro mosquito de no máximo 10\%, detecção de pelo menos 30\% em cada dia com \textit{Aedes} e limite inferior do IC da AUROC de pelo menos 0,70.
+\end{alineas}
+
+As métricas principais são a detecção de \textit{Aedes} (sensibilidade), as taxas de alarme no ruído e no outro mosquito (taxas de falsos positivos por classe), a AUROC da nota com portão, $q = p_a \cdot \mathbb{1}[p_m > 0{,}5]$, e a acurácia balanceada nas três classes (\autoref{sec:avaliacao}).
+
+\section{Ambiente computacional e reprodutibilidade}
+\label{sec:ambiente}
+
+Todo o processamento foi escrito em Python, com NumPy, SciPy, scikit-learn e PyTorch \cite{pedregosa2011,paszke2019}. Os modelos finais foram treinados em 28/11/2026 numa GPU AMD com ROCm 6.4 (PyTorch 2.9.1, Python 3.11), com a biblioteca MIOpen desligada e treino em precisão \textit{bfloat16}. As saídas publicadas foram geradas no Google Colab em 01/12/2026, lendo os modelos e as notas guardados em cache; um retreino completo do zero numa GPU NVIDIA A100 serviu para medir a variação entre treinos (\autoref{sec:variacao}).
+
+O pipeline final está num único caderno Jupyter, que funciona como fonte única da verdade: cada seção explica a ideia, a teoria, o código e o que observar na saída, e o caderno roda em GPU NVIDIA, em GPU AMD, em CPU e no Google Colab \cite{ciarallo2026repo}. Os áudios das bases públicas e do Arduino, com os caches do caderno, foram publicados no Zenodo, com 2,1~GB e licenças registradas \cite{ciarallo2026dados}. O histórico completo dos experimentos, inclusive dos que falharam, está preservado no controle de versão do repositório. Nas versões 2 e 4 e no protocolo final, as hipóteses, as métricas e os critérios foram congelados antes do treino e registrados com o resumo criptográfico SHA-256 dos arquivos de protocolo, uma forma simples de pré-registro \cite{nosek2018}.

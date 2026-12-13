@@ -1,0 +1,93 @@
+% =====================================================================
+% Capítulo 3: Trabalhos relacionados
+% =====================================================================
+\chapter{Trabalhos relacionados}
+\label{cap:relacionados}
+
+Este capítulo apresenta as bases públicas de sons de mosquitos usadas no trabalho, os classificadores publicados que serviram de ponto de partida e a auditoria que o projeto fez de alguns deles. A conclusão do capítulo é a lacuna que motivou o detector próprio: quase nenhum estudo mede o desempenho no aparelho de uso, com dias inteiros separados entre treino e prova.
+
+\section{Bases públicas de sons de mosquitos}
+\label{sec:bases}
+
+A \autoref{tab:bases} resume as bases usadas. Cada uma foi gravada com o seu próprio microfone, na sua própria sala e com o seu próprio protocolo, e essa diversidade é ao mesmo tempo um recurso e um risco: ensina o padrão geral do zumbido, mas também oferece atalhos de fonte.
+
+O acervo Abuzz, publicado no repositório Dryad, reúne gravações de 20 espécies feitas com celulares em laboratórios e em campo \cite{mukundarajan2017}. A HumBugDB soma cerca de 20 horas de gravações de mosquitos e de ruído de fundo, feitas principalmente com celulares de baixo custo em campanhas na Tanzânia, na Tailândia e em outros locais \cite{kiskin2021,sinka2021}. A base de Funchal, na Ilha da Madeira, traz \textit{Aedes aegypti} e mosquitos do gênero \textit{Culex} gravados pelos mesmos sensores, em três taxas de amostragem \cite{vasconcelos2020}; por ter as duas classes no mesmo equipamento, foi a principal âncora de \textit{Aedes} do estágio 2. A MosquitoSong+ contém recortes de 300~ms de várias espécies e dos dois sexos, gravados com dois microfones \cite{supratak2024}. A base da UFRGS foi gravada com um aplicativo de celular \cite{paim2023,fernandes2021}, mas só 15 das 1.109 gravações descritas pelos autores são públicas. A base de \citeonline{torres2025}, sobre a detecção de mosquitos infectados pelo vírus da dengue, publica apenas espectrogramas pré-calculados de \textit{Aedes}. A ESC-50 contém 2.000 sons ambientais de 5~s em 50 categorias e serviu como fonte de ruído \cite{piczak2015}. Por fim, a base Wingbeats não é acústica: registra o batimento das asas com um sensor óptico, em 279.566 eventos de seis espécies \cite{fanioudakis2018}.
+
+\begin{table}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{tab:bases}Bases públicas usadas no trabalho}
+	\centering
+	\begin{tabularx}{\textwidth}{@{}l l X X@{}}
+		\toprule
+		\textbf{Base} & \textbf{Referência} & \textbf{Origem e sensor} & \textbf{Uso no trabalho} \\
+		\midrule
+		Abuzz (Dryad) & \citeonline{mukundarajan2017} & celulares; 20 espécies; laboratório e campo & outros mosquitos e ruído; \textit{Aedes} só como teste \\
+		HumBugDB & \citeonline{kiskin2021} & celulares de baixo custo e gravadores; campo e laboratório & outros mosquitos e ruído; \textit{Aedes} só como teste \\
+		Funchal & \citeonline{vasconcelos2020} & sensores próprios em 8; 44,1 e 48~kHz & \textit{Aedes} e \textit{Culex} no mesmo sensor; âncora do E2 \\
+		MosquitoSong+ & \citeonline{supratak2024} & dois microfones; recortes de 300~ms; espécie e sexo & outros mosquitos; \textit{Aedes} só como teste \\
+		UFRGS & \citeonline{paim2023} & aplicativo de celular; 15 arquivos públicos & outros mosquitos; \textit{Aedes} só como teste \\
+		Torres & \citeonline{torres2025} & espectrogramas publicados; só \textit{Aedes} & \textit{Aedes} do E2 \\
+		ESC-50 & \citeonline{piczak2015} & sons ambientais de 5~s, 50 categorias & ruído \\
+		Wingbeats & \citeonline{fanioudakis2018} & sensor óptico; seis espécies & representação auxiliar na versão 5 \\
+		\bottomrule
+	\end{tabularx}
+	\fonte{Elaborada pelo autor (2026).}
+\end{table}
+
+Duas características dessas bases foram decisivas para o trabalho. A primeira é que várias fontes têm uma classe só: a base de Torres é 100\% \textit{Aedes} e a ESC-50 é 100\% ruído. Nessas fontes, reconhecer a fonte equivale a acertar a classe, e um modelo pode aprender esse atalho sem ouvir o mosquito (\autoref{sec:v5}). A segunda é que o número de unidades independentes é muito menor que o número de arquivos. Na reanálise de 20/10/2026, as janelas de \textit{Aedes} do desenvolvimento vinham de apenas dez combinações independentes de laboratório, aparelho e dia (seis no Abuzz e quatro na HumBug), embora somassem 360 grupos de gravação; todos os \textit{Aedes} da HumBug vinham de um mesmo arranjo de gravação.
+
+\section{Classificadores publicados}
+\label{sec:classificadores}
+
+A \autoref{tab:literatura} reúne os resultados relatados pelos principais trabalhos estudados. Cada número vale na prova em que foi medido, e as provas diferem em tarefa, base, unidade de avaliação e separação entre treino e teste, de modo que os valores não são comparáveis entre si nem com os deste trabalho.
+
+\begin{table}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{tab:literatura}Resultados relatados pelos trabalhos estudados}
+	\centering
+	\begin{tabularx}{\textwidth}{@{}l X r@{}}
+		\toprule
+		\textbf{Trabalho} & \textbf{Tarefa e prova} & \textbf{Resultado} \\
+		\midrule
+		\citeonline{mukundarajan2017} & 20 espécies, frequência de referência por espécie, com e sem filtro geográfico & 35\% a 65\% \\
+		\citeonline{fernandes2021} & binário (\textit{Aedes} contra o resto), CNN sobre espectrogramas, base curada & 97,7\% \\
+		\citeonline{supratak2024} & espécie e sexo, recortes de 300~ms (experimento 3) & 93,3\% \\
+		\citeonline{joelianto2024} & gênero em tempo real a partir da frequência do batimento & 91,8\% \\
+		\citeonline{hou2025drbiol} & oito espécies no teste oficial, sem classe de ruído (DR-BioL) & 85,3\% \\
+		\citeonline{paim2023} & \textit{Aedes} com ruído e outras espécies, aplicativo de celular & acima de 80\% \\
+		\citeonline{fanioudakis2018} & seis espécies, sensor óptico, 20\% dos eventos sorteados para teste & 96\% \\
+		\midrule
+		\citeonline{hou2026biodcase} & BioDCASE 2026, acurácia balanceada: domínios vistos $\rightarrow$ nunca vistos & 0,88 $\rightarrow$ 0,18 \\
+		\citeonline{hou2026biodcase} & BioDCASE 2026, melhor de 13 equipes em domínios nunca vistos & 0,31 \\
+		\citeonline{gong2026} & locais de gravação nunca vistos: Perch, BEATs e BirdAVES & 0,307; 0,259; 0,188 \\
+		\bottomrule
+	\end{tabularx}
+	\fonte{Elaborada pelo autor (2026), com os valores relatados por cada trabalho.}
+\end{table}
+
+A parte de cima da tabela mostra o que se lê nos artigos: acertos entre 80\% e 98\%. A parte de baixo mostra o que acontece quando a prova muda de lugar. O desafio BioDCASE 2026 organizou gravações de vários estudos em domínios, definidos pelo equipamento e pelo local de gravação, e avaliou os modelos em domínios que não apareceram no treino: a linha de base caiu de 0,88 para 0,18 de acurácia balanceada, e a melhor equipe chegou a 0,31 \cite{hou2026biodcase}. Comparando representações pré-treinadas nessa mesma situação, \citeonline{gong2026} encontraram o Perch à frente de modelos de áudio genéricos, mas ainda com desempenho baixo.
+
+Dois trabalhos influenciaram diretamente a arquitetura final. A VecNet de \citeonline{campos2022} calcula a STFT dentro da rede, com núcleos treináveis, e usa aumentos de dados para detectar mosquitos em condições ruidosas; dela vieram a ideia de implementar o espectrograma como uma camada convolucional e a ablação descrita na \autoref{sec:ablacao}. A ConvNeXt de \citeonline{liu2022} forneceu o bloco convolucional moderno do estágio 1.
+
+\section{Reprodução e auditoria de estudos publicados}
+\label{sec:auditoria}
+
+Em 03/10/2026, o projeto reexecutou a avaliação de dois estudos com os artefatos originais dos autores, sem retreinar: o código, os pesos e as entradas publicadas. Os resultados internos ficaram próximos dos artigos: o DR-BioL acertou 85,26\% no teste oficial de oito espécies (85,35\% no artigo), a variante DAT acertou 79,39\% (79,58\%), o caderno público do MosquitoSong+ chegou a 92,78\% (91,8\% e 93,3\% nos experimentos 1 e 3 do artigo) e o arquivo de resultados de \citeonline{fernandes2021} reproduziu 97,65\% de acurácia e 88,50\% de sensibilidade \cite{hou2025drbiol,supratak2024}.
+
+Em seguida, os mesmos pesos foram aplicados a uma gravação mono de um enxame de \textit{Aedes} do próprio projeto, com 107 trechos de 1~s. O conjunto dos dez modelos originais do MosquitoSong+ reconheceu 0 dos 107 trechos; cada modelo isolado reconheceu entre 0 e 8. Modelos do próprio projeto treinados nas bases públicas reconheceram entre 1 e 78 dos 107 trechos, quase sempre à custa de muitos alarmes falsos em outras espécies. A conclusão foi que o acerto de um artigo diz pouco sobre o acerto num microfone novo.
+
+A auditoria também encontrou indícios de vazamento. No caderno público do MosquitoSong+, de 9 a 13 gravações por dobra aparecem ao mesmo tempo no treino e na prova, e há de 12 a 16 pares de janelas sobrepostas entre os dois lados; como os pesos foram publicados sem a lista de arquivos usados em cada dobra, não é possível separar de forma inequívoca o efeito desse vazamento. Em \citeonline{paim2023}, as gravações foram cortadas em segmentos com 50\% de sobreposição e só depois divididas em dez dobras aleatórias, o que coloca pedaços da mesma gravação dos dois lados. Nos dois casos, a máquina pode decorar a gravação, e não o mosquito. A regra adotada neste trabalho, seguindo \citeonline{kapoor2023}, é dividir antes de cortar: gravações, sessões e dias inteiros ficam de um lado só.
+
+\section{Síntese e lacuna}
+\label{sec:lacuna}
+
+A literatura mostra que o som do voo carrega informação sobre a espécie e que redes neurais conseguem extraí-la quando treino e prova vêm do mesmo arranjo de gravação. Mostra também, com o BioDCASE 2026 e com a auditoria deste projeto, que esse desempenho não se transfere para equipamentos e locais novos. Faltavam, no material estudado, trabalhos que:
+
+\begin{alineas}
+	\item medissem o desempenho no próprio aparelho de uso, de baixo custo, e não apenas em bases curadas;
+	\item separassem treino e prova por dias inteiros de gravação, sem janelas irmãs dos dois lados;
+	\item incluíssem a classe ruído, porque uma armadilha passa a maior parte do tempo vazia;
+	\item fixassem os critérios de sucesso e os limiares antes de olhar a prova, relatando detecção e alarmes falsos separadamente, com intervalos de confiança.
+\end{alineas}
+
+O restante deste trabalho procura atender a esses quatro pontos.

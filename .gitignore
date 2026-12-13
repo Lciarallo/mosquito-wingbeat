@@ -1,4 +1,4 @@
-# Este repositório publica apenas: o caderno (única fonte da verdade), a apresentação e a lista de dependências.
+# Este repositório publica apenas: o caderno (única fonte da verdade), a apresentação, o TCC e a lista de dependências.
 /*
 !/.gitignore
 !/.gitattributes
@@ -8,6 +8,7 @@
 !/requirements.txt
 !/notebooks/
 !/apresentacao/
+!/tcc/
 !/data/
 
 # Metadados mínimos que o caderno lê (os áudios em si não são publicados).

@@ -1,0 +1,17 @@
+# Arquivos auxiliares do LaTeX (o PDF final é publicado)
+*.aux
+*.bbl
+*.blg
+*.brf
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.lot
+*.loq
+*.out
+*.toc
+*.synctex.gz
+*.xdv

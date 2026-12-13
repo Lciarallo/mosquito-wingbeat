@@ -1,0 +1,437 @@
+% =====================================================================
+% Capítulo 5: Trajetória experimental
+% =====================================================================
+\chapter{Trajetória experimental: as estratégias empregadas}
+\label{cap:trajetoria}
+
+O detector final não foi a primeira ideia, nem a segunda. Entre 29/09 e 08/12/2026, o projeto passou por três fases: cinco versões treinadas apenas com bases públicas, todas reprovadas fora delas; uma fase de gravações e experimentos com o Arduino no laboratório, em que a detecção subiu degrau a degrau; e uma fase de consolidação, com o caderno final e os dados abertos. Este capítulo registra todas as estratégias empregadas, inclusive as que falharam, porque são elas que justificam as escolhas descritas no \autoref{cap:detector}. A \autoref{fig:linha-tempo} resume a trajetória, e o \autoref{qua:catalogo}, no \autoref{ap:catalogo}, lista cada estratégia com o seu resultado.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:linha-tempo}Três meses de projeto em uma linha}
+	\centering
+	\begin{tikzpicture}[x=0.19cm, y=1cm, font=\scriptsize]
+		% faixas das fases
+		\fill[azulclaro] (0,0) rectangle (36.8,0.55);
+		\fill[laranja!35] (37,0) rectangle (59.8,0.55);
+		\fill[verdeagua!35] (60,0) rectangle (70,0.55);
+		\node[text=tinta] at (18.4,0.275) {\textbf{Fase 1} · bases públicas};
+		\node[text=tinta] at (48.4,0.275) {\textbf{Fase 2} · Arduino};
+		\node[text=tinta] at (65,0.275) {\textbf{Fase 3}};
+		% eixo do tempo
+		\draw[eixo, line width=0.6pt] (0,-0.05) -- (70,-0.05);
+		\foreach \d/\lab in {0/29\,set., 16/15\,out., 33/1º\,nov., 47/15\,nov., 63/1º\,dez., 70/8\,dez.}{
+			\draw[eixo] (\d,-0.05) -- (\d,-0.15);
+			\node[text=tinta2, anchor=north] at (\d,-0.15) {\lab};
+		}
+		% dias de gravação no Arduino
+		\node[anchor=east, text=tinta] at (-0.8,-0.85) {gravações};
+		\foreach \d in {1,22,37,39,49}{\fill[azulescuro] (\d,-0.85) circle (2.2pt);}
+		\node[text=tinta, anchor=north] at (1,-0.95) {30/09};
+		\node[text=tinta, anchor=north] at (22,-0.95) {21/10};
+		\node[text=tinta, anchor=north east] at (37.6,-0.95) {05/11};
+		\node[text=tinta, anchor=north west] at (38.4,-0.95) {07/11};
+		\node[text=tinta, anchor=north] at (49,-0.95) {17/11};
+		% marcos
+		\def\marco#1#2#3#4{\draw[cinza, line width=0.4pt] (#1,0.55) -- (#1,#2); \node[anchor=south, text=tinta, align=center] at (#1,#2) {#3\\\textcolor{tinta2}{#4}};}
+		\marco{4}{0.95}{artigos:\\0 de 107}{03/10}
+		\marco{15}{2.15}{três\\classes}{14/10}
+		\marco{22}{0.95}{v2, v3 e v4}{20 a 22/10}
+		\marco{33}{2.15}{v5: faltam dados\\do aparelho}{01/11}
+		\marco{43}{0.95}{81\%}{11/11}
+		\marco{59}{2.15}{87,6\%}{27/11}
+		\marco{63}{0.95}{caderno\\e Zenodo}{01/12}
+		\marco{70}{2.15}{apresen-\\tação}{08/12}
+	\end{tikzpicture}
+	\fonte{Elaborada pelo autor (2026).}
+\end{figure}
+
+\section{Fase 1: as bases públicas (29/09 a 04/11)}
+\label{sec:fase1}
+
+Na primeira fase, a hipótese era que bases públicas grandes e variadas bastariam para ensinar um modelo a reconhecer o \textit{Aedes} em qualquer microfone. Foram cinco versões, cada uma motivada pela falha da anterior. A \autoref{tab:fase1} resume o percurso, e as subseções seguintes descrevem cada etapa.
+
+\begin{table}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{tab:fase1}As cinco versões da Fase 1}
+	\centering
+	\begin{tabularx}{\textwidth}{@{}l l X X@{}}
+		\toprule
+		\textbf{Versão} & \textbf{Data} & \textbf{O que foi tentado} & \textbf{Resultado} \\
+		\midrule
+		v1 & 29/09 a 14/10 & 20 espécies, 112 atributos manuais, oito métodos, CNNs, comitês, firmware para a placa & 49,9\% de acurácia balanceada em enxames sintéticos, depois de corrigir a validação; artigos: 0 de 107 \\
+		v2 & 20/10 & frente comum, agrupamento por sessão, sondas de atalho, pré-registro & fonte decodificável (0,96); AUROC de 0,39 a 0,44 na base externa \\
+		v3 & 20/10 & Perch 2.0 congelado, MLP com MMD, descritores do batimento, portão de concordância & 0 de 197 \textit{Aedes} com o portão; 17 de 197 sem ele \\
+		v4 & 22/10 & CORAL, DANN, bandas acima de 300~Hz, aumento com RIR, Perch ajustado em GPU (pré-registrada) & nenhuma meta atingida; AUROC de 0,41 a 0,69 \\
+		v5 & 01/11 & dado óptico massivo (Wingbeats), AST, CLAP, BioLingual, MMD, escala de dados & AUROC de 0,675 para 0,746, mas detecção de 0 a 12\% \\
+		\bottomrule
+	\end{tabularx}
+	\fonte{Elaborada pelo autor (2026), com os relatórios do histórico do projeto.}
+\end{table}
+
+\subsection{Versão 1: vinte espécies e atributos manuais}
+\label{sec:v1}
+
+A primeira versão partiu do acervo Abuzz completo \cite{mukundarajan2017}: os 20 arquivos compactados do Dryad (1,23~GB) foram baixados de um espelho no Zenodo e conferidos, nome a nome, pelo tamanho e pelo resumo MD5 publicados, e 1.537 arquivos foram inventariados. Uma auditoria descartou 326 arquivos de \textit{A. sierrensis} fora do recorte curado ou cópias, 203 originais comprimidos com versão WAV correspondente, 64 duplicatas exatas, 63 arquivos sem áudio, 50 com menos de 1~s e 2 com conteúdo idêntico e rótulos conflitantes, entre outros, restando 820 arquivos candidatos. Cortados em janelas de 1~s, até 60 por arquivo, eles formaram 23.877 janelas de 20 espécies em 569 grupos de gravação, mais 528 janelas de ruído de 44 fontes. O áudio foi convertido para mono, reamostrado para 16~kHz por filtros polifásicos e normalizado pelo valor eficaz, após a remoção do nível contínuo.
+
+Cada janela foi descrita por 112 atributos manuais: a média e o desvio de 13 coeficientes MFCC (26 atributos); a densidade espectral de potência de Welch, em escala logarítmica, em 77 posições de 150 a 3.950~Hz; histogramas de picos entre 200 e 900~Hz, com mediana, dispersão, quantis e um escore harmônico; e resumos espectrais como centroide, planura e entropia. As redes convolucionais receberam um espectrograma Mel de 40 faixas entre 100 e 3.900~Hz. A avaliação usou três dobras estratificadas por grupo, com notas fora da dobra.
+
+Oito métodos foram comparados na tarefa de 20 espécies, pela sensibilidade média por grupo: o classificador da classe majoritária (5,0\%), dois modelos baseados apenas na frequência fundamental, por soma de densidades (42,9\%) e por log-verossimilhança (65,9\%), a SVM sobre o espectro de Welch (60,8\%), a regressão logística sobre os MFCC (64,0\%), as árvores extremamente aleatórias sobre todos os atributos (68,3\%), uma CNN 1D compacta (43,0\%) e uma CNN 2D treinada com ruído real (51,8\%). Uma extensão com mais 181 atributos (contraste espectral local, dinâmica dos MFCC e rastreamento de picos) e \textit{gradient boosting} chegou a 79,4\%. O próprio relatório da época registrou o alerta que guiaria o resto do projeto: num teste que reservava um aparelho de gravação inteiro, com pelo menos sete classes, a sensibilidade média ficou entre 19,9\% e 49,6\%; e um classificador que via apenas o aparelho e a taxa de amostragem declarada, sem ouvir o áudio, chegava a 23,5\% de acurácia balanceada, contra cerca de 5\% da classe majoritária. A forma de coleta e o rótulo estavam associados.
+
+A versão 1 também produziu a primeira versão embarcada. Uma regressão logística sobre os MFCC foi quantizada para INT8, com 892 bytes de parâmetros e 97,75\% de concordância com a versão em ponto flutuante; o código C gerado coincidiu com o Python em 400 de 400 entradas. Para o Arduino Nano 33 BLE Sense, foram escritos dois firmwares com manual de instalação: um de presença, com uma rede de 16 unidades e cálculo incremental dos atributos, e um de espécie, com rejeição dos casos incertos. Em simulação, o detector de presença reconheceu 72,6\% dos trechos com mosquito, mas marcou 29,2\% dos trechos de ruído como candidatos; o de espécie acertou 42,2\% na escolha forçada e 87,9\% das 231 respostas que aceitou dar, cobrindo apenas 3,9\% dos trechos. O código compilou, mas não chegou a ser testado numa placa física.
+
+\subsection{Validação corrigida, comitês e confiabilidade}
+\label{sec:v1-correcao}
+
+Em 01/10, uma revisão encontrou vazamento no empilhamento de modelos (\textit{stacking}): 99,95\% das janelas usadas para treinar o meta-modelo compartilhavam a gravação com o treino da dobra. Com as dobras refeitas por gravação (17.391 janelas em 355 grupos) e com a mesma escala de entrada no treino e no uso, a acurácia balanceada do empilhamento caiu de 90,6\% para 69,5\% no Abuzz, de 95,7\% para 70,6\% na HumBug e de 75,0\% para 49,7\% na UFRGS. Foram comparados, então, LightGBM, \textit{HistGradientBoosting} (HistGB), árvores extremamente aleatórias, floresta aleatória, votação suave, o empilhamento corrigido, a rede profunda da época, um ``super-comitê'' com limiares recalibrados, um comitê com distribuições empíricas congeladas no treino e a SVM. Em 315 misturas sintéticas de enxame, montadas com recortes do Abuzz, o comitê que antes chegava a 65,55\% --- com postos calculados no próprio lote de teste e limiar otimizado no teste --- ficou em 49,9\% de acurácia balanceada, com o limiar escolhido na calibração. Esse é o ``49\%'' da versão 1. Em clipes do sensor óptico (o domínio D5 do BioDCASE, vindo da base Wingbeats), com calibração e teste separados, a acurácia balanceada ficou entre 54,5\% e 61,25\%, abaixo dos 73,5\% medidos antes sem essa separação.
+
+No mesmo dia, a base de treino foi ampliada com 670 gravações novas, chegando às 49.713 janelas do manifesto (\autoref{sec:corpus}), e as redes passaram a ter uma cabeça de presença de mosquito e uma cabeça condicional de espécie, combinadas por $P(\text{mosquito}) \times P(\textit{Aedes} \mid \text{mosquito})$. Essa fatoração em dois estágios permaneceu até a solução final. Num teste novo, com mínimos de 60\% fixados antes da prova, o modelo escolhido na validação teve precisão de 10,3\% e sensibilidade de 2,7\%. Uma terceira rodada, com árvores regularizadas, detectou 216 de 358 \textit{Aedes} (60,3\%), mas confundiu com \textit{Aedes} 33 de 47 outros mosquitos (70,2\%).
+
+\subsection{Reprodução dos artigos e estratégias contrastivas}
+\label{sec:contrastivas}
+
+Em 03/10 foi feita a reprodução descrita na \autoref{sec:auditoria}: os pesos originais do MosquitoSong+ reconheceram 0 de 107 segundos de um enxame de \textit{Aedes} gravado no projeto. No mesmo dia foram testadas estratégias para forçar a rede a ignorar a fonte: uma representação STFT de alta resolução (quadros de 2.048 amostras a 8~kHz, banda de 200 a 3.500~Hz) com contraste local em tempo e frequência; aprendizado contrastivo supervisionado entre gravações da mesma espécie em bases diferentes, com alinhamento por MMD condicionado ao táxon; misturas de enxame no treino; e 34 descritores de múltiplos picos e suporte harmônico, com redes de 5,65 milhões de parâmetros. O candidato escolhido antes da prova teve precisão de 72,9\%, mas sensibilidade de 10,3\%, e reconheceu 30 dos 107 segundos do enxame. Os modelos de múltiplos picos reconheceram até 78 dos 107, mas com especificidade de 62\% a 68\%, isto é, com muitos alarmes em outras espécies.
+
+Uma validação deixando uma fonte inteira de fora (LOSO), também de 03/10, deu à regressão logística de referência AUROC de 0,832 com o Abuzz de fora, 0,671 com a HumBug e 0,628 com a MosquitoSong (média de 0,710). Em 07/10, uma auditoria corrigiu um erro de classificação de fontes num filtro, reanalisou 30 resultados históricos e mostrou que AUROCs moderadas escondiam operações ruins: o modelo com AUROC de 0,671 na HumBug tinha, no limiar de 0,5, precisão de 7,4\% e sensibilidade de 23,1\%. Em 09/10, uma análise em três níveis (presença, gênero e espécie) mostrou que o gênero é mais fácil que a espécie dentro do corpus conhecido, mas que os dois falham fora dele.
+
+\subsection{A reforma ternária}
+\label{sec:ternario}
+
+Em 14/10, o problema foi reformulado em três classes, ruído, outro mosquito e \textit{Aedes}, porque uma armadilha passa a maior parte do tempo sem mosquito e porque ``não \textit{Aedes}'' mistura duas coisas diferentes. A reforma trouxe o isolamento estrito por blocos de áudio PCM idênticos, a validação aninhada, a escolha de limiares pelo critério de Neyman--Pearson em notas fora da dobra, a agregação temporal por evento, o expurgo de arquivos problemáticos da MosquitoSong e um vetor de 80 estatísticas Mel por janela, base dos atributos do estágio 2 final. Foram treinados CNN 2D, MLP, SVM, árvores extremamente aleatórias, HistGB, LSTM e Bi-LSTM. A cascata de então chegou a 90,03\% de acurácia e detectou 47 de 60 grupos de \textit{Aedes} (78,3\%); a LSTM, 86,55\% e 33,3\%; a Bi-LSTM, 85,27\% e 28,3\%. Esses números, porém, vinham de dobras por arquivo dentro do mesmo corpus, sem separar sessões nem aparelhos, e a versão 2 mostrou que não se sustentavam.
+
+\subsection{Versão 2: o atalho da fonte}
+\label{sec:v2}
+
+A versão 2, de 20/10, foi pré-registrada para responder a três problemas encontrados na revisão: com uma fonte inteira fora do treino, a detecção de \textit{Aedes} caía de 75--100\% para 0--12\%; em algumas fontes o rótulo era igual à fonte (a de \citeonline{torres2025} só tem \textit{Aedes}; a ESC-50 só tem ruído); e as dobras separavam arquivos, não sessões, de modo que 81 das 110 sessões do Abuzz cruzavam dobras. A unidade de independência passou a ser o \textit{cluster}: laboratório e aparelho no Abuzz; local, aparelho, arranjo e dia na HumBug; o clipe original na ESC-50; e o indivíduo na MosquitoSong. Com essa definição, havia apenas dez \textit{clusters} independentes de \textit{Aedes} no desenvolvimento (seis do Abuzz e quatro dias da HumBug), e não 360. Três confusões foram encontradas ainda antes do treino: 17 dos 20 \textit{Aedes} do Abuzz estavam gravados a 8~kHz, contra cerca de 31\% das outras espécies; o ``ruído'' do Abuzz era um corpus genérico, e não o fundo das gravações; e todos os \textit{Aedes} da HumBug vinham de um único arranjo de gravação, na Tanzânia.
+
+Uma frente comum foi definida para todas as fontes (mono, 8~kHz, passa-banda de 100 a 3.400~Hz, no máximo 30 janelas por arquivo, ganho eficaz unitário), com espectrograma Log-Mel de $40 \times 59$, 80 estatísticas e 9 descritores do batimento, num total de 30.551 janelas. Antes de treinar, sondas tentaram adivinhar a fonte: a HistGB distinguiu Abuzz de HumBug com acurácia balanceada de 0,96, acima do alerta pré-registrado de 0,8, e a taxa de amostragem original era decodificável com 0,71. A \autoref{tab:v2} mostra os resultados.
+
+\begin{table}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{tab:v2}Resultados da versão 2 (AUROC de \textit{Aedes}, nível de arquivo)}
+	\centering
+	\begin{tabular}{@{}l c c c c@{}}
+		\toprule
+		\textbf{Avaliação} & \textbf{Logística} & \textbf{HistGB} & \textbf{CNN} & \textbf{Só $f_0$} \\
+		\midrule
+		E1: validação por \textit{cluster} & 0,88 & 0,91 & 0,86 & 0,64 \\
+		E2: Abuzz $\rightarrow$ HumBug & 0,76 & 0,74 & 0,84 & 0,31 \\
+		E2: HumBug $\rightarrow$ Abuzz & 0,45 & 0,79 & 0,32 & 0,18 \\
+		E3: MosquitoSong (externa) & 0,43 & 0,39 & 0,42 & 0,44 \\
+		S3: HumBug, mesmo arranjo & 0,84 & 0,76 & 0,73 & 0,82 \\
+		\bottomrule
+	\end{tabular}
+	\fonte{Elaborada pelo autor (2026).}
+	\nota{Na direção HumBug $\rightarrow$ Abuzz, a acurácia balanceada no limiar operacional ficou entre 0,02 e 0,25 (acaso: 0,50).}
+\end{table}
+
+Dentro das fontes havia separação real (AUROC de 0,86 a 0,91), mas a transferência entre bases era assimétrica e, na base externa, todos os modelos ficaram no acaso ou abaixo dele. No mesmo arranjo de gravação, o modelo que usava só o batimento foi o melhor em acurácia balanceada (0,78): havia sinal fisiológico, mas ele não sobrevivia à troca de aparelho. Na UFRGS, CNN, HistGB e logística reconheceram 0 de 10 \textit{Aedes}. Dois testes de estresse explicaram o motivo. Com sons sintéticos enganosos (13 tons puros, 13 tons harmônicos de 300 a 900~Hz, zumbido elétrico e ruídos rosa e branco), a regressão logística chamou 12 dos 26 tons de \textit{Aedes}, a HistGB chamou 8 dos 13 tons harmônicos de ``outro mosquito'' e a CNN chamou todos de ``sem mosquito''. E, ao ocultar bandas de frequência, a faixa de 130 a 280~Hz, abaixo do batimento do \textit{Aedes}, foi a que mais derrubou a probabilidade de \textit{Aedes} (0,28 na logística, 0,41 na HistGB e 0,63 na CNN), enquanto ocultar as bandas do batimento (316 a 1.075~Hz) a derrubava em 0,04 a 0,21. Os modelos dependiam, sobretudo, de uma assinatura de aparelho. A conclusão pré-registrada foi negativa: não havia evidência confiável de que algum modelo reconhecesse o \textit{Aedes} em ambientes, aparelhos ou bases não vistos.
+
+\subsection{Versão 3: representações pré-treinadas}
+\label{sec:v3}
+
+Se os atributos manuais carregavam o aparelho, talvez uma representação aprendida em milhões de sons fosse mais robusta. A versão 3 usou o Perch 2.0 congelado, com e sem normalização espectral por gravação, e comparou cabeças de regressão logística, um MLP de 256 unidades com penalidade MMD, descritores do batimento e HistGB. A seleção exigia, deixando cada base de fora, sensibilidade de pelo menos 20\% com alarme falso de até 2\% nos outros mosquitos e de até 1\% no ruído; um portão marcava como ``incerto'' os casos em que a cabeça principal discordava da cabeça do batimento. Todas as combinações ficaram perto de 0\% de sensibilidade no desenvolvimento. O candidato congelado (Perch normalizado com regressão logística) teve AUROC de 0,729 no teste reservado, mas, com o portão, reconheceu 0 de 197 \textit{Aedes}, sem alarme em 371 outros mosquitos; sem o portão, reconheceu 17 de 197 (8,6\%), com 20 alarmes falsos (5,4\%). Recalibrar as cabeças com 5, 10 ou 20 arquivos por classe do domínio novo também não produziu detecções.
+
+\subsection{Versão 4: adaptação de domínio}
+\label{sec:v4}
+
+A versão 4, pré-registrada em 22/10, testou as técnicas clássicas de adaptação de domínio sobre a melhor representação: Perch normalizado (referência), Perch com CORAL, Perch com DANN, apenas as bandas acima de 300~Hz (para fugir da assinatura de baixa frequência), descritores do batimento, bandas acima de 300~Hz com aumento de dados por resposta impulsiva de salas e ruído (OpenSLR-28), Perch com CORAL e aumento, e o Perch ajustado em GPU, acrescentado por uma emenda ao protocolo. Nenhum candidato atingiu as metas em nenhuma base. As AUROCs por base ficaram entre 0,41 e 0,69, o CORAL piorou a ordenação (AUROC média de 0,535) e o ajuste fino não superou o Perch congelado (0,584 contra 0,590). A origem das gravações continuou decodificável em 92\% a 94\% dos casos em todas as representações não alinhadas, inclusive nos nove descritores físicos do batimento. Com apenas 16 \textit{clusters} de \textit{Aedes}, as diferenças entre candidatos ficaram dentro dos intervalos de confiança, e o diagnóstico foi que faltava diversidade de dados, não arquitetura.
+
+\subsection{Versão 5: dados massivos e o fim da Fase 1}
+\label{sec:v5}
+
+A versão 5, exploratória, perguntou se faltava volume de dados. A busca mostrou que não existe base acústica massiva nova de \aedes: as grandes coleções públicas reempacotam as fontes já usadas. O dado massivo disponível é óptico: a Wingbeats tem 265.652 clipes de 0,625~s, 81.250 deles de \aedes. Uma CNN treinada só no dado óptico, com equalização aleatória e ruído, somada ao Perch, melhorou a ordenação nas quatro bases acústicas (AUROC média de 0,675 para 0,746), e uma fusão escolhida de forma aninhada chegou a 0,738. Representações genéricas de áudio (AST, CLAP e BioLingual) ficaram abaixo do Perch, como também observaram \citeonline{gong2026}, e o alinhamento por MMD piorou o resultado (0,536, contra 0,675 da referência). Ainda assim, com alarme falso perto de 2\%, a detecção ficou entre 0\% e 12\%, longe da meta de 20\%.
+
+Uma análise de escala de dados, em 01/11, fechou a fase com quatro respostas. Mais arquivos dos mesmos \textit{clusters} não ajudam: na HumBug e na MosquitoSong, usar 5\% ou 100\% dos arquivos deu a mesma AUROC. Bases de uma classe só atrapalham: o modelo reconhecia os \textit{Aedes} de \citeonline{torres2025} com AUROC de 0,98, pela fonte, e os \textit{Aedes} de outros aparelhos com 0,41, abaixo do acaso. Mais bases públicas ajudam pouco e de forma instável, e só com normalização por fonte. O que mais ajuda são dados rotulados do domínio de uso: com um a três \textit{clusters} do próprio arranjo de gravação no treino, a AUROC subia de 0,04 a 0,20 nos \textit{clusters} restantes. A lição da Fase 1 foi direta: era preciso gravar no próprio aparelho.
+
+\subsection{Comparação dos modelos nas bases públicas}
+\label{sec:ranking-publico}
+
+Antes de passar ao Arduino, as famílias de modelos foram comparadas na mesma prova: as bases públicas, com validação por grupo e três repetições, na tarefa ternária com os 80 atributos. As AUROCs de \textit{Aedes} ficaram próximas: SVM 0,83, DANN 0,83, MLP 0,82, Bi-LSTM 0,81, árvores 0,81, LSTM 0,79, CNN 0,79, regressão logística 0,71 e CORAL com árvores 0,51; numa comparação à parte, o Perch 2.0 teve 0,80 e o AST, 0,78. A SVM foi escolhida como modelo de referência por estabilidade, custo e simplicidade, e não por ser claramente melhor. A \autoref{tab:ablacao-publica} mostra quanto valeu cada ajuste da receita nas árvores.
+
+\begin{table}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{tab:ablacao-publica}Ablação da receita nas bases públicas (HistGB)}
+	\centering
+	\begin{tabular}{@{}l c c c c@{}}
+		\toprule
+		\textbf{Versão} & \textbf{Precisão} & \textbf{Outros $\rightarrow$ alarme} & \textbf{AUROC} & \textbf{AUROC \textit{Aedes} $\times$ \textit{Culex}} \\
+		\midrule
+		sem ajustes (um modelo de 3 classes) & 0,635 & 0,275 & 0,780 & 0,357 \\
+		+ normalização por fonte & 0,716 & 0,116 & 0,771 & 0,673 \\
+		+ dois estágios & 0,727 & 0,108 & 0,808 & 0,668 \\
+		\bottomrule
+	\end{tabular}
+	\fonte{Elaborada pelo autor (2026).}
+	\nota{A AUROC \textit{Aedes} $\times$ \textit{Culex} é calculada só entre \textit{Aedes} e outros mosquitos (\textit{Culex} e \textit{Culiseta}) gravados nos mesmos aparelhos, na base de Funchal, de modo que o aparelho não ajuda a acertar.}
+\end{table}
+
+A normalização por fonte foi o ajuste decisivo: sem ela, o modelo separava bem o conjunto todo, mas ordenava \textit{Aedes} e \textit{Culex} do mesmo aparelho pior que o acaso (0,357), sinal de que aprendia a fonte. A SVM final da fase, com os dois ajustes, teve AUROC de 0,83, precisão de 76\% e detecção de 52\% (1.131 de 2.167 \textit{Aedes}), com 11\% dos outros mosquitos e 4\% do ruído em alarme. Uma sonda de origem sobre as suas representações caiu de 50\% para 14\% de acerto (acaso: 20\%), mas uma fonte nunca vista continuou no acaso (AUROC de 0,51), e os \textit{Aedes} de \citeonline{torres2025} eram reconhecidos pela fonte (286 de 300). A revisão desse modelo ainda encontrou um erro de agrupamento: a busca do texto ``8khz'' no nome das pastas também casava com ``48khz'', o que juntava num mesmo grupo dois aparelhos da base de Funchal; o erro foi corrigido.
+
+\section{Fase 2: o Arduino no laboratório (05/11 a 27/11)}
+\label{sec:fase2}
+
+A segunda fase começou com a sessão de 05/11 no laboratório e foi registrada no caderno de experimentos em 24 etapas. As primeiras usaram os modelos da Fase 1; as últimas construíram, degrau a degrau, a receita final. A \autoref{fig:escada} resume a evolução da detecção de \textit{Aedes}, sempre na mesma prova: um dia inteiro de fora do treino.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:escada}A escada no Arduino: detecção de \textit{Aedes} no dia de fora}
+	\centering
+	\begin{tikzpicture}
+		\begin{axis}[
+			xbar, bar width=9pt,
+			scale only axis, width=7.2cm, height=6.4cm,
+			xmin=0, xmax=100,
+			axis x line*=bottom, axis y line*=left,
+			xlabel={detecção de \textit{Aedes} no dia de fora (\%)},
+			xlabel style={font=\footnotesize, text=tinta2},
+			ytick={0,...,6},
+			yticklabels={
+				{só base pública},
+				{+ outros dias do Arduino (CNN)},
+				{+ calibração pelo ruído (C2)},
+				{+ enxames sintéticos},
+				{+ 30/09 rotulado de ouvido},
+				{+ apitos sintéticos},
+				{ConvNeXt 2D + corte aninhado}},
+			y dir=reverse,
+			yticklabel style={font=\footnotesize, text=tinta},
+			xticklabel style={font=\footnotesize, text=tinta2},
+			major tick style={draw=none},
+			axis line style={eixo},
+			xmajorgrids, grid style={grade},
+			enlarge y limits=0.1,
+			nodes near coords,
+			nodes near coords style={font=\footnotesize, text=tinta, anchor=west},
+			point meta=explicit symbolic,
+			clip=false
+		]
+			\addplot[fill=azul!55, draw=none] coordinates {
+				(25,0) [até 25\%]
+				(54,1) [54\%]
+				(62,2) [62\%]
+				(69,3) [69\%]
+				(81,4) [81\%]
+				(79,5) [79\%]
+			};
+			\addplot[fill=azulescuro, draw=none] coordinates {(87.6,6) [87,6\%]};
+			% coluna de alarme no ruído (texto)
+			\node[font=\footnotesize\bfseries, text=tinta, anchor=south] at (axis cs:120,-0.75) {ruído $\rightarrow$ alarme};
+			\node[font=\footnotesize, text=tinta2] at (axis cs:120,0) {n.d.};
+			\node[font=\footnotesize, text=tinta2] at (axis cs:120,1) {7\%};
+			\node[font=\footnotesize, text=tinta2] at (axis cs:120,2) {2\%};
+			\node[font=\footnotesize, text=tinta2] at (axis cs:120,3) {2\%};
+			\node[font=\footnotesize, text=tinta2] at (axis cs:120,4) {3\%};
+			\node[font=\footnotesize, text=tinta2] at (axis cs:120,5) {3\%};
+			\node[font=\footnotesize, text=tinta] at (axis cs:120,6) {0,5\%};
+		\end{axis}
+	\end{tikzpicture}
+	\fonte{Elaborada pelo autor (2026).}
+	\nota{n.d. = não disponível. O penúltimo degrau trocou dois pontos de detecção por robustez a apitos (\autoref{sec:tons}).}
+\end{figure}
+
+\subsection{Os primeiros dados e os modelos antigos}
+\label{sec:primeiros}
+
+A sessão de 05/11 gravou duas armadilhas com \textit{Aedes}. A regra da soma harmônica (\autoref{sec:rotulagem}) separou 259 janelas de mosquito e 137 de ruído e descartou 180, que não passaram nos filtros de qualidade ou ficaram na faixa de dúvida; a fundamental mediana das janelas com mosquito ficou perto de 526~Hz, como esperado para fêmeas de \textit{Aedes}.
+
+Aplicados sem retreino, os modelos da Fase 1 reconheceram o \textit{Aedes} do Arduino só em parte, e o ruído do aparelho virava alarme: com a normalização pelas estatísticas de Funchal, a SVM levava 100\% do ruído ao alarme; calibrando cada armadilha pelas suas próprias janelas, sem rótulos, o alarme no ruído caía, mas a SVM reconhecia apenas 24\% do \textit{Aedes}, com AUROC de 0,73. Treinar com 05/11 e provar em 21/10 e 30/09 ajudou pouco; as gravações de outubro pareciam diferentes, com fundamental mais alta em parte dos arquivos de 21/10 (cerca de 600 a 650~Hz). Um limiar próprio, escolhido só em 05/11 como o menor que deixava no máximo 5\% do ruído em alarme, levou a regressão logística a 48\% de detecção com 1\% de alarme; por arquivo, porém, a detecção ia de 97--98\% num deles a 0--10\% em outro.
+
+\subsection{Ajuste fino, redes massivas e simulação do microfone}
+\label{sec:ajuste}
+
+O ajuste fino das redes da Fase 1 com o Arduino (taxa de aprendizado de $10^{-4}$, 15 épocas, com a base pública mantida no treino com metade do peso, para evitar o esquecimento) levou a LSTM a 53\% de detecção. O preço foi um estágio 2 inclinado ao \textit{Aedes}: como o Arduino ainda não tinha outra espécie, os alarmes em outros mosquitos da base pública subiram de cerca de 12\% para 28\% a 40\%.
+
+As redes massivas foram testadas em seguida. Como classificadores completos, Perch 2.0 e AST não resolveram o \textit{Aedes} do Arduino: o Perch com SVM ordenava bem em 05/11 (AUROC de 0,81), mas nenhuma janela passava do limiar de 0,5. Já a nota ``mosquito'' do AST, uma das 527 classes do AudioSet, separou mosquito de ruído sem nenhum treino, com AUROC de 0,94 na base pública, 0,96 em 05/11, 0,91 em 21/10 e 0,84 em 30/09. Um híbrido, com o AST no estágio 1 e os 80 atributos com regressão logística no estágio 2, reconheceu 61\% dos \textit{Aedes} de outubro com 3\% do ruído em alarme e precisão de 98\%, sem nenhum dado do Arduino no treino (69\% em 30/09). Simular o microfone do Arduino nas bases públicas, com uma curva de equalização estimada para o aparelho (reforço de até cerca de 8~dB abaixo de 600~Hz, +3~dB perto de 1,6~kHz e $-2$ a $-3$~dB acima de 2,5~kHz), levou esse híbrido de 61\% para 64\% e a AUROC da SVM de 0,75 para 0,85.
+
+\subsection{A segunda espécie e a auditoria dos atalhos}
+\label{sec:segunda-especie}
+
+Em 07/11 foi gravado um mosquito de outra espécie, não confirmada, com fundamental perto de 600~Hz e segundo harmônico dominante, perto de 1.200~Hz; a rotulagem por essa linha deu 96 janelas de mosquito e 15 de ruído. Dividindo cada gravação no tempo (70\% iniciais para treino e 30\% finais para teste, com guarda de 2~s), os modelos treinados com o Arduino passaram de acurácia balanceada de 0,31--0,45 para 0,59--0,89. Uma sonda de origem mostrou, porém, que o número era otimista: apenas com as janelas de ruído, uma regressão logística separava a sessão de 07/11 da de 05/11, e a Armadilha 2 da Armadilha 1, com AUROC de 1,000. Cada sessão tinha uma assinatura reconhecível, e um modelo podia acertar ``\textit{Aedes} ou outro'' reconhecendo a sessão.
+
+Deixando um grupo inteiro de fora (cada armadilha de 05/11 e a gravação de 07/11), a acurácia balanceada caiu para 0,36--0,55; a SVM foi de 0,81 para 0,49, e a CNN, a melhor, de 0,89 para 0,55. O estágio 1 reconhecia só de 3\% a 30\% do ruído de uma sessão nunca ouvida, e, com 07/11 de fora, a AUROC de mosquito contra ruído ficou abaixo de 0,5 em seis dos nove modelos. Um teste ``por eliminação'', com o outro mosquito do Arduino no treino e o \textit{Aedes} só na prova, não elevou a detecção (17\% a 30\%). Uma auditoria de todas as sessões fechou essa etapa: 31\% das janelas tinham sido descartadas pela rotulagem, não havia duplicatas entre arquivos, e a linha de 1,2~kHz usada para rotular 07/11 ficou sob suspeita, por poder vir também de interferência.
+
+\subsection{Protocolo congelado: nove estratégias, nenhuma aprovada}
+\label{sec:protocolo-congelado}
+
+Para evitar escolher a estratégia depois de ver o resultado, o protocolo da etapa seguinte foi congelado antes da execução, com um dia inteiro de fora e cinco critérios: detecção de pelo menos 50\%; alarme em no máximo 10\% do ruído e 10\% do outro mosquito; detecção de pelo menos 30\% em cada dia com \textit{Aedes}; e limite inferior do intervalo de confiança da AUROC de pelo menos 0,70 (\autoref{sec:protocolo}). O \autoref{qua:estrategias} descreve as estratégias.
+
+\begin{quadro}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{qua:estrategias}As nove estratégias do protocolo congelado}
+	\centering
+	\begin{tabularx}{\textwidth}{|c|X|}
+		\hline
+		\textbf{Estratégia} & \textbf{Descrição} \\
+		\hline
+		S1 & só a base pública, limiar 0,5 (a referência ``sem Arduino'') \\
+		\hline
+		S2 & base pública e os outros dias do Arduino, limiar 0,5 \\
+		\hline
+		S3 & S2 com limiar próprio: o menor com no máximo 5\% dos negativos dos dias de treino acima dele \\
+		\hline
+		S4 & híbrido: estágio 1 = nota ``mosquito'' do AST, sem treino; estágio 2 = 80 atributos treinados só na base, com limiar próprio \\
+		\hline
+		S5 & S4 com os outros dias do Arduino também no estágio 2 \\
+		\hline
+		S6 & estágio 1 do AST e estágio 2 sobre os 768 números internos do AST (regressão logística), com os outros dias do Arduino \\
+		\hline
+		S7 & híbrido com o AST no estágio 1 e a CNN no estágio 2, com os outros dias do Arduino \\
+		\hline
+		S8 & híbrido cujo estágio 2 é treinado numa base simulada com o microfone do Arduino, sem nenhuma janela real do aparelho \\
+		\hline
+		S9 & S8 mais as janelas dos outros dias do Arduino no estágio 2 \\
+		\hline
+	\end{tabularx}
+	\fonte{Elaborado pelo autor (2026).}
+\end{quadro}
+
+Das 23 combinações de estratégia e modelo da primeira rodada (S1 a S6), nenhuma passou. A melhor foi a CNN em S2: 54\% de detecção, 7\% do ruído e 0\% do outro mosquito em alarme e AUROC de 0,87, reprovada só pela detecção em 30/09. Os híbridos com o AST rejeitavam bem o ruído, mas chamavam de \textit{Aedes} de 35\% a 95\% do outro mosquito. Uma segunda rodada, exploratória, acrescentou S7 a S9, além de DANN, CORAL, LSTM, Bi-LSTM e suavização temporal das notas. Nenhuma das 40 combinações passou. Um controle com os rótulos embaralhados levou a AUROC da CNN de 0,87 para 0,59, o que mostrou que ela aprendia algo real, mas não o bastante.
+
+\subsection{Quanto do ganho sobrevive a um dia novo}
+\label{sec:misturar}
+
+Um experimento dedicado mediu o efeito de misturar partes dos áudios do Arduino entre treino e prova, com níveis crescentes de separação. A acurácia balanceada da SVM foi de 0,38, sem Arduino no treino, para 0,81 quando treino e prova vinham da mesma gravação, 0,60 quando vinham de outro arquivo do mesmo dia, 0,49 com outra armadilha e 0,45 com outro dia. Quase todo o ganho aparente era a gravação. A CNN foi a exceção, com AUROC entre 0,86 e 0,90 em todos os níveis. Esse resultado orientou a escolha das redes convolucionais e confirmou a separação por dia inteiro como a única prova honesta.
+
+\subsection{Calibração pelo ruído da armadilha e enxames sintéticos}
+\label{sec:c2-historia}
+
+Até aqui, cada sessão do Arduino era normalizada pela média e pelo desvio de todas as suas janelas (C0). Essa média depende de quanto mosquito havia na gravação: em 21/10, três arquivos são quase só \textit{Aedes}; em 07/11, quase tudo é o outro mosquito; em 05/11, um terço é ruído. Subtrair a média de uma sessão cheia de \textit{Aedes} apaga parte do próprio \textit{Aedes}. Duas trocas foram escritas antes de rodar: na C1, cada sessão passa a ser normalizada só pelas suas janelas de ruído, isto é, pela ``armadilha vazia''; na C2, além disso, cada fonte pública é centrada na média das médias de cada classe, para não depender da proporção de \textit{Aedes} da fonte (\autoref{sec:c2}). Com a C2, a detecção da CNN em S2 subiu de 54\% para 62\% (66\% com a C1), o ruído em alarme caiu de 7\% para 2\% e a AUROC subiu de 0,87 para 0,93; a regressão logística em S1, treinada só na base pública, foi de 25\% para 52\%, com AUROC de 0,73 para 0,81. A SVM, ao contrário, passou a chamar de \textit{Aedes} de 85\% a 97\% do outro mosquito. Nenhuma das 18 combinações passou: todas as que detectavam bem caíram no mesmo critério, a detecção em 30/09 (0\% a 8\%).
+
+Enxames sintéticos, que somam de duas a seis janelas da mesma classe e da mesma fonte, levaram a CNN em S2 de 62\% para 69\% de detecção, com 2\% do ruído em alarme e AUROC de 0,94; os intervalos se sobrepunham, e o ganho cabia na incerteza. A otimização do pior grupo (Group DRO) não trouxe ganho claro (66\% contra 62\%, com AUROC de 0,90). O controle com rótulos embaralhados levou a AUROC de 0,93 para 0,55, o que mostrou que o resultado dependia dos rótulos verdadeiros. Somadas todas as rodadas, nenhuma das 69 combinações passou nos cinco critérios.
+
+\subsection{Ouvir antes de concluir: o dia 30/09}
+\label{sec:ouvir}
+
+Por que todas as estratégias falhavam no mesmo dia? Três medidas feitas no som, sem modelo, deram a primeira resposta: o arquivo de 30/09 não estava estragado, mas era diferente. Nas outras sessões, o que mais subia acima do ruído eram os harmônicos (entre cerca de 960 e 1.860~Hz); em 30/09, era a própria fundamental, perto de 640~Hz. Além disso, as faixas do voo apareciam, fracas, durante o arquivo inteiro, inclusive nas janelas que a regra tinha chamado de ruído, e havia apenas 51 janelas de \textit{Aedes}, 36 delas num único trecho.
+
+A escuta confirmou a suspeita. Segundo o relato conferido trecho a trecho, de 0 a 3~s não havia mosquito; de 3 a 15~s havia pouco mosquito; e, a partir de cerca de 15~s, o enxame ocupava o resto do arquivo. A regra automática mede o mosquito contra o fundo do próprio arquivo e, quando o enxame zumbe o tempo todo, o enxame vira o fundo: 22 das 26 janelas de ``ruído'' continham mosquito. Com o rótulo de quem ouviu, 30/09 passou de 51 para 87 janelas de \textit{Aedes}, e as 12 janelas de 3 a 15~s passaram a servir só como referência da calibração. A melhor receita até então, CNN com C2 e enxames, reconheceu 81\% dos \textit{Aedes} (IC 95\%: 74\% a 86\%), com 3\% do ruído e 0\% do outro mosquito em alarme e AUROC de 0,98 (65\% em 05/11, 94\% em 21/10 e 100\% em 30/09), e quatro das sete combinações reavaliadas passaram nos cinco critérios. Esse resultado foi tratado como análise de sensibilidade, e não como aprovação, porque o rótulo mudou depois de ver o desempenho: ele mede quanto a reprovação em 30/09 dependia do rótulo. A regra e o rótulo de ouvido aparecem lado a lado na \autoref{fig:segundo-a-segundo}.
+
+\subsection{A prova limpa, a resposta do microfone e os apitos sintéticos}
+\label{sec:tons}
+
+Em 17/11 foram gravados os arquivos da prova limpa: a armadilha vazia e uma varredura de tom puro tocada perto do Arduino, além de uma gravação simultânea com um celular. Em relação ao celular, o Arduino atenuou 6,5~dB entre 300 e 700~Hz, 19,7~dB entre 1,2 e 1,5~kHz e 30,4~dB entre 2,2 e 2,6~kHz. A armadilha vazia mostrou mais uma fraqueza da regra de rotulagem: como algo ligado na sala elevava o chiado na primeira metade do arquivo, 45\% das janelas viraram ``mosquito''; um contraste local, com o limiar tirado das próprias armadilhas vazias, derrubou isso para 1\%. A varredura revelou um problema dos modelos: as CNNs não davam alarme na armadilha vazia, mas chamavam de \textit{Aedes} de 66\% a 84\% dos segundos da varredura. Medida tom a tom, a resposta do microfone mostrou uma ressonância perto de 920~Hz (+13~dB na faixa Mel centrada em 961~Hz), perdas de 7 a 15~dB entre 1,1 e 2,2~kHz e queda de 32~dB em 2,5~kHz.
+
+Os mesmos arquivos alimentaram tentativas que não entraram na receita. Refazer o treino com o gabarito conferido pelo contraste local pareceu ajudar (a CNN com enxames foi de 81\% para 86\% de detecção), mas levou de 20\% a 66\% do outro mosquito ao alarme, e nenhuma das quatro combinações reavaliadas passou: das 43 janelas de ruído da Armadilha 2, 17 tinham saído, e eram justamente a referência da calibração. Pôr a armadilha vazia de 17/11 no treino, como ruído, quase não mudou o resultado, e pôr também a varredura atrapalhou (a regressão logística em S1 caiu de 54\% para 41\% de detecção); essas variantes foram descartadas, e a receita final nunca viu 17/11 no treino. Por fim, a curva do microfone medida tom a tom foi aplicada às bases públicas: passada na base inteira, piorou o estágio 1 (a AUROC de mosquito contra ruído da regressão logística caiu de 0,76 para valores entre 0,57 e 0,69); passada só no estágio 2 da CNN, não trouxe ganho (79\%, com 05/11 subindo de 65\% para 70\% e 21/10 caindo de 94\% para 82\%); e uma variante com intensidade sorteada, escolhida depois de ver a tabela, caiu para 68\%.
+
+A defesa foi ensinar ao estágio 1 que um apito não é um mosquito: tons sintéticos, fixos, em varredura ou em bipes, foram inseridos como ruído no treino (\autoref{sec:e1}). Com eles, os alarmes na varredura caíram de 60\% para 6\%, com detecção de 79\% e AUROC de 0,97. O apito deixou de enganar ao custo de dois pontos de detecção, dentro do mesmo intervalo de confiança.
+
+\subsection{Três classes e três juízes}
+\label{sec:juizes}
+
+Os cinco critérios olhavam só o alarme de \textit{Aedes}. Olhando a resposta em três classes, apareceu um erro que nenhum deles media: sem mosquito na gaiola, a receita anterior quase nunca dizia ``\textit{Aedes}'', mas dizia ``outro mosquito'' em 10\% da armadilha vazia de 17/11, em 35\% do som ambiente de 21/10 e em quase metade dos trechos sem mosquito dos dias de prova. O estágio 1 ordenava muito bem (AUROC de mosquito contra ruído de 0,99), mas o corte em 0,5 deixava passar metade do ruído. Primeiro, como previsto num protocolo escrito antes das rodadas, o estágio 1 ganhou um limiar próprio, escolhido por validação aninhada, que sozinho não resolveu o problema. Vieram então três tentativas escolhidas depois de ver os dados: o AST como estágio 1, que levou 93\% do ruído à classe certa, mas reconheceu apenas 52\% dos \textit{Aedes}; ``três juízes'', uma regressão logística sobre as notas do AST e de dois estágios 1 da CNN, com 74\% de detecção e nenhum alarme no ruído ou no outro mosquito, mas 28\% de alarme na varredura; e os três juízes com um veto de tom, que só deixa soar o alarme de \textit{Aedes} quando o estágio 1 treinado com tons também passa de 0,5. Esta última acertou 98\% do ruído, 94\% do outro mosquito e 73\% do \textit{Aedes}, com acurácia balanceada de 0,88 e alarme em 4\% de um tom puro. O custo era o AST, com cerca de 87 milhões de parâmetros, incompatível com a placa.
+
+\subsection{Ablação inspirada na VecNet e a ConvNeXt 2D}
+\label{sec:ablacao}
+
+A VecNet \cite{campos2022} sugeriu quatro peças para o estágio 1: PCEN treinável, SpecAugment, ruído externo e núcleo STFT treinável. Antes de uma grade controlada, uma ConvNeXt-Tiny adaptada, com 28,1 milhões de parâmetros, foi testada de forma exploratória, sem a calibração C2: no Arduino, em seis rodadas, a AUROC ficou entre 0,46 e 0,60; e uma ConvNeXt 2D com C2, usada como estágio 2, não generalizou com 07/11 de fora. Por isso, a grade testou a ConvNeXt só no estágio 1. A grade controlada, com três sementes e protocolo registrado, partiu de uma ConvNeXt 2D compacta (85.113 parâmetros) sobre o espectrograma Log-Mel, com C2, enxames, tons sintéticos e suavização de rótulos, e acrescentou uma peça por vez. O estágio 2 ficou fixo, e, com ele, a detecção tinha um teto de 81,0\%; como o estágio 1 anterior já deixava passar praticamente todos os \textit{Aedes}, trocar só o estágio 1 não podia subir a detecção: o que se media era a rejeição de ruído, de tons e do outro mosquito. A \autoref{tab:ablacao} mostra o resultado.
+
+\begin{table}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{tab:ablacao}Ablação do estágio 1 com o estágio 2 fixo (dias de fora, três sementes)}
+	\centering
+	\begin{tabular}{@{}l c c c c@{}}
+		\toprule
+		\textbf{Estágio 1} & \textbf{Detecção} & \textbf{AUROC} & \textbf{Acc. bal.} & \textbf{Varredura} \\
+		\midrule
+		CNN 1D + C2 + enxames (30/09 de ouvido) & 81\% & 0,98 & 0,77 & 77/129 \\
+		\quad + apitos sintéticos & 79\% & 0,97 & 0,62 & 8/129 \\
+		AST como estágio 1 & 52\% & 0,79 & 0,81 & --- \\
+		três juízes com veto de tom & 73\% & 0,94 & 0,88 & 5/129 \\
+		\midrule
+		ConvNeXt 2D (Log-Mel) & 75\% & 0,96 & 0,838 & 2/129 \\
+		\quad + SpecAugment & 75\% & 0,96 & 0,819 & 7/129 \\
+		\quad + SpecAugment + PCEN duplo & 77\% & 0,97 & 0,849 & 9/129 \\
+		\quad + SpecAugment + PCEN duplo + ruído externo & --- & --- & 0,768 & 2/129 \\
+		\quad + SpecAugment + só PCEN + ruído externo & --- & --- & 0,769 & --- \\
+		\quad + núcleo STFT livre (356.849 parâmetros) & 53\% & 0,73 & 0,444 & --- \\
+		ConvNeXt 2D sem laço (só janelas longas) & 75\% & 0,97 & 0,833 & 3/129 \\
+		\bottomrule
+	\end{tabular}
+	\fonte{Elaborada pelo autor (2026).}
+	\nota{Detecção e AUROC de \textit{Aedes} com a regra do produto $p_m p_a > 0{,}5$; acc. bal. = acurácia balanceada nas três classes; varredura = segundos da varredura de 17/11 em alarme; --- = não registrado nessa comparação.}
+\end{table}
+
+As peças específicas da VecNet não ajudaram: o SpecAugment e o PCEN mudaram pouco, dentro da incerteza; o ruído externo piorou a acurácia balanceada (de 0,838 para 0,768), derrubando o acerto no outro mosquito de 82\% para 61\%; e liberar o núcleo da STFT foi o pior resultado (queda de 0,324 em relação à variante pareada), porque a convolução livre se afastava das estatísticas de referência da C2. O ganho veio da própria ConvNeXt 2D sobre o espectrograma Mel: em relação à CNN 1D, a acurácia balanceada subiu 0,072 (IC 95\%: +0,023 a +0,117), com detecção 5,7 pontos menor (IC 95\%: $-8{,}5$ a $-2{,}7$); em relação aos três juízes, ficou 0,045 abaixo (IC 95\%: $-0{,}081$ a $-0{,}012$), com detecção empatada e cerca de 900 vezes menos parâmetros (cerca de 95 mil nos dois estágios, contra cerca de 87 milhões do AST). Limitar a calibração C2 às primeiras 20 janelas de ruído de cada sessão mudou pouco (0,838 para 0,835).
+
+O controle sem laço respondeu a uma suspeita antiga: recortes de 0,3~s de Funchal e da MosquitoSong, repetidos em laço até completar a janela, criam uma periodicidade artificial que nenhum mosquito real produz. Numa conferência anterior, recortes em laço de mosquitos da MosquitoSong que não eram \textit{Aedes} tinham recebido nota média de \textit{Aedes} de 0,150, contra 0,066 dos recortes longos: a rede usava o laço como atalho. Retirar os 3.531 recortes em laço não piorou o resultado (acurácia balanceada de 0,833, empatada com a base, e AUROC de 0,97), elevou de 94,5\% para 96,4\% a fração de \textit{Aedes} que passa pelo estágio 1 e manteve 95\% do ruído barrado já nele. Por isso, o estágio 1 final usa só janelas longas reais.
+
+\subsection{O corte aninhado e a receita final}
+\label{sec:receita-final}
+
+O último degrau veio da regra de decisão, e não de um modelo novo. A regra do produto, $p_m p_a > 0{,}5$, mistura os dois estágios: um \textit{Aedes} com $p_m = 0{,}9$ precisa de $p_a > 0{,}56$. Com cortes separados ($p_m > 0{,}5$ e $p_a > 0{,}5$), a detecção do estágio 1 sem laço já subia de 75,3\% para 78,1\%. Como esse estágio 1 barrava quase todo o ruído, o corte do estágio 2 podia descer com segurança: alarme se $p_m > 0{,}5$ e $p_a > t_d$, com $t_d$ escolhido por validação aninhada, sem olhar o dia de prova (\autoref{sec:corte}). O protocolo foi registrado antes da execução, com seis itens de sucesso fixados de antemão: os cinco critérios; ganho de detecção com intervalo de confiança acima de zero; no máximo 5\% do outro mosquito e 2\% do ruído em alarme; no máximo 6 dos 129 segundos da varredura; e no máximo 1\% da armadilha vazia em alarme. A detecção subiu de 80,8\% para 87,6\%, um ganho de 6,8 pontos (IC 95\%: +2,5 a +11,1), com 0,5\% do ruído e 1,0\% do outro mosquito em alarme, e os seis itens foram cumpridos. Duas variantes foram descartadas na mesma rodada: o mesmo corte com o estágio 1 anterior detectou 86\%, mas levou 5\% do ruído e 81 dos 129 segundos da varredura ao alarme, porque aquele estágio barrava só 49\% do ruído; e acrescentar ao estágio 2 os \textit{Aedes} das outras quatro fontes públicas piorou o resultado (\autoref{sec:generalizacao}).
+
+\section{Fase 3: o caderno final e os dados abertos (28/11 a 08/12)}
+\label{sec:fase3}
+
+Na última fase, os modelos finais foram treinados do zero numa GPU AMD (28/11), e todo o pipeline vencedor foi reescrito num caderno didático, enxuto e completo, com cada passo explicado; tudo o que reprovou ou era legado saiu do caderno e permanece no histórico do repositório. Os dados foram publicados no Zenodo, com identificador DOI, e o caderno passou a baixá-los sozinho no Google Colab, onde foi executado em 01/12 a partir dos modelos guardados. No mesmo dia, um retreino completo numa GPU NVIDIA A100 mediu a variação entre treinos (\autoref{sec:variacao}). Em 08/12, quatro análises complementares de generalização (\autoref{sec:generalizacao}) e a apresentação do projeto fecharam o ciclo.
+
+\section{O que a trajetória ensinou}
+\label{sec:licoes}
+
+A trajetória pode ser resumida em quatro lições, retomadas no \autoref{cap:discussao}:
+
+\begin{alineas}
+	\item o acerto nas bases públicas não prevê o acerto no aparelho: nas bases, quase todos os modelos empatam perto de 0,8 de AUROC; no Arduino, a ordem muda (\autoref{fig:modelos});
+	\item a validação manda no resultado: corrigir vazamentos derrubou, uma após a outra, as melhores cifras de cada fase;
+	\item o que mais ajudou foi gravar no próprio aparelho e calibrar cada sessão pelo seu ruído, e não acrescentar bases ou técnicas de adaptação de domínio;
+	\item ouvir os dados vale tanto quanto treinar modelos: o rótulo de 30/09 e a varredura de 17/11 mudaram mais o detector do que qualquer arquitetura.
+\end{alineas}
+
+\begin{figure}[htbp]
+	\caption{\label{fig:modelos}Cada rede, um resultado: AUROC nas bases públicas e no Arduino}
+	\centering
+	\begin{tikzpicture}
+		\begin{axis}[
+			scale only axis, width=9.6cm, height=7.4cm,
+			xmin=0.35, xmax=1.0,
+			ymin=-0.6, ymax=9.6,
+			y dir=reverse,
+			ytick={0,...,9},
+			yticklabels={Cascata final, CNN 1D, Regressão logística, Perch 2.0 + SVM, CORAL + árvores, SVM (RBF), DANN, MLP, Bi-LSTM, LSTM},
+			yticklabel style={font=\footnotesize, text=tinta},
+			xtick={0.4,0.5,...,1.0},
+			xticklabel style={font=\footnotesize, text=tinta2, /pgf/number format/fixed, /pgf/number format/precision=1},
+			xlabel={AUROC de \textit{Aedes}},
+			xlabel style={font=\footnotesize, text=tinta2},
+			axis x line*=bottom, axis y line*=left,
+			axis line style={eixo}, major tick style={draw=none},
+			xmajorgrids, grid style={grade},
+			legend style={font=\footnotesize, draw=none, at={(0.5,1.02)}, anchor=south, legend columns=2, /tikz/every even column/.append style={column sep=0.6cm}},
+			clip=false
+		]
+			% linhas de ligação
+			\foreach \y/\a/\b in {1/0.79/0.94, 2/0.71/0.84, 3/0.80/0.81, 4/0.51/0.73, 5/0.83/0.69, 6/0.83/0.62, 7/0.82/0.61, 8/0.81/0.50, 9/0.79/0.44}{
+				\edef\temp{\noexpand\draw[cinza, line width=1.2pt] (axis cs:\a,\y) -- (axis cs:\b,\y);}
+				\temp
+			}
+			\addplot[only marks, mark=o, mark size=3.2pt, draw=laranja, line width=1.2pt] coordinates {
+				(0.79,1) (0.71,2) (0.80,3) (0.51,4) (0.83,5) (0.83,6) (0.82,7) (0.81,8) (0.79,9)};
+			\addlegendentry{bases públicas}
+			\addplot[only marks, mark=*, mark size=3.2pt, color=azul] coordinates {
+				(0.97,0) (0.94,1) (0.84,2) (0.81,3) (0.73,4) (0.69,5) (0.62,6) (0.61,7) (0.50,8) (0.44,9)};
+			\addlegendentry{Arduino (dia de fora)}
+			% rótulos de valor (Arduino)
+			\node[font=\scriptsize, text=tinta, anchor=west] at (axis cs:0.978,0) {0,97};
+			\node[font=\scriptsize, text=tinta, anchor=west] at (axis cs:0.948,1) {0,94};
+			\node[font=\scriptsize, text=tinta, anchor=west] at (axis cs:0.848,2) {0,84};
+			\node[font=\scriptsize, text=tinta, anchor=west] at (axis cs:0.818,3) {0,81};
+			\node[font=\scriptsize, text=tinta, anchor=west] at (axis cs:0.738,4) {0,73};
+			\node[font=\scriptsize, text=tinta, anchor=east] at (axis cs:0.682,5) {0,69};
+			\node[font=\scriptsize, text=tinta, anchor=east] at (axis cs:0.612,6) {0,62};
+			\node[font=\scriptsize, text=tinta, anchor=east] at (axis cs:0.602,7) {0,61};
+			\node[font=\scriptsize, text=tinta, anchor=east] at (axis cs:0.492,8) {0,50};
+			\node[font=\scriptsize, text=tinta, anchor=east] at (axis cs:0.432,9) {0,44};
+			% rótulos de valor (bases públicas)
+			\node[font=\scriptsize, text=tinta2, anchor=east] at (axis cs:0.782,1) {0,79};
+			\node[font=\scriptsize, text=tinta2, anchor=east] at (axis cs:0.702,2) {0,71};
+			\node[font=\scriptsize, text=tinta2, anchor=east] at (axis cs:0.792,3) {0,80};
+			\node[font=\scriptsize, text=tinta2, anchor=east] at (axis cs:0.502,4) {0,51};
+			\node[font=\scriptsize, text=tinta2, anchor=west] at (axis cs:0.838,5) {0,83};
+			\node[font=\scriptsize, text=tinta2, anchor=west] at (axis cs:0.838,6) {0,83};
+			\node[font=\scriptsize, text=tinta2, anchor=west] at (axis cs:0.828,7) {0,82};
+			\node[font=\scriptsize, text=tinta2, anchor=west] at (axis cs:0.818,8) {0,81};
+			\node[font=\scriptsize, text=tinta2, anchor=west] at (axis cs:0.798,9) {0,79};
+		\end{axis}
+	\end{tikzpicture}
+	\fonte{Elaborada pelo autor (2026).}
+	\nota{Bases públicas: validação por grupo com três repetições. Arduino: prova com um dia inteiro de fora, exceto o Perch 2.0 + SVM, avaliado só em 05/11 e sem retreino (com 0\% de detecção no limiar de 0,5). A cascata final só foi avaliada no Arduino.}
+\end{figure}

@@ -1,0 +1,45 @@
+% =====================================================================
+% Capítulo 9: Conclusão
+% =====================================================================
+\chapter{Conclusão}
+\label{cap:conclusao}
+
+Este trabalho perguntou como construir e avaliar, sem vazamento de informação entre treino e prova, um detector acústico de \aedes{} que funcione no microfone de baixo custo de uma armadilha com Arduino, com poucos alarmes falsos diante do ruído de fundo e de outras espécies de mosquito. A resposta encontrada tem três partes. A primeira é negativa: modelos treinados só com bases públicas, por mais sofisticados, não reconheceram o \textit{Aedes} num microfone novo, porque aprenderam o aparelho de gravação junto com o mosquito. A segunda é construtiva: gravar no próprio aparelho, calibrar cada sessão pelo ruído da armadilha vazia, ensinar ao modelo o que a armadilha produz, como enxames e apitos, e dividir a decisão em duas redes pequenas levou o detector de menos de 25\% para 87,6\% de detecção. A terceira é metodológica: esse número só tem valor porque foi medido num dia inteiro que ficou de fora do treino, com o limiar escolhido sem olhar a prova e com a incerteza informada.
+
+\section{Objetivos alcançados}
+\label{sec:objetivos-alcancados}
+
+Os sete objetivos específicos foram cumpridos, com as ressalvas discutidas no \autoref{cap:discussao}:
+
+\begin{alineas}
+	\item a física do som de voo e a literatura foram revisadas nos capítulos \ref{cap:fundamentacao} e \ref{cap:relacionados}, e a reprodução de um estudo publicado mostrou que os seus pesos originais reconheciam 0 de 107 segundos de um enxame do projeto;
+	\item a armadilha com o Arduino Nano 33 BLE Sense foi montada e gravou, no laboratório, cinco dias de sessões com \textit{Aedes}, outro mosquito, ruído, armadilha vazia e uma varredura de tom puro (\autoref{cap:metodos});
+	\item o corpus reuniu sete bases públicas e as gravações do Arduino, com regras de agrupamento por laboratório, aparelho, sessão ou indivíduo, que impedem a mesma gravação de aparecer no treino e na prova (\autoref{sec:corpus});
+	\item a trajetória experimental comparou atributos manuais, modelos clássicos, redes neurais, representações pré-treinadas, técnicas de adaptação de domínio, aumentos de dados e regras de decisão, e registrou também o que falhou (\autoref{cap:trajetoria} e \autoref{ap:catalogo});
+	\item a calibração C2 e a cascata de uma ConvNeXt 2D com 85.113 parâmetros e uma CNN 1D com 9.889 parâmetros, cerca de 95 mil no total, foram propostas e descritas em detalhe (\autoref{cap:detector});
+	\item a avaliação deixou um dia inteiro de fora por vez, escolheu o corte por validação aninhada, estimou intervalos de confiança por \textit{bootstrap} em blocos e usou uma prova limpa de 17/11, nunca vista no treino (\autoref{cap:resultados});
+	\item o código, o caderno didático e os dados foram publicados de forma reproduzível, com identificador DOI (\autoref{ap:reproducao}).
+\end{alineas}
+
+\section{Principais resultados}
+\label{sec:principais-resultados}
+
+Com um dia inteiro de fora do treino, o detector reconheceu 461 das 526 janelas de \textit{Aedes} (87,6\%, com intervalo de confiança de 95\% entre 83\% e 92\%), com alarme falso em 1 de 215 janelas de ruído e em 1 de 96 janelas do outro mosquito. A AUROC foi de 0,97, a acurácia balanceada nas três classes foi de 0,870, e os cinco critérios fixados de antemão foram cumpridos. Na prova limpa, a armadilha vazia não gerou nenhum alarme em 198 segundos, e a varredura de tom puro gerou 5 em 129. Um retreino completo noutra GPU reproduziu o resultado (87,5\%), com pequenas diferenças no outro mosquito e na varredura. As análises de generalização confirmaram o limite do resultado: o detector não reconhece o \textit{Aedes} gravado por aparelhos nunca vistos (apenas 9 de 432 exemplos de quatro bases fora do treino viraram aviso).
+
+O resultado mais útil para quem quiser construir um sensor parecido talvez não seja o número final, mas a ordem do que importa: dados do próprio aparelho, uma referência de ruído gravada de propósito, aumento de dados que imite a armadilha e uma prova que não deixe a mesma sessão dos dois lados. Arquiteturas maiores, mais bases públicas e técnicas de adaptação de domínio vieram depois disso, quando vieram.
+
+\section{Trabalhos futuros}
+\label{sec:trabalhos-futuros}
+
+Os próximos passos seguem as limitações da \autoref{sec:limitacoes}, em ordem de prioridade:
+
+\begin{alineas}
+	\item fazer um teste cego: congelar a receita, com o corte de campo, e gravar um dia novo, com um arquivo separado de armadilha vazia, \textit{Aedes} e outra espécie na mesma armadilha, sem ajustar nada depois de ver o resultado;
+	\item ampliar a classe ``outro mosquito'' com mais espécies e mais sessões, para que a taxa de alarmes falsos não dependa de uma única gravação;
+	\item medir a resposta do microfone com a armadilha montada e o alto-falante no lugar do mosquito, uma curva por armadilha, e testar apitos e bipes reais com harmônicos;
+	\item estimar a variação entre treinos com vários retreinos completos, para que os intervalos de confiança a incluam;
+	\item levar os dois estágios para a placa, com quantização INT8 \cite{jacob2018} e um ambiente de inferência para microcontroladores \cite{warden2019}, e medir a memória, o tempo de inferência, que precisa ficar abaixo de 1~s por janela, e o consumo de energia;
+	\item validar em campo, com a referência de ruído gravada automaticamente ao instalar a armadilha e com alertas enviados por rádio, por exemplo por \textit{Bluetooth Low Energy} ou LoRa, à equipe de vigilância.
+\end{alineas}
+
+Se esses passos confirmarem os números deste trabalho, uma armadilha que ouve poderá somar-se às ovitrampas como um sentinela barato, capaz de avisar em segundos, e não no ciclo mensal de leitura, que o \textit{Aedes} chegou.

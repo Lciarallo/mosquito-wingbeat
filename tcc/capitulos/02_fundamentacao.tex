@@ -1,0 +1,172 @@
+% =====================================================================
+% Capítulo 2: Fundamentação teórica
+% =====================================================================
+\chapter{Fundamentação teórica}
+\label{cap:fundamentacao}
+
+Este capítulo reúne os conceitos usados no restante do trabalho. Começa pelo vetor e pela física do som que ele produz, passa pelo processamento digital de sinais que transforma esse som em números, apresenta os modelos de aprendizado de máquina testados e termina com os métodos de avaliação, que neste trabalho têm o mesmo peso dos modelos.
+
+\section{O \textit{Aedes aegypti} e a vigilância entomológica}
+\label{sec:vetor}
+
+O \aedes{} é um mosquito da família Culicidae adaptado ao ambiente urbano. Apenas as fêmeas se alimentam de sangue, de que precisam para amadurecer os ovos, e é nessa alimentação que transmitem os vírus da dengue, da zika e da chikungunya. Os ovos são depositados nas paredes de recipientes com água parada e resistem a períodos secos, o que favorece a dispersão da espécie pelas cidades \cite{kraemer2015}.
+
+A vigilância entomológica estima onde e quando o vetor está presente para orientar o controle. A ovitrampa, proposta por \citeonline{fay1966}, explora a preferência da fêmea por locais escuros e úmidos para a oviposição: um recipiente com água e uma palheta recebe os ovos, que depois são contados. O método é barato e sensível, mas indireto e lento, como discutido na \autoref{sec:contexto}. Sensores que detectam o adulto, como armadilhas ópticas ou acústicas, prometem informação mais rápida e específica, desde que consigam reconhecer a espécie com confiabilidade.
+
+\section{O som do voo: fundamental e harmônicos}
+\label{sec:som-voo}
+
+Ao bater as asas, o mosquito desloca o ar periodicamente e produz uma onda de pressão quase periódica. Se a frequência de batimento das asas é $f_0$, o sinal captado por um microfone pode ser descrito, de forma simplificada, como uma soma de harmônicos:
+\begin{equation}
+	x(t) \approx \sum_{h=1}^{H} a_h \cos\!\big(2\pi h f_0(t)\, t + \varphi_h\big) + \varepsilon(t),
+	\label{eq:harmonicos}
+\end{equation}
+em que $a_h$ e $\varphi_h$ são a amplitude e a fase do harmônico $h$, $f_0(t)$ varia lentamente com o voo e $\varepsilon(t)$ é o ruído de fundo. A \autoref{fig:abuzz} mostra um espectrograma com essa estrutura: uma linha na fundamental e linhas paralelas nos múltiplos inteiros dela.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:abuzz}O som do voo: espectrograma de um mosquito e asa filmada em câmera lenta}
+	\centering
+	\begin{subfigure}[b]{0.49\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{figuras/abuzz_espectrograma.jpg}
+		\caption{espectrograma: fundamental e harmônicos}
+	\end{subfigure}\hfill
+	\begin{subfigure}[b]{0.49\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{figuras/abuzz_asa_camera_lenta.jpg}
+		\caption{batimento da asa em câmera lenta}
+	\end{subfigure}
+	\fonte{\citeonline{mukundarajan2017}, licença CC BY 4.0.}
+\end{figure}
+
+A fundamental depende da espécie, do sexo, do tamanho, da idade e da temperatura. Nas fêmeas de \textit{Aedes} ela fica tipicamente entre 400 e 600~Hz, e os machos batem as asas mais depressa. Na base MosquitoSong usada neste trabalho, por exemplo, a mediana de $f_0$ foi de 508~Hz para fêmeas de \textit{Aedes}, de 844~Hz para machos de \textit{Aedes} e de 572~Hz para fêmeas de outras espécies. \citeonline{brogdon1994} mediu diferenças entre os tons de voo de fêmeas de \aedes{} e de \textit{Aedes albopictus}, e \citeonline{cator2009} mostraram que machos e fêmeas de \textit{Aedes} ajustam o batimento para que os seus harmônicos coincidam durante o acasalamento, o que indica que os harmônicos, e não só a fundamental, carregam informação biológica.
+
+Numa gravação real do Arduino deste trabalho (Armadilha 1, 05/11/2026, entre 28 e 40~s), os picos do espectro apareceram em 523, 1.049, 1.578, 2.078 e 2.645~Hz, ou seja, uma fundamental perto de 526~Hz e os seus quatro harmônicos seguintes. Os ecos dizem que se trata de uma asa batendo; a nota e a força relativa de cada eco são as pistas da espécie. A dificuldade é que as faixas se sobrepõem: nas gravações públicas reunidas neste trabalho, a mediana de $f_0$ foi de 408~Hz para o \textit{Aedes} (10\% a 90\% das gravações entre 264 e 583~Hz) e de 379~Hz para os outros mosquitos (entre 257 e 620~Hz), e cerca de oito em cada dez gravações caem na faixa comum. Por isso o detector precisa aprender o timbre inteiro, que inclui o equilíbrio entre os harmônicos e a forma como eles variam no tempo.
+
+\section{Processamento digital de sinais}
+\label{sec:pds}
+
+\subsection{Amostragem e reamostragem}
+
+Um sinal amostrado à taxa $f_s$ representa sem ambiguidade as frequências abaixo de $f_s/2$, a frequência de Nyquist \cite{oppenheim2010}. O Arduino deste trabalho grava a 16~kHz, e o detector trabalha a $f_s = 8$~kHz, o que preserva o conteúdo até 4~kHz, suficiente para a fundamental e para os primeiros seis ou sete harmônicos de uma fêmea de \textit{Aedes}. As bases públicas chegam em taxas diferentes (8, 16, 44,1 ou 48~kHz) e são convertidas para a mesma taxa. A reamostragem por fatores racionais é feita com filtros polifásicos, que combinam a interpolação, o filtro antialiasing e a decimação numa única operação eficiente \cite{crochiere1983}. O segundo estágio do detector reamostra cada janela por um fator seis, para 48~kHz, para reproduzir a resolução dos atributos de um estudo anterior.
+
+\subsection{Transformada de Fourier de tempo curto}
+
+O espectro de um sinal que muda no tempo é analisado em quadros curtos. A transformada de Fourier de tempo curto (STFT) de uma janela $x[n]$ é
+\begin{equation}
+	X[k,m] = \sum_{n=0}^{L-1} x[n + mH]\, w[n]\, e^{-j 2\pi k n / L},
+	\label{eq:stft}
+\end{equation}
+em que $L$ é o tamanho do quadro, $H$ é o salto entre quadros, $w[n]$ é a função de janela, $k$ indexa a frequência e $m$ indexa o quadro \cite{allen1977}. A resolução em frequência é $\Delta f = f_s/L$ e a resolução temporal é dada por $L/f_s$ e por $H/f_s$. No primeiro estágio do detector, com $f_s = 8$~kHz, $L = 512$ e $H = 128$, cada coluna de frequência mede 15,6~Hz, cada quadro dura 64~ms e os quadros avançam 16~ms.
+
+A janela de Hann,
+\begin{equation}
+	w[n] = \frac{1}{2}\left[1 - \cos\!\left(\frac{2\pi n}{L}\right)\right], \qquad n = 0, 1, \dots, L-1,
+	\label{eq:hann}
+\end{equation}
+reduz o vazamento espectral causado pelo corte abrupto do quadro, ao custo de alargar um pouco cada pico \cite{harris1978}.
+
+\subsection{Escala Mel e espectrograma Log-Mel}
+
+A percepção humana da altura de um som é aproximadamente linear nas frequências baixas e logarítmica nas altas. A escala Mel modela essa percepção \cite{stevens1937}; uma das formas mais usadas é
+\begin{equation}
+	m(f) = 2595 \log_{10}\!\left(1 + \frac{f}{700}\right),
+	\label{eq:mel}
+\end{equation}
+com $f$ em hertz \cite{oshaughnessy1987}. Um banco de filtros triangulares, igualmente espaçados em Mel, soma a energia da STFT em faixas mais estreitas nas frequências baixas e mais largas nas altas. O primeiro estágio usa 32 filtros entre 80~Hz e 4~kHz; o segundo usa 16 faixas até 4~kHz. A energia de cada faixa é expressa em decibéis relativos ao máximo da janela,
+\begin{equation}
+	S[b,m] = \max\!\left\{ 20\log_{10}\frac{E[b,m]}{\max_{b',m'} E[b',m']},\ -80 \right\},
+	\label{eq:db}
+\end{equation}
+em que $E[b,m]$ é a magnitude na faixa Mel $b$ e no quadro $m$. O resultado, entre $-80$ e 0~dB, é o espectrograma Log-Mel, uma imagem em que o tempo corre na horizontal e a frequência na vertical. Uma alternativa à compressão logarítmica é a normalização de energia por canal (PCEN), que adapta o ganho de cada faixa ao seu nível médio recente \cite{wang2017pcen}; ela foi testada neste trabalho (\autoref{sec:ablacao}).
+
+\subsection{Cepstro e coeficientes MFCC}
+
+O cepstro é a transformada inversa do logaritmo do espectro e separa a estrutura fina, como os harmônicos, da envoltória espectral. Os coeficientes cepstrais na escala Mel (MFCC) são obtidos aplicando a transformada discreta do cosseno ao logaritmo das energias Mel, e foram durante muito tempo o atributo padrão em reconhecimento de fala \cite{oshaughnessy1987}. Na primeira fase deste trabalho, 26 coeficientes MFCC compuseram, com espectros de Welch e histogramas de $f_0$, o vetor de 112 atributos dos primeiros classificadores (\autoref{sec:v1}).
+
+\section{Aprendizado de máquina supervisionado}
+\label{sec:am}
+
+No aprendizado supervisionado, um modelo $f_\theta$ é ajustado a pares $(x_i, y_i)$ para prever o rótulo $y$ de exemplos novos \cite{hastie2009}. Nos problemas binários deste trabalho (``tem mosquito?'' e ``é \textit{Aedes}?''), o modelo produz um escore $z_i$, transformado em probabilidade pela função logística $\sigma(z) = 1/(1+e^{-z})$, e os parâmetros minimizam a entropia cruzada binária ponderada:
+\begin{equation}
+	\mathcal{L}(\theta) = -\frac{1}{\sum_i w_i}\sum_{i} w_i \Big[ y_i \log \sigma(z_i) + (1-y_i)\log\big(1-\sigma(z_i)\big) \Big],
+	\label{eq:bce}
+\end{equation}
+em que os pesos $w_i$ compensam o desequilíbrio entre classes e entre fontes de dados (\autoref{sec:c2}).
+
+\subsection{Modelos clássicos}
+
+A regressão logística é o modelo linear da \autoref{eq:bce} aplicado diretamente aos atributos. A máquina de vetores de suporte (SVM) procura a fronteira de maior margem entre as classes, e com um núcleo gaussiano (RBF) pode separar classes de forma não linear \cite{cortes1995}. As árvores de decisão dividem o espaço de atributos por perguntas sucessivas; os conjuntos de árvores reduzem a variância de uma árvore isolada, seja pela média de árvores treinadas em amostras diferentes, como na floresta aleatória \cite{breiman2001} e nas árvores extremamente aleatórias \cite{geurts2006}, seja pela soma de árvores rasas que corrigem os erros das anteriores, como no \textit{gradient boosting} \cite{friedman2001} e nas suas implementações por histogramas, como o LightGBM \cite{ke2017}. O perceptron multicamadas (MLP) empilha camadas lineares com funções de ativação não lineares. Esses modelos foram usados por meio da biblioteca scikit-learn \cite{pedregosa2011}.
+
+\subsection{Redes neurais convolucionais}
+
+As redes neurais convolucionais (CNN) aplicam o mesmo pequeno filtro em todas as posições da entrada, compartilhando pesos, e alternam convoluções com reduções de resolução (\textit{pooling}) \cite{lecun1998}. Numa CNN 1D, o filtro desliza ao longo de uma sequência, como as faixas de frequência de um vetor de atributos; numa CNN 2D, desliza sobre uma imagem, como um espectrograma. As redes residuais somam a entrada de cada bloco à sua saída, o que facilita o treino de redes profundas \cite{he2016}.
+
+A arquitetura ConvNeXt modernizou as CNNs com ideias dos \textit{transformers}: convoluções separáveis em profundidade (\textit{depthwise}) com núcleos grandes, um gargalo invertido que expande e depois contrai os canais, a ativação GELU \cite{hendrycks2016} e uma escala aprendida por canal na saída do bloco (\textit{layer scale}) \cite{liu2022}. Um bloco ConvNeXt, na forma usada neste trabalho, calcula
+\begin{equation}
+	\mathbf{y} = \mathbf{x} + \boldsymbol{\gamma} \odot \mathrm{PW}_2\Big(\mathrm{GELU}\big(\mathrm{PW}_1(\mathrm{GN}(\mathrm{DW}_{5\times5}(\mathbf{x})))\big)\Big),
+	\label{eq:convnext}
+\end{equation}
+em que $\mathrm{DW}_{5\times5}$ é a convolução \textit{depthwise} $5\times5$, GN é a normalização em grupo \cite{wu2018}, $\mathrm{PW}_1$ e $\mathrm{PW}_2$ são convoluções $1\times1$ que expandem os canais por três e depois os devolvem ao número original, e $\boldsymbol{\gamma}$ é a escala de camada, iniciada em 0,1. A normalização em grupo foi preferida à normalização em lote porque não depende do tamanho do lote nem da mistura de fontes dentro dele.
+
+\subsection{Regularização, otimização e aumento de dados}
+
+Redes com dezenas de milhares de parâmetros, treinadas com poucos milhares de exemplos, decoram facilmente o treino. As defesas usadas foram: o \textit{dropout}, que desliga unidades ao acaso durante o treino \cite{srivastava2014}; a suavização de rótulos (\textit{label smoothing}), que troca os alvos 0 e 1 por valores como 0,02 e 0,98 para desencorajar a confiança extrema \cite{szegedy2016}; o decaimento de pesos desacoplado do otimizador Adam, conhecido como AdamW \cite{loshchilov2019}; a taxa de aprendizado com decaimento em cosseno \cite{loshchilov2017}; e o recorte da norma do gradiente, que evita passos explosivos \cite{pascanu2013}. Com taxa inicial $\eta_0$ e taxa final $\eta_{\min}$, o cosseno define, no passo $t$ de um total de $T$,
+\begin{equation}
+	\eta_t = \eta_{\min} + \frac{1}{2}\,(\eta_0 - \eta_{\min})\left[1 + \cos\!\left(\frac{\pi t}{T}\right)\right].
+	\label{eq:cosseno}
+\end{equation}
+
+O aumento de dados cria exemplos novos a partir dos existentes. O \textit{mixup} combina pares de exemplos e os seus rótulos \cite{zhang2018}; o SpecAugment mascara faixas de frequência e intervalos de tempo do espectrograma \cite{park2019}; a convolução com respostas impulsivas de salas (RIR) simula a reverberação de ambientes diferentes \cite{ko2017}. Este trabalho usa variantes próprias dessas ideias: enxames sintéticos, que somam janelas da mesma classe e da mesma fonte, e apitos sintéticos, tons puros e varreduras inseridos como ruído (\autoref{sec:e1}).
+
+\subsection{Redes recorrentes, \textit{transformers} e representações pré-treinadas}
+
+As redes recorrentes processam sequências passo a passo e guardam um estado interno; a LSTM controla esse estado com portas que decidem o que lembrar e o que esquecer \cite{hochreiter1997}, e a versão bidirecional (Bi-LSTM) lê a sequência nos dois sentidos \cite{schuster1997}. Os \textit{transformers} substituem a recorrência por mecanismos de atenção entre todas as posições da entrada \cite{vaswani2017}. O \textit{Audio Spectrogram Transformer} (AST) aplica essa ideia a recortes do espectrograma e foi pré-treinado no AudioSet, uma base com milhões de trechos de vídeos rotulados em 527 classes de sons \cite{gong2021ast,gemmeke2017}.
+
+Modelos pré-treinados em grandes bases produzem representações (\textit{embeddings}) que podem ser reaproveitadas com um classificador simples por cima, sem treinar a rede inteira, ou ajustadas ao problema novo (\textit{fine-tuning}). Foram testados o Perch 2.0, treinado em sons de animais de muitos táxons \cite{vanmerrienboer2025}; o CLAP, que alinha sons e descrições em linguagem natural \cite{elizalde2023}; e o BioLingual, a versão bioacústica dessa ideia \cite{robinson2023}. Todas as redes deste trabalho foram implementadas em PyTorch \cite{paszke2019}.
+
+\section{Mudança de domínio e aprendizado por atalhos}
+\label{sec:dominio}
+
+A teoria do aprendizado supervisionado supõe que o treino e o uso vêm da mesma distribuição. Quando isso não acontece, ocorre a mudança de domínio (\textit{dataset shift}): $P_{\text{treino}}(x, y) \neq P_{\text{uso}}(x, y)$ \cite{quinonero2009}. Em bioacústica, cada gravador tem o seu ``sotaque'': resposta em frequência, ganho, ruído elétrico e acústica da caixa ou da sala. Um modelo treinado com gravações de celulares e de microfones de laboratório e usado no microfone de um Arduino dentro de uma garrafa enfrenta exatamente esse problema.
+
+A mudança de domínio é agravada pelo aprendizado por atalhos (\textit{shortcut learning}): a rede resolve a tarefa de treino com uma pista espúria que acompanha o rótulo, em vez de aprender o fenômeno de interesse \cite{geirhos2020}. Se, numa base pública, todos os \textit{Aedes} vêm de um gravador e todos os outros mosquitos vêm de outro, a identidade do gravador basta para acertar o treino, e o modelo falha assim que o gravador muda. Este trabalho mediu esse efeito diretamente, com sondas que tentam adivinhar a fonte de uma gravação a partir das representações internas dos modelos (\autoref{sec:v2}).
+
+As técnicas de adaptação de domínio tentam remover essas pistas. O CORAL alinha as covariâncias dos atributos dos dois domínios, minimizando $\lVert C_S - C_T \rVert_F^2$, em que $C_S$ e $C_T$ são as matrizes de covariância da fonte e do alvo \cite{sun2016}. A DANN treina, junto com o classificador, um discriminador de domínio ligado por uma camada que inverte o gradiente, de modo que as representações fiquem inúteis para identificar o domínio \cite{ganin2016}. A discrepância máxima da média (MMD) mede a distância entre duas distribuições num espaço de funções e pode ser usada como penalidade no treino \cite{gretton2012}. A otimização robusta por grupos (Group DRO) minimiza a perda do pior grupo, em vez da perda média \cite{sagawa2020}. Uma alternativa mais simples, que acabou sendo a mais útil neste trabalho, é normalizar cada fonte pelas suas próprias estatísticas de referência (\autoref{sec:c2}).
+
+\section{Avaliação de classificadores}
+\label{sec:avaliacao}
+
+\subsection{Métricas}
+
+Num problema de detecção, a matriz de confusão conta os verdadeiros positivos (VP), os falsos negativos (FN), os falsos positivos (FP) e os verdadeiros negativos (VN). A sensibilidade, chamada aqui de detecção, é a fração dos positivos reconhecidos, e a taxa de falsos positivos (FPR) é a fração dos negativos que dispara o alarme:
+\begin{equation}
+	\text{detecção} = \frac{\mathrm{VP}}{\mathrm{VP}+\mathrm{FN}}, \qquad
+	\mathrm{FPR} = \frac{\mathrm{FP}}{\mathrm{FP}+\mathrm{VN}}.
+	\label{eq:taxas}
+\end{equation}
+Para um sistema de alarme, as duas taxas importam separadamente: uma armadilha que dispara com qualquer ruído perde a confiança da equipe de vigilância, e uma que nunca dispara é inútil. Com três classes, a acurácia balanceada é a média das sensibilidades por classe, o que impede que a classe mais numerosa domine o resultado \cite{brodersen2010}.
+
+A curva ROC descreve todas as combinações de detecção e FPR obtidas ao variar o limiar de decisão \cite{fawcett2006}. A área sob a curva (AUROC) é a probabilidade de que um exemplo positivo escolhido ao acaso receba escore maior que um negativo escolhido ao acaso, o que equivale à estatística de Mann--Whitney normalizada \cite{hanley1982}:
+\begin{equation}
+	\mathrm{AUROC} = \frac{1}{n_+ n_-}\sum_{i\in\mathcal{P}}\sum_{j\in\mathcal{N}} \left( \mathbb{1}[s_i > s_j] + \tfrac{1}{2}\,\mathbb{1}[s_i = s_j] \right),
+	\label{eq:auroc}
+\end{equation}
+em que $\mathcal{P}$ e $\mathcal{N}$ são os conjuntos de positivos e negativos, com $n_+$ e $n_-$ elementos, e $s$ é o escore. Uma AUROC de 0,5 equivale ao acaso.
+
+A escolha do limiar segue o critério de Neyman--Pearson: maximizar a detecção sujeita a um teto para a taxa de falsos alarmes, $\mathrm{FPR} \le \alpha$ \cite{neyman1933}. É o critério natural para um alarme, em que o custo de um falso positivo é definido pelo usuário antes da avaliação.
+
+\subsection{Validação sem vazamento}
+
+Estimar o desempenho com os mesmos dados usados no treino é otimista. A validação cruzada separa os dados em dobras, treina em parte delas e avalia na restante. Em áudio, porém, uma gravação é cortada em muitas janelas, e janelas da mesma gravação, ou da mesma sessão, são muito parecidas. Se janelas irmãs caem no treino e na prova, o modelo é avaliado em exemplos que já viu: é o vazamento (\textit{leakage}), uma das principais causas de resultados irreprodutíveis em ciência baseada em aprendizado de máquina \cite{kapoor2023}. A regra é dividir antes de cortar, separando gravações, sessões ou dias inteiros, como recomendam os esquemas de validação cruzada estruturada \cite{roberts2017}. Neste trabalho, a unidade de separação é o dia de gravação: cada rodada deixa um dia inteiro de fora (\textit{leave-one-day-out}, LODO).
+
+Um segundo vazamento, mais sutil, acontece quando hiperparâmetros ou limiares são escolhidos olhando a prova. O desempenho do modelo escolhido fica superestimado, porque a escolha aproveitou flutuações favoráveis daquela prova \cite{varma2006,cawley2010}. A defesa é a validação aninhada: dentro de cada rodada, a escolha é feita só com os dados de treino, numa validação interna, e a prova externa é usada uma única vez. O mesmo raciocínio vale para o projeto como um todo. Quando muitas variantes são testadas nos mesmos dados, a melhor delas tende a parecer melhor do que é, problema conhecido como o jardim dos caminhos que se bifurcam \cite{gelman2014}. O pré-registro, que fixa hipóteses, métricas e critérios antes de ver os resultados, reduz esse risco \cite{nosek2018}.
+
+\subsection{Incerteza: \textit{bootstrap} em blocos}
+
+O \textit{bootstrap} estima a incerteza de uma estatística reamostrando os dados com reposição e recalculando a estatística em cada reamostra \cite{efron1979}. O intervalo de confiança de 95\% pelo método dos percentis é formado pelos percentis 2,5 e 97,5 das réplicas. O \textit{bootstrap} comum supõe observações independentes, o que não vale para segundos vizinhos de uma gravação. O \textit{bootstrap} em blocos reamostra blocos contíguos, preservando a dependência dentro de cada bloco \cite{kunsch1989}. Neste trabalho, os blocos são trechos de 10~s dentro de cada arquivo.
+
+\section{Aprendizado de máquina embarcado}
+\label{sec:tinyml}
+
+O Arduino Nano 33 BLE Sense é uma placa de 45~mm $\times$ 18~mm com um microcontrolador nRF52840, de núcleo Arm Cortex-M4F a 64~MHz, 1~MB de memória Flash, 256~KB de SRAM, rádio Bluetooth Low Energy e vários sensores, entre eles um microfone digital MEMS com saída PDM \cite{arduino2024}. O aprendizado de máquina em microcontroladores (TinyML) executa redes neurais nesse tipo de dispositivo, com consumo de miliwatts \cite{warden2019}. A técnica central é a quantização para inteiros de 8 bits (INT8), que guarda cada peso em um byte e substitui a aritmética de ponto flutuante por aritmética inteira, com pouca perda de exatidão \cite{jacob2018}. Com essa técnica, uma rede de cerca de 95 mil parâmetros ocupa algo como 95~KB, valor compatível com a memória da placa; essa conta orienta o tamanho das redes escolhidas no \autoref{cap:detector}.

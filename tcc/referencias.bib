@@ -1,0 +1,942 @@
+% =====================================================================
+% Referências do TCC "Ensinando uma máquina a ouvir mosquitos"
+% Estilo: abnTeX2 (abntex2-alf), NBR 6023:2018 e NBR 10520:2023
+% =====================================================================
+
+@abnt-options{abnt-options,
+  abnt-url-package  = "url",
+  abnt-show-options = "no",
+  abnt-cite-style   = "(Author, YEAR)",
+}
+
+% ---------------------------------------------------------------------
+% Notícias e boletins
+% ---------------------------------------------------------------------
+
+@Article{loureiro2025,
+  author  = {Loureiro, V.},
+  title   = {Florianópolis amplia monitoramento de dengue antes da alta temporada},
+  journal = {ND Mais},
+  address = {Florianópolis},
+  month   = {11 nov.},
+  year    = {2025},
+}
+
+@Article{florianopolis2025,
+  organization = {{FLORIANÓPOLIS. Prefeitura Municipal}},
+  org-short    = {{Florianópolis}},
+  title   = {Florianópolis reforça vigilância e instala nova rede de monitoramento contra a dengue},
+  journal = {ND Mais},
+  address = {Florianópolis},
+  month   = {21 nov.},
+  year    = {2025},
+  note    = {Conteúdo patrocinado},
+}
+
+@Article{dalberto2026,
+  author  = {Dalberto, L.},
+  title   = {Casos de dengue sobem 120\% e secretário alerta para ``temporada muito pesada'' com {El Niño} em {SC}},
+  journal = {ND Mais},
+  address = {Florianópolis},
+  month   = {26 nov.},
+  year    = {2026},
+}
+
+@TechReport{dive2026,
+  organization = {{SANTA CATARINA. Secretaria de Estado da Saúde. Diretoria de Vigilância Epidemiológica}},
+  org-short    = {{Santa Catarina}},
+  title       = {Informe epidemiológico nº 09/2026: arboviroses},
+  institution = {DIVE/SC},
+  address     = {Florianópolis},
+  year        = {2026},
+  note        = {Dados até 31 ago. 2026},
+}
+
+% ---------------------------------------------------------------------
+% Biologia do vetor e vigilância
+% ---------------------------------------------------------------------
+
+@Article{fay1966,
+  author  = {Fay, R. W. and Eliason, D. A.},
+  title   = {A preferred oviposition site as a surveillance method for {{\textit{Aedes aegypti}}}},
+  journal = {Mosquito News},
+  volume  = {26},
+  number  = {4},
+  pages   = {531--535},
+  year    = {1966},
+}
+
+@Article{kraemer2015,
+  author  = {Kraemer, M. U. G. and Sinka, M. E. and Duda, K. A. and others},
+  title   = {The global distribution of the arbovirus vectors {{\textit{Aedes aegypti}}} and {{\textit{Ae. albopictus}}}},
+  journal = {eLife},
+  volume  = {4},
+  pages   = {e08347},
+  year    = {2015},
+  note    = {DOI: 10.7554/eLife.08347},
+}
+
+@Article{cator2009,
+  author  = {Cator, L. J. and Arthur, B. J. and Harrington, L. C. and Hoy, R. R.},
+  title   = {Harmonic convergence in the love songs of the dengue vector mosquito},
+  journal = {Science},
+  volume  = {323},
+  number  = {5917},
+  pages   = {1077--1079},
+  year    = {2009},
+  note    = {DOI: 10.1126/science.1166541},
+}
+
+@Article{brogdon1994,
+  author  = {Brogdon, W. G.},
+  title   = {Measurement of flight tone differences between female {{\textit{Aedes aegypti}}} and {{\textit{A. albopictus}}} ({Diptera}: {Culicidae})},
+  journal = {Journal of Medical Entomology},
+  volume  = {31},
+  number  = {5},
+  pages   = {700--703},
+  year    = {1994},
+}
+
+% ---------------------------------------------------------------------
+% Bases de dados e trabalhos sobre som de mosquitos
+% ---------------------------------------------------------------------
+
+@Article{mukundarajan2017,
+  author  = {Mukundarajan, H. and Hol, F. J. H. and Castillo, E. A. and Newby, C. and Prakash, M.},
+  title   = {Using mobile phones as acoustic sensors for high-throughput mosquito surveillance},
+  journal = {eLife},
+  volume  = {6},
+  pages   = {e27854},
+  year    = {2017},
+  note    = {DOI: 10.7554/eLife.27854},
+}
+
+@InProceedings{kiskin2021,
+  author             = {Kiskin, I. and Sinka, M. and Cobb, A. D. and others},
+  title              = {{HumBugDB}: a large-scale acoustic mosquito dataset},
+  booktitle          = {Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks},
+  conference-number  = {35},
+  conference-year    = {2021},
+  conference-location = {[on-line]},
+  organization       = {Conference on Neural Information Processing Systems},
+  address            = {[S. l.]},
+  publisher          = {NeurIPS},
+  year               = {2021},
+}
+
+@Article{vasconcelos2020,
+  author  = {Vasconcelos, D. and Nunes, N. J. and Gomes, J.},
+  title   = {An annotated dataset of bioacoustic sensing and features of mosquitoes},
+  journal = {Scientific Data},
+  volume  = {7},
+  pages   = {382},
+  year    = {2020},
+  note    = {DOI: 10.1038/s41597-020-00725-6},
+}
+
+@Article{supratak2024,
+  author  = {Supratak, A. and others},
+  title   = {{MosquitoSong+}: a noise-robust deep learning model for mosquito classification from wingbeat sounds},
+  journal = {PLOS ONE},
+  volume  = {19},
+  number  = {10},
+  pages   = {e0310121},
+  year    = {2024},
+  note    = {DOI: 10.1371/journal.pone.0310121},
+}
+
+@Misc{paim2023,
+  author       = {Paim, K. O. and others},
+  title        = {Acoustic identification of {\textit{Ae. aegypti}} mosquitoes using smartphone apps and residual convolutional neural networks},
+  address      = {Ithaca},
+  publisher    = {arXiv},
+  year         = {2023},
+  howpublished = {Preprint arXiv:2306.10091},
+}
+
+@Article{torres2025,
+  author  = {Torres, I. and others},
+  title   = {Dengue-infected mosquito detection with uncertainty evaluation based on {Monte Carlo} dropout},
+  journal = {IEEE Latin America Transactions},
+  volume  = {23},
+  number  = {2},
+  year    = {2025},
+}
+
+@InProceedings{piczak2015,
+  author             = {Piczak, K. J.},
+  title              = {{ESC}: dataset for environmental sound classification},
+  booktitle          = {Proceedings of the 23rd ACM International Conference on Multimedia},
+  conference-number  = {23},
+  conference-year    = {2015},
+  conference-location = {Brisbane},
+  organization       = {ACM International Conference on Multimedia},
+  address            = {New York},
+  publisher          = {ACM},
+  pages              = {1015--1018},
+  year               = {2015},
+  note               = {DOI: 10.1145/2733373.2806390},
+}
+
+@InProceedings{fanioudakis2018,
+  author             = {Fanioudakis, E. and Geismar, M. and Potamitis, I.},
+  title              = {Mosquito wingbeat analysis and classification using deep learning},
+  booktitle          = {Proceedings of the 26th European Signal Processing Conference},
+  conference-number  = {26},
+  conference-year    = {2018},
+  conference-location = {Roma},
+  organization       = {European Signal Processing Conference (EUSIPCO)},
+  address            = {[S. l.]},
+  publisher          = {IEEE},
+  pages              = {2410--2414},
+  year               = {2018},
+}
+
+@Article{fernandes2021,
+  author  = {Fernandes, M. S. and Cordeiro, W. and Recamonde-Mendoza, M.},
+  title   = {Detecting {{\textit{Aedes aegypti}}} mosquitoes through audio classification with convolutional neural networks},
+  journal = {Computers in Biology and Medicine},
+  volume  = {129},
+  pages   = {104152},
+  year    = {2021},
+  note    = {DOI: 10.1016/j.compbiomed.2020.104152},
+}
+
+@Article{joelianto2024,
+  author  = {Joelianto, E. and Mandasari, M. I. and Marpaung, D. B. and others},
+  title   = {Convolutional neural network-based real-time mosquito genus identification using wingbeat frequency: a binary and multiclass classification approach},
+  journal = {Ecological Informatics},
+  volume  = {80},
+  pages   = {102495},
+  year    = {2024},
+  note    = {DOI: 10.1016/j.ecoinf.2024.102495},
+}
+
+@Misc{hou2025drbiol,
+  author       = {Hou, Y. and Liu, Z. and Shen, X. and Roberts, S.},
+  title        = {Learning domain-robust bioacoustic representations for mosquito species classification},
+  address      = {Ithaca},
+  publisher    = {arXiv},
+  year         = {2025},
+  howpublished = {Preprint arXiv:2510.00346},
+}
+
+@Misc{hou2026biodcase,
+  author       = {Hou, Y. and Zdravkovic, V. and Sinka, M. and others},
+  title        = {{BioDCASE} 2026 challenge baseline for cross-domain mosquito species classification},
+  address      = {Ithaca},
+  publisher    = {arXiv},
+  year         = {2026},
+  howpublished = {Preprint arXiv:2603.20118},
+}
+
+@Misc{gong2026,
+  author       = {Gong, Y. and others},
+  title        = {Mosquito acoustic identification at unseen recording sites},
+  address      = {Ithaca},
+  publisher    = {arXiv},
+  year         = {2026},
+  howpublished = {Preprint arXiv:2610.09737},
+}
+
+@Misc{campos2022,
+  author       = {Campos, S. and Khandelwal, D. and Nagaraj, S. C. and Nugen, F. and Todeschini, A.},
+  title        = {Deep learning-based acoustic mosquito detection in noisy conditions using trainable kernels and augmentations},
+  address      = {Ithaca},
+  publisher    = {arXiv},
+  year         = {2022},
+  howpublished = {Preprint arXiv:2207.13843},
+}
+
+@Article{sinka2021,
+  author  = {Sinka, M. E. and Zilli, D. and Li, Y. and others},
+  title   = {{HumBug}: an acoustic mosquito monitoring tool for use on budget smartphones},
+  journal = {Methods in Ecology and Evolution},
+  volume  = {12},
+  number  = {10},
+  pages   = {1848--1859},
+  year    = {2021},
+}
+
+% ---------------------------------------------------------------------
+% Modelos pré-treinados de áudio e aumento de dados
+% ---------------------------------------------------------------------
+
+@Misc{vanmerrienboer2025,
+  author       = {van Merri{\"e}nboer, B. and Dumoulin, V. and Hamer, J. and Harrell, L. and Burns, A. and Denton, T.},
+  title        = {Perch 2.0: the {Bittern} lesson for bioacoustics},
+  address      = {Ithaca},
+  publisher    = {arXiv},
+  year         = {2025},
+  howpublished = {Preprint arXiv:2508.04665},
+}
+
+@InProceedings{gong2021ast,
+  author             = {Gong, Y. and Chung, Y.-A. and Glass, J.},
+  title              = {{AST}: audio spectrogram transformer},
+  booktitle          = {Proceedings of Interspeech 2021},
+  conference-year    = {2021},
+  conference-location = {Brno},
+  organization       = {Interspeech},
+  address            = {[S. l.]},
+  publisher          = {ISCA},
+  pages              = {571--575},
+  year               = {2021},
+  note               = {DOI: 10.21437/Interspeech.2021-698},
+}
+
+@InProceedings{gemmeke2017,
+  author             = {Gemmeke, J. F. and Ellis, D. P. W. and Freedman, D. and others},
+  title              = {Audio {Set}: an ontology and human-labeled dataset for audio events},
+  booktitle          = {Proceedings of the IEEE International Conference on Acoustics, Speech and Signal Processing},
+  conference-year    = {2017},
+  conference-location = {New Orleans},
+  organization       = {IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+  address            = {[S. l.]},
+  publisher          = {IEEE},
+  pages              = {776--780},
+  year               = {2017},
+}
+
+@InProceedings{elizalde2023,
+  author             = {Elizalde, B. and Deshmukh, S. and Al Ismail, M. and Wang, H.},
+  title              = {{CLAP}: learning audio concepts from natural language supervision},
+  booktitle          = {Proceedings of the IEEE International Conference on Acoustics, Speech and Signal Processing},
+  conference-year    = {2023},
+  conference-location = {Rhodes Island},
+  organization       = {IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+  address            = {[S. l.]},
+  publisher          = {IEEE},
+  year               = {2023},
+}
+
+@Misc{robinson2023,
+  author       = {Robinson, D. and Robinson, A. and Akrapongpisak, L.},
+  title        = {Transferable models for bioacoustics with human language supervision},
+  address      = {Ithaca},
+  publisher    = {arXiv},
+  year         = {2023},
+  howpublished = {Preprint arXiv:2308.04978},
+}
+
+@InProceedings{ko2017,
+  author             = {Ko, T. and Peddinti, V. and Povey, D. and Seltzer, M. L. and Khudanpur, S.},
+  title              = {A study on data augmentation of reverberant speech for robust speech recognition},
+  booktitle          = {Proceedings of the IEEE International Conference on Acoustics, Speech and Signal Processing},
+  conference-year    = {2017},
+  conference-location = {New Orleans},
+  organization       = {IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+  address            = {[S. l.]},
+  publisher          = {IEEE},
+  pages              = {5220--5224},
+  year               = {2017},
+}
+
+@InProceedings{park2019,
+  author             = {Park, D. S. and Chan, W. and Zhang, Y. and others},
+  title              = {{SpecAugment}: a simple data augmentation method for automatic speech recognition},
+  booktitle          = {Proceedings of Interspeech 2019},
+  conference-year    = {2019},
+  conference-location = {Graz},
+  organization       = {Interspeech},
+  address            = {[S. l.]},
+  publisher          = {ISCA},
+  pages              = {2613--2617},
+  year               = {2019},
+}
+
+@InProceedings{wang2017pcen,
+  author             = {Wang, Y. and Getreuer, P. and Hughes, T. and Lyon, R. F. and Saurous, R. A.},
+  title              = {Trainable frontend for robust and far-field keyword spotting},
+  booktitle          = {Proceedings of the IEEE International Conference on Acoustics, Speech and Signal Processing},
+  conference-year    = {2017},
+  conference-location = {New Orleans},
+  organization       = {IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+  address            = {[S. l.]},
+  publisher          = {IEEE},
+  pages              = {5670--5674},
+  year               = {2017},
+}
+
+% ---------------------------------------------------------------------
+% Processamento de sinais
+% ---------------------------------------------------------------------
+
+@Book{oppenheim2010,
+  author    = {Oppenheim, A. V. and Schafer, R. W.},
+  title     = {Discrete-time signal processing},
+  edition   = {3},
+  address   = {Upper Saddle River},
+  publisher = {Pearson},
+  year      = {2010},
+}
+
+@Article{allen1977,
+  author  = {Allen, J. B.},
+  title   = {Short term spectral analysis, synthesis, and modification by discrete {Fourier} transform},
+  journal = {IEEE Transactions on Acoustics, Speech, and Signal Processing},
+  volume  = {25},
+  number  = {3},
+  pages   = {235--238},
+  year    = {1977},
+}
+
+@Article{harris1978,
+  author  = {Harris, F. J.},
+  title   = {On the use of windows for harmonic analysis with the discrete {Fourier} transform},
+  journal = {Proceedings of the IEEE},
+  volume  = {66},
+  number  = {1},
+  pages   = {51--83},
+  year    = {1978},
+}
+
+@Article{stevens1937,
+  author  = {Stevens, S. S. and Volkmann, J. and Newman, E. B.},
+  title   = {A scale for the measurement of the psychological magnitude pitch},
+  journal = {The Journal of the Acoustical Society of America},
+  volume  = {8},
+  number  = {3},
+  pages   = {185--190},
+  year    = {1937},
+}
+
+@Book{oshaughnessy1987,
+  author    = {O'Shaughnessy, D.},
+  title     = {Speech communication: human and machine},
+  address   = {Reading},
+  publisher = {Addison-Wesley},
+  year      = {1987},
+}
+
+@Book{crochiere1983,
+  author    = {Crochiere, R. E. and Rabiner, L. R.},
+  title     = {Multirate digital signal processing},
+  address   = {Englewood Cliffs},
+  publisher = {Prentice-Hall},
+  year      = {1983},
+}
+
+% ---------------------------------------------------------------------
+% Aprendizado de máquina: modelos clássicos
+% ---------------------------------------------------------------------
+
+@Book{hastie2009,
+  author    = {Hastie, T. and Tibshirani, R. and Friedman, J.},
+  title     = {The elements of statistical learning: data mining, inference, and prediction},
+  edition   = {2},
+  address   = {New York},
+  publisher = {Springer},
+  year      = {2009},
+}
+
+@Book{goodfellow2016,
+  author    = {Goodfellow, I. and Bengio, Y. and Courville, A.},
+  title     = {Deep learning},
+  address   = {Cambridge},
+  publisher = {MIT Press},
+  year      = {2016},
+}
+
+@Article{cortes1995,
+  author  = {Cortes, C. and Vapnik, V.},
+  title   = {Support-vector networks},
+  journal = {Machine Learning},
+  volume  = {20},
+  number  = {3},
+  pages   = {273--297},
+  year    = {1995},
+}
+
+@Article{breiman2001,
+  author  = {Breiman, L.},
+  title   = {Random forests},
+  journal = {Machine Learning},
+  volume  = {45},
+  number  = {1},
+  pages   = {5--32},
+  year    = {2001},
+}
+
+@Article{friedman2001,
+  author  = {Friedman, J. H.},
+  title   = {Greedy function approximation: a gradient boosting machine},
+  journal = {The Annals of Statistics},
+  volume  = {29},
+  number  = {5},
+  pages   = {1189--1232},
+  year    = {2001},
+}
+
+@Article{geurts2006,
+  author  = {Geurts, P. and Ernst, D. and Wehenkel, L.},
+  title   = {Extremely randomized trees},
+  journal = {Machine Learning},
+  volume  = {63},
+  number  = {1},
+  pages   = {3--42},
+  year    = {2006},
+}
+
+@InProceedings{ke2017,
+  author             = {Ke, G. and Meng, Q. and Finley, T. and others},
+  title              = {{LightGBM}: a highly efficient gradient boosting decision tree},
+  booktitle          = {Advances in Neural Information Processing Systems 30},
+  conference-number  = {31},
+  conference-year    = {2017},
+  conference-location = {Long Beach},
+  organization       = {Conference on Neural Information Processing Systems},
+  address            = {Red Hook},
+  publisher          = {Curran Associates},
+  pages              = {3146--3154},
+  year               = {2017},
+}
+
+@Article{pedregosa2011,
+  author  = {Pedregosa, F. and Varoquaux, G. and Gramfort, A. and others},
+  title   = {Scikit-learn: machine learning in {Python}},
+  journal = {Journal of Machine Learning Research},
+  volume  = {12},
+  pages   = {2825--2830},
+  year    = {2011},
+}
+
+% ---------------------------------------------------------------------
+% Redes neurais
+% ---------------------------------------------------------------------
+
+@Article{lecun1998,
+  author  = {LeCun, Y. and Bottou, L. and Bengio, Y. and Haffner, P.},
+  title   = {Gradient-based learning applied to document recognition},
+  journal = {Proceedings of the IEEE},
+  volume  = {86},
+  number  = {11},
+  pages   = {2278--2324},
+  year    = {1998},
+}
+
+@Article{hochreiter1997,
+  author  = {Hochreiter, S. and Schmidhuber, J.},
+  title   = {Long short-term memory},
+  journal = {Neural Computation},
+  volume  = {9},
+  number  = {8},
+  pages   = {1735--1780},
+  year    = {1997},
+}
+
+@Article{schuster1997,
+  author  = {Schuster, M. and Paliwal, K. K.},
+  title   = {Bidirectional recurrent neural networks},
+  journal = {IEEE Transactions on Signal Processing},
+  volume  = {45},
+  number  = {11},
+  pages   = {2673--2681},
+  year    = {1997},
+}
+
+@InProceedings{he2016,
+  author             = {He, K. and Zhang, X. and Ren, S. and Sun, J.},
+  title              = {Deep residual learning for image recognition},
+  booktitle          = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition},
+  conference-year    = {2016},
+  conference-location = {Las Vegas},
+  organization       = {IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  address            = {[S. l.]},
+  publisher          = {IEEE},
+  pages              = {770--778},
+  year               = {2016},
+}
+
+@InProceedings{vaswani2017,
+  author             = {Vaswani, A. and Shazeer, N. and Parmar, N. and others},
+  title              = {Attention is all you need},
+  booktitle          = {Advances in Neural Information Processing Systems 30},
+  conference-number  = {31},
+  conference-year    = {2017},
+  conference-location = {Long Beach},
+  organization       = {Conference on Neural Information Processing Systems},
+  address            = {Red Hook},
+  publisher          = {Curran Associates},
+  pages              = {5998--6008},
+  year               = {2017},
+}
+
+@InProceedings{liu2022,
+  author             = {Liu, Z. and Mao, H. and Wu, C.-Y. and Feichtenhofer, C. and Darrell, T. and Xie, S.},
+  title              = {A {ConvNet} for the 2020s},
+  booktitle          = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  conference-year    = {2022},
+  conference-location = {New Orleans},
+  organization       = {IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  address            = {[S. l.]},
+  publisher          = {IEEE},
+  pages              = {11976--11986},
+  year               = {2022},
+}
+
+@InProceedings{wu2018,
+  author             = {Wu, Y. and He, K.},
+  title              = {Group normalization},
+  booktitle          = {Computer Vision -- ECCV 2018},
+  conference-year    = {2018},
+  conference-location = {Munich},
+  organization       = {European Conference on Computer Vision (ECCV)},
+  address            = {Cham},
+  publisher          = {Springer},
+  pages              = {3--19},
+  year               = {2018},
+}
+
+@Misc{hendrycks2016,
+  author       = {Hendrycks, D. and Gimpel, K.},
+  title        = {Gaussian error linear units ({GELUs})},
+  address      = {Ithaca},
+  publisher    = {arXiv},
+  year         = {2016},
+  howpublished = {Preprint arXiv:1606.08415},
+}
+
+@Article{srivastava2014,
+  author  = {Srivastava, N. and Hinton, G. and Krizhevsky, A. and Sutskever, I. and Salakhutdinov, R.},
+  title   = {Dropout: a simple way to prevent neural networks from overfitting},
+  journal = {Journal of Machine Learning Research},
+  volume  = {15},
+  pages   = {1929--1958},
+  year    = {2014},
+}
+
+@InProceedings{szegedy2016,
+  author             = {Szegedy, C. and Vanhoucke, V. and Ioffe, S. and Shlens, J. and Wojna, Z.},
+  title              = {Rethinking the {Inception} architecture for computer vision},
+  booktitle          = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition},
+  conference-year    = {2016},
+  conference-location = {Las Vegas},
+  organization       = {IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  address            = {[S. l.]},
+  publisher          = {IEEE},
+  pages              = {2818--2826},
+  year               = {2016},
+}
+
+@InProceedings{loshchilov2019,
+  author             = {Loshchilov, I. and Hutter, F.},
+  title              = {Decoupled weight decay regularization},
+  booktitle          = {Proceedings of the International Conference on Learning Representations},
+  conference-number  = {7},
+  conference-year    = {2019},
+  conference-location = {New Orleans},
+  organization       = {International Conference on Learning Representations (ICLR)},
+  address            = {[S. l.]},
+  publisher          = {OpenReview},
+  year               = {2019},
+}
+
+@InProceedings{loshchilov2017,
+  author             = {Loshchilov, I. and Hutter, F.},
+  title              = {{SGDR}: stochastic gradient descent with warm restarts},
+  booktitle          = {Proceedings of the International Conference on Learning Representations},
+  conference-number  = {5},
+  conference-year    = {2017},
+  conference-location = {Toulon},
+  organization       = {International Conference on Learning Representations (ICLR)},
+  address            = {[S. l.]},
+  publisher          = {OpenReview},
+  year               = {2017},
+}
+
+@InProceedings{pascanu2013,
+  author             = {Pascanu, R. and Mikolov, T. and Bengio, Y.},
+  title              = {On the difficulty of training recurrent neural networks},
+  booktitle          = {Proceedings of the 30th International Conference on Machine Learning},
+  conference-number  = {30},
+  conference-year    = {2013},
+  conference-location = {Atlanta},
+  organization       = {International Conference on Machine Learning (ICML)},
+  address            = {[S. l.]},
+  publisher          = {PMLR},
+  pages              = {1310--1318},
+  year               = {2013},
+}
+
+@InProceedings{zhang2018,
+  author             = {Zhang, H. and Ciss{\'e}, M. and Dauphin, Y. N. and Lopez-Paz, D.},
+  title              = {mixup: beyond empirical risk minimization},
+  booktitle          = {Proceedings of the International Conference on Learning Representations},
+  conference-number  = {6},
+  conference-year    = {2018},
+  conference-location = {Vancouver},
+  organization       = {International Conference on Learning Representations (ICLR)},
+  address            = {[S. l.]},
+  publisher          = {OpenReview},
+  year               = {2018},
+}
+
+@InProceedings{paszke2019,
+  author             = {Paszke, A. and Gross, S. and Massa, F. and others},
+  title              = {{PyTorch}: an imperative style, high-performance deep learning library},
+  booktitle          = {Advances in Neural Information Processing Systems 32},
+  conference-number  = {33},
+  conference-year    = {2019},
+  conference-location = {Vancouver},
+  organization       = {Conference on Neural Information Processing Systems},
+  address            = {Red Hook},
+  publisher          = {Curran Associates},
+  pages              = {8024--8035},
+  year               = {2019},
+}
+
+% ---------------------------------------------------------------------
+% Mudança de domínio e adaptação
+% ---------------------------------------------------------------------
+
+@Book{quinonero2009,
+  editor     = {Qui{\~n}onero-Candela, J. and Sugiyama, M. and Schwaighofer, A. and Lawrence, N. D.},
+  editortype = {ed.},
+  title      = {Dataset shift in machine learning},
+  address    = {Cambridge},
+  publisher  = {MIT Press},
+  year       = {2009},
+}
+
+@Article{geirhos2020,
+  author  = {Geirhos, R. and Jacobsen, J.-H. and Michaelis, C. and others},
+  title   = {Shortcut learning in deep neural networks},
+  journal = {Nature Machine Intelligence},
+  volume  = {2},
+  number  = {11},
+  pages   = {665--673},
+  year    = {2020},
+  note    = {DOI: 10.1038/s42256-020-00257-z},
+}
+
+@Article{ganin2016,
+  author  = {Ganin, Y. and Ustinova, E. and Ajakan, H. and others},
+  title   = {Domain-adversarial training of neural networks},
+  journal = {Journal of Machine Learning Research},
+  volume  = {17},
+  number  = {59},
+  pages   = {1--35},
+  year    = {2016},
+}
+
+@InProceedings{sun2016,
+  author             = {Sun, B. and Feng, J. and Saenko, K.},
+  title              = {Return of frustratingly easy domain adaptation},
+  booktitle          = {Proceedings of the Thirtieth AAAI Conference on Artificial Intelligence},
+  conference-number  = {30},
+  conference-year    = {2016},
+  conference-location = {Phoenix},
+  organization       = {AAAI Conference on Artificial Intelligence},
+  address            = {Palo Alto},
+  publisher          = {AAAI Press},
+  pages              = {2058--2065},
+  year               = {2016},
+}
+
+@Article{gretton2012,
+  author  = {Gretton, A. and Borgwardt, K. M. and Rasch, M. J. and Sch{\"o}lkopf, B. and Smola, A.},
+  title   = {A kernel two-sample test},
+  journal = {Journal of Machine Learning Research},
+  volume  = {13},
+  pages   = {723--773},
+  year    = {2012},
+}
+
+@InProceedings{sagawa2020,
+  author             = {Sagawa, S. and Koh, P. W. and Hashimoto, T. B. and Liang, P.},
+  title              = {Distributionally robust neural networks for group shifts: on the importance of regularization for worst-case generalization},
+  booktitle          = {Proceedings of the International Conference on Learning Representations},
+  conference-number  = {8},
+  conference-year    = {2020},
+  conference-location = {[on-line]},
+  organization       = {International Conference on Learning Representations (ICLR)},
+  address            = {[S. l.]},
+  publisher          = {OpenReview},
+  year               = {2020},
+}
+
+% ---------------------------------------------------------------------
+% Avaliação, estatística e reprodutibilidade
+% ---------------------------------------------------------------------
+
+@Article{efron1979,
+  author  = {Efron, B.},
+  title   = {Bootstrap methods: another look at the jackknife},
+  journal = {The Annals of Statistics},
+  volume  = {7},
+  number  = {1},
+  pages   = {1--26},
+  year    = {1979},
+}
+
+@Article{kunsch1989,
+  author  = {K{\"u}nsch, H. R.},
+  title   = {The jackknife and the bootstrap for general stationary observations},
+  journal = {The Annals of Statistics},
+  volume  = {17},
+  number  = {3},
+  pages   = {1217--1241},
+  year    = {1989},
+}
+
+@Article{hanley1982,
+  author  = {Hanley, J. A. and McNeil, B. J.},
+  title   = {The meaning and use of the area under a receiver operating characteristic ({ROC}) curve},
+  journal = {Radiology},
+  volume  = {143},
+  number  = {1},
+  pages   = {29--36},
+  year    = {1982},
+}
+
+@Article{fawcett2006,
+  author  = {Fawcett, T.},
+  title   = {An introduction to {ROC} analysis},
+  journal = {Pattern Recognition Letters},
+  volume  = {27},
+  number  = {8},
+  pages   = {861--874},
+  year    = {2006},
+}
+
+@Article{neyman1933,
+  author  = {Neyman, J. and Pearson, E. S.},
+  title   = {On the problem of the most efficient tests of statistical hypotheses},
+  journal = {Philosophical Transactions of the Royal Society of London. Series A},
+  volume  = {231},
+  pages   = {289--337},
+  year    = {1933},
+}
+
+@InProceedings{brodersen2010,
+  author             = {Brodersen, K. H. and Ong, C. S. and Stephan, K. E. and Buhmann, J. M.},
+  title              = {The balanced accuracy and its posterior distribution},
+  booktitle          = {Proceedings of the 20th International Conference on Pattern Recognition},
+  conference-number  = {20},
+  conference-year    = {2010},
+  conference-location = {Istanbul},
+  organization       = {International Conference on Pattern Recognition (ICPR)},
+  address            = {[S. l.]},
+  publisher          = {IEEE},
+  pages              = {3121--3124},
+  year               = {2010},
+}
+
+@Article{varma2006,
+  author  = {Varma, S. and Simon, R.},
+  title   = {Bias in error estimation when using cross-validation for model selection},
+  journal = {BMC Bioinformatics},
+  volume  = {7},
+  pages   = {91},
+  year    = {2006},
+}
+
+@Article{cawley2010,
+  author  = {Cawley, G. C. and Talbot, N. L. C.},
+  title   = {On over-fitting in model selection and subsequent selection bias in performance evaluation},
+  journal = {Journal of Machine Learning Research},
+  volume  = {11},
+  pages   = {2079--2107},
+  year    = {2010},
+}
+
+@Article{roberts2017,
+  author  = {Roberts, D. R. and Bahn, V. and Ciuti, S. and others},
+  title   = {Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure},
+  journal = {Ecography},
+  volume  = {40},
+  number  = {8},
+  pages   = {913--929},
+  year    = {2017},
+}
+
+@Article{kapoor2023,
+  author  = {Kapoor, S. and Narayanan, A.},
+  title   = {Leakage and the reproducibility crisis in machine-learning-based science},
+  journal = {Patterns},
+  volume  = {4},
+  number  = {9},
+  pages   = {100804},
+  year    = {2023},
+  note    = {DOI: 10.1016/j.patter.2023.100804},
+}
+
+@Article{gelman2014,
+  author  = {Gelman, A. and Loken, E.},
+  title   = {The statistical crisis in science},
+  journal = {American Scientist},
+  volume  = {102},
+  number  = {6},
+  pages   = {460--465},
+  year    = {2014},
+}
+
+@Article{nosek2018,
+  author  = {Nosek, B. A. and Ebersole, C. R. and DeHaven, A. C. and Mellor, D. T.},
+  title   = {The preregistration revolution},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume  = {115},
+  number  = {11},
+  pages   = {2600--2606},
+  year    = {2018},
+}
+
+% ---------------------------------------------------------------------
+% Hardware e aprendizado de máquina embarcado
+% ---------------------------------------------------------------------
+
+@Manual{arduino2024,
+  author       = {Arduino},
+  title        = {Nano 33 {BLE} Sense: documentação do produto},
+  address      = {[S. l.]},
+  year         = {2024},
+  url          = {https://docs.arduino.cc/hardware/nano-33-ble-sense/},
+  urlaccessdate = {13 dez. 2026},
+}
+
+@Book{warden2019,
+  author    = {Warden, P. and Situnayake, D.},
+  title     = {{TinyML}: machine learning with {TensorFlow Lite} on {Arduino} and ultra-low-power microcontrollers},
+  address   = {Sebastopol},
+  publisher = {O'Reilly Media},
+  year      = {2019},
+}
+
+@InProceedings{jacob2018,
+  author             = {Jacob, B. and Kligys, S. and Chen, B. and others},
+  title              = {Quantization and training of neural networks for efficient integer-arithmetic-only inference},
+  booktitle          = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition},
+  conference-year    = {2018},
+  conference-location = {Salt Lake City},
+  organization       = {IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  address            = {[S. l.]},
+  publisher          = {IEEE},
+  pages              = {2704--2713},
+  year               = {2018},
+}
+
+% ---------------------------------------------------------------------
+% Produtos deste trabalho
+% ---------------------------------------------------------------------
+
+@Misc{ciarallo2026dados,
+  author       = {Ciarallo, L. E. N.},
+  title        = {[Dados do projeto mosquito-wingbeat: áudios públicos, gravações do {Arduino} e caches do caderno]},
+  address      = {[S. l.]},
+  publisher    = {Zenodo},
+  year         = {2026},
+  howpublished = {Conjunto de dados},
+  note         = {DOI: 10.5281/zenodo.24720733},
+}
+
+@Misc{ciarallo2026repo,
+  author        = {Ciarallo, L. E. N.},
+  title         = {mosquito-wingbeat: detector acústico de {\textit{Aedes aegypti}} para armadilha com {Arduino}},
+  address       = {[S. l.]},
+  publisher     = {GitHub},
+  year          = {2026},
+  howpublished  = {Repositório de código},
+  url           = {https://github.com/Lciarallo/mosquito-wingbeat},
+  urlaccessdate = {13 dez. 2026},
+}

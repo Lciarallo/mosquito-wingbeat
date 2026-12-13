@@ -1,0 +1,411 @@
+% =====================================================================
+% TCC: Ensinando uma máquina a ouvir mosquitos
+% Detecção acústica de Aedes aegypti com Arduino e redes neurais
+% convolucionais em cascata
+%
+% Modelo abnTeX2, conforme ABNT NBR 14724:2011 (trabalhos acadêmicos),
+% NBR 6024:2012 (numeração das seções), NBR 6027:2012 (sumário),
+% NBR 6028:2021 (resumo), NBR 6023:2018 (referências) e
+% NBR 10520:2023 (citações).
+%
+% Compilar:  pdflatex tcc && bibtex tcc && pdflatex tcc && pdflatex tcc
+%      (ou:  latexmk -pdf tcc)
+% =====================================================================
+\documentclass[
+	12pt,          % tamanho da fonte (NBR 14724)
+	openany,       % capítulos começam na próxima página
+	chapter=TITLE, % seções primárias em caixa alta (NBR 6024)
+	section=TITLE, % seções secundárias em caixa alta (NBR 6024)
+	sumario=abnt-6027-2012, % sumário conforme NBR 6027
+	oneside,       % impressão só no anverso
+	a4paper,       % papel A4
+	english,       % idioma adicional (abstract)
+	brazil         % idioma principal (o último é o principal)
+]{abntex2}
+
+% ---------------------------------------------------------------------
+% Pacotes
+% ---------------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}            % fonte Times (texto e matemática)
+\usepackage{lastpage}
+\usepackage{indentfirst}         % recua o primeiro parágrafo
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{icomma}              % vírgula decimal em fórmulas
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usepackage[alf]{abntex2cite}    % citações autor-data (NBR 10520)
+
+% NBR 6023:2018: o endereço eletrônico não leva os sinais < >
+\AtBeginDocument{\def\UrlLeft{}\def\UrlRight{}}
+
+% ---------------------------------------------------------------------
+% Cores dos gráficos (paleta categórica validada para daltonismo)
+% ---------------------------------------------------------------------
+\definecolor{azul}{HTML}{257DE0}
+\definecolor{azulescuro}{HTML}{0F4A96}
+\definecolor{azulclaro}{HTML}{CCE3FD}
+\definecolor{laranja}{HTML}{F47230}
+\definecolor{verdeagua}{HTML}{00B894}
+\definecolor{tinta}{HTML}{191919}
+\definecolor{tinta2}{HTML}{666666}
+\definecolor{grade}{HTML}{E7E7E7}
+\definecolor{eixo}{HTML}{C2C2C2}
+\definecolor{cinza}{HTML}{9C9C9C}
+\definecolor{fundo}{HTML}{F4F4F4}
+
+% Formato numérico brasileiro nos gráficos (vírgula decimal)
+\pgfkeys{/pgf/number format/.cd,use comma,1000 sep={.}}
+
+% ---------------------------------------------------------------------
+% Atalhos do texto
+% ---------------------------------------------------------------------
+\newcommand{\aedes}{\textit{Aedes aegypti}}
+\newcommand{\Aedes}{\textit{Aedes}}
+\newcommand{\Aeae}{\textit{Ae.~aegypti}}
+\newcommand{\codigo}[1]{\texttt{#1}}
+
+% ---------------------------------------------------------------------
+% Quadros (NBR 14724): lista própria, numeração sequencial
+% ---------------------------------------------------------------------
+\newcommand{\quadroname}{Quadro}
+\newcommand{\listofquadrosname}{Lista de quadros}
+\newfloat[chapter]{quadro}{loq}{\quadroname}
+\newlistof{listofquadros}{loq}{\listofquadrosname}
+\newlistentry{quadro}{loq}{0}
+\setfloatadjustment{quadro}{\centering}
+\counterwithout{quadro}{chapter}
+\renewcommand{\cftquadroname}{\quadroname\space}
+\renewcommand*{\cftquadroaftersnum}{\hfill--\hfill}
+\setfloatlocations{quadro}{hbtp}
+
+% Equações numeradas em sequência: (1), (2), ...
+\counterwithout{equation}{chapter}
+
+% ---------------------------------------------------------------------
+% Dados do trabalho
+% ---------------------------------------------------------------------
+\titulo{Ensinando uma máquina a ouvir mosquitos: detecção acústica de \textit{Aedes aegypti} com Arduino e redes neurais convolucionais em cascata}
+\autor{Luiz Eduardo do Nascimento Ciarallo}
+\local{Florianópolis}
+\data{2026}
+\orientador{Prof. Dr. Pedro Giassi Junior}
+% A instituição aparece na capa (abaixo) e no preâmbulo da folha de rosto
+\newcommand{\TCCinstituicao}{INSTITUTO FEDERAL DE SANTA CATARINA}
+\newcommand{\TCCcurso}{PÓS-GRADUAÇÃO EM COMPUTAÇÃO CIENTÍFICA VOLTADA À INDÚSTRIA}
+\tipotrabalho{Monografia (Especialização)}
+\preambulo{Trabalho de Conclusão de Curso apresentado ao Curso de Pós-Graduação em Computação Científica voltada à Indústria do Instituto Federal de Santa Catarina, como requisito parcial para a obtenção do título de Especialista em Computação Científica voltada à Indústria.}
+
+% ---------------------------------------------------------------------
+% Metadados do PDF (links em preto para impressão)
+% ---------------------------------------------------------------------
+\makeatletter
+\hypersetup{
+	pdftitle={Ensinando uma máquina a ouvir mosquitos},
+	pdfauthor={\@author},
+	pdfsubject={Trabalho de Conclusão de Curso},
+	pdfcreator={LaTeX com abnTeX2},
+	pdfkeywords={Aedes aegypti}{bioacústica}{aprendizado profundo}{mudança de domínio}{Arduino},
+	colorlinks=true,
+	linkcolor=black,
+	citecolor=black,
+	filecolor=black,
+	urlcolor=black,
+	bookmarksdepth=4
+}
+\makeatother
+
+% ---------------------------------------------------------------------
+% Títulos das seções: fonte do texto, tamanho 12, destaque gradativo
+% (NBR 6024): primária em negrito e caixa alta; secundária em caixa
+% alta; terciária em negrito; quaternária normal; quinária em itálico
+% ---------------------------------------------------------------------
+\renewcommand{\ABNTEXchapterfont}{\rmfamily\bfseries}
+\renewcommand{\ABNTEXchapterfontsize}{\normalsize}
+\renewcommand{\ABNTEXpartfont}{\rmfamily\bfseries}
+\renewcommand{\ABNTEXpartfontsize}{\large}
+\renewcommand{\ABNTEXsectionfont}{\rmfamily}
+\renewcommand{\ABNTEXsectionfontsize}{\normalsize}
+\renewcommand{\ABNTEXsubsectionfont}{\rmfamily\bfseries}
+\renewcommand{\ABNTEXsubsectionfontsize}{\normalsize}
+\renewcommand{\ABNTEXsubsubsectionfont}{\rmfamily}
+\renewcommand{\ABNTEXsubsubsectionfontsize}{\normalsize}
+\renewcommand{\ABNTEXsubsubsubsectionfont}{\rmfamily\itshape}
+\renewcommand{\ABNTEXsubsubsubsectionfontsize}{\normalsize}
+
+% Capa (NBR 14724): instituição, autor, título, local e ano
+\renewcommand{\imprimircapa}{%
+  \begin{capa}%
+    \center
+    {\bfseries\TCCinstituicao\par}
+    {\TCCcurso\par}
+    \vspace*{3cm}
+    {\imprimirautor\par}
+    \vfill
+    \begin{center}
+      \bfseries\large\imprimirtitulo
+    \end{center}
+    \vfill
+    \imprimirlocal\par
+    \imprimirdata
+    \vspace*{1cm}
+  \end{capa}
+}
+
+% Parágrafos (NBR 14724: recuo de primeira linha)
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0.2cm}
+
+% Legendas de subfiguras: (a), (b), ...
+\captionsetup[subfigure]{labelformat=parens,labelsep=space,font=small}
+
+% =====================================================================
+\begin{document}
+\selectlanguage{brazil}
+\frenchspacing
+\citeoption{abnt-options}
+
+% =====================================================================
+% ELEMENTOS PRÉ-TEXTUAIS
+% =====================================================================
+\pretextual
+
+\imprimircapa
+\imprimirfolhaderosto*
+
+% ---------------------------------------------------------------------
+% Ficha catalográfica (rascunho: substituir pela ficha gerada pela
+% biblioteca do IFSC antes do depósito; ver LEIA-ME.md)
+% ---------------------------------------------------------------------
+\begin{fichacatalografica}
+	\sffamily
+	\vspace*{\fill}
+	\begin{center}
+	\fbox{\begin{minipage}[c][8.5cm]{13.5cm}
+	\small
+	\setlength{\parindent}{0pt}
+	Ciarallo, Luiz Eduardo do Nascimento
+
+	\hspace{0.5cm}Ensinando uma máquina a ouvir mosquitos: detecção acústica de \textit{Aedes aegypti} com Arduino e redes neurais convolucionais em cascata / Luiz Eduardo do Nascimento Ciarallo. -- Florianópolis, 2026.
+
+	\hspace{0.5cm}\pageref{LastPage} p. : il. (algumas color.) ; 30 cm.
+
+	\vspace{0.3cm}
+	\hspace{0.5cm}Orientador: Prof. Dr. Pedro Giassi Junior.
+
+	\hspace{0.5cm}Monografia (Especialização) -- Instituto Federal de Santa Catarina, Pós-Graduação em Computação Científica voltada à Indústria, 2026.
+
+	\vspace{0.3cm}
+	\hspace{0.5cm}1. \textit{Aedes aegypti}. 2. Bioacústica. 3. Aprendizado profundo. 4. Mudança de domínio. 5. Arduino. I. Giassi Junior, Pedro. II. Instituto Federal de Santa Catarina. III. Título.
+	\end{minipage}}
+	\end{center}
+\end{fichacatalografica}
+
+% ---------------------------------------------------------------------
+% Folha de aprovação (preencher com a banca e a data da defesa)
+% ---------------------------------------------------------------------
+\begin{folhadeaprovacao}
+	\begin{center}
+		{\ABNTEXchapterfont\large\imprimirautor}
+
+		\vspace*{\fill}\vspace*{\fill}
+		\begin{center}
+			\ABNTEXchapterfont\bfseries\Large\imprimirtitulo
+		\end{center}
+		\vspace*{\fill}
+
+		\hspace{.45\textwidth}
+		\begin{minipage}{.5\textwidth}
+			\SingleSpacing
+			\imprimirpreambulo
+		\end{minipage}%
+		\vspace*{\fill}
+	\end{center}
+
+	Trabalho aprovado. \imprimirlocal, \rule{1cm}{0.4pt} de \rule{3cm}{0.4pt} de 2026.
+
+	\assinatura{\textbf{\imprimirorientador} \\ Orientador \\ Instituto Federal de Santa Catarina}
+	\assinatura{\textbf{Nome do(a) avaliador(a)} \\ Instituição}
+	\assinatura{\textbf{Nome do(a) avaliador(a)} \\ Instituição}
+
+	\begin{center}
+		\vspace*{0.5cm}
+		{\large\imprimirlocal}
+		\par
+		{\large\imprimirdata}
+		\vspace*{1cm}
+	\end{center}
+\end{folhadeaprovacao}
+
+% ---------------------------------------------------------------------
+% Agradecimentos (opcional; texto editável)
+% ---------------------------------------------------------------------
+\begin{agradecimentos}
+Ao orientador, Prof. Dr. Pedro Giassi Junior, pela orientação e pelas perguntas que tornaram a avaliação deste trabalho mais rigorosa.
+
+À equipe do laboratório que mantém as colônias de mosquitos, por permitir as gravações com o Arduino, por ajudar na captura e no manuseio dos insetos e pela paciência com uma garrafa cortada cheia de fios.
+
+À equipe da Vigilância em Saúde de Florianópolis, por mostrar como as ovitrampas são lidas na prática.
+
+Aos autores das bases públicas de sons de mosquitos usadas neste trabalho, que publicaram os seus dados e permitiram que outros aprendessem com eles.
+
+À minha família, pelo apoio durante o curso.
+\end{agradecimentos}
+
+% ---------------------------------------------------------------------
+% Resumo (NBR 6028:2021: parágrafo único, 150 a 500 palavras)
+% ---------------------------------------------------------------------
+\setlength{\absparsep}{18pt}
+\begin{resumo}
+O \textit{Aedes aegypti} transmite dengue, zika e chikungunya, e a vigilância de Florianópolis ainda depende de cerca de 1.200 ovitrampas lidas uma vez por mês, com a contagem manual de ovos em laboratório. Este trabalho investiga se uma armadilha que ouve o voo do mosquito pode avisar em segundos, e propõe um detector ternário que classifica cada segundo de áudio em ruído, outro mosquito ou \textit{Aedes aegypti}. O som do voo é formado por uma frequência fundamental, entre 400 e 600~Hz nas fêmeas, e pelos seus harmônicos, mas as faixas das espécies se sobrepõem, o que exige que a máquina aprenda o timbre inteiro, e não só o tom. Durante três meses foram testadas dezenas de estratégias, todas registradas: atributos manuais (MFCC, espectros e cepstro), nove famílias de modelos (árvores, SVM, regressão logística, MLP, CNN, LSTM, Bi-LSTM, \textit{transformers} e representações pré-treinadas como Perch 2.0 e AST), adaptação de domínio (CORAL, DANN e MMD), pré-registro com SHA-256 e reprodução de estudos publicados. Os modelos treinados apenas com sete bases públicas, que nos artigos superam 90\% de acerto, não reconheceram o \textit{Aedes} no microfone de um Arduino Nano 33 BLE Sense: a mudança de domínio e os atalhos ligados à fonte da gravação dominaram. A solução final combina gravações do próprio aparelho, feitas em quatro dias no laboratório, com as bases públicas, e usa uma cascata de duas redes: uma ConvNeXt 2D compacta (85.113 parâmetros) sobre espectrogramas Log-Mel decide se há mosquito, e uma CNN 1D (9.889 parâmetros) sobre 80 resumos espectrais decide se é \textit{Aedes}. Cada sessão é calibrada pelo ruído da armadilha vazia (calibração C2), e o treino usa enxames e apitos sintéticos. A avaliação deixa um dia inteiro de fora por vez, escolhe o limiar por validação aninhada e estima a incerteza por \textit{bootstrap} em blocos. O detector reconheceu 87,6\% dos segundos com \textit{Aedes} (IC 95\%: 83\% a 92\%), com 0,5\% de alarmes falsos no ruído, 1,0\% no outro mosquito, AUROC de 0,97 e acurácia balanceada de 0,870 nas três classes; numa prova limpa nunca usada no treino, a armadilha vazia não gerou nenhum alarme e uma varredura de tom puro gerou 3,9\%. Os resultados são exploratórios, pois vêm dos mesmos quatro dias usados para escolher a receita e de uma única gravação de outra espécie; o próximo passo é um teste cego em dias novos, com mais espécies, e a execução da rede no próprio Arduino.
+
+\textbf{Palavras-chave}: \textit{Aedes aegypti}; bioacústica; aprendizado profundo; mudança de domínio; Arduino.
+\end{resumo}
+
+% ---------------------------------------------------------------------
+% Abstract
+% ---------------------------------------------------------------------
+\begin{resumo}[Abstract]
+\begin{otherlanguage*}{english}
+\textit{Aedes aegypti} transmits dengue, Zika and chikungunya, and surveillance in Florianópolis, Brazil, still relies on about 1,200 ovitraps read once a month, with eggs counted by hand in the laboratory. This work investigates whether a trap that listens to the mosquito's flight can raise an alert within seconds, and proposes a ternary detector that labels every second of audio as noise, other mosquito or \textit{Aedes aegypti}. Flight sound consists of a fundamental frequency, between 400 and 600~Hz in females, and its harmonics, but species ranges overlap, so the machine must learn the whole timbre rather than the pitch alone. Over three months, dozens of strategies were tested and documented: handcrafted features (MFCC, spectra and cepstrum), nine model families (trees, SVM, logistic regression, MLP, CNN, LSTM, Bi-LSTM, transformers and pretrained representations such as Perch 2.0 and AST), domain adaptation (CORAL, DANN and MMD), SHA-256 preregistration and the reproduction of published studies. Models trained only on seven public datasets, which exceed 90\% accuracy in the literature, failed to recognize \textit{Aedes} through the microphone of an Arduino Nano 33 BLE Sense: domain shift and source-related shortcuts dominated. The final solution combines recordings from the device itself, made on four days in the laboratory, with the public datasets, and uses a cascade of two networks: a compact 2D ConvNeXt (85,113 parameters) on Log-Mel spectrograms decides whether a mosquito is present, and a 1D CNN (9,889 parameters) on 80 spectral summaries decides whether it is \textit{Aedes}. Each session is calibrated by the noise of the empty trap (C2 calibration), and training uses synthetic swarms and tones. Evaluation leaves one whole day out at a time, selects the threshold by nested validation and estimates uncertainty with a block bootstrap. The detector recognized 87.6\% of the seconds containing \textit{Aedes} (95\% CI: 83\% to 92\%), with 0.5\% false alarms on noise, 1.0\% on the other mosquito, an AUROC of 0.97 and a balanced accuracy of 0.870 over the three classes; on a clean test never used for training, the empty trap triggered no alarm and a pure-tone sweep triggered 3.9\%. The results are exploratory, because they come from the same four days used to choose the recipe and from a single recording of another species; the next steps are a blind test on new days, with more species, and running the network on the Arduino itself.
+
+\vspace{\onelineskip}
+\noindent
+\textbf{Keywords}: \textit{Aedes aegypti}; bioacoustics; deep learning; domain shift; Arduino.
+\end{otherlanguage*}
+\end{resumo}
+
+% ---------------------------------------------------------------------
+% Listas
+% ---------------------------------------------------------------------
+\pdfbookmark[0]{\listfigurename}{lof}
+\listoffigures*
+\cleardoublepage
+
+\pdfbookmark[0]{\listofquadrosname}{loq}
+\listofquadros*
+\cleardoublepage
+
+\pdfbookmark[0]{\listtablename}{lot}
+\listoftables*
+\cleardoublepage
+
+\begin{siglas}
+	\item[ABNT] Associação Brasileira de Normas Técnicas
+	\item[AST] \textit{Audio Spectrogram Transformer}
+	\item[AUROC] Área sob a curva ROC
+	\item[BCE] Entropia cruzada binária (\textit{binary cross-entropy})
+	\item[BLE] \textit{Bluetooth Low Energy}
+	\item[C2] Calibração pelo ruído de referência de cada fonte ou sessão
+	\item[CLAP] \textit{Contrastive Language-Audio Pretraining}
+	\item[CNN] Rede neural convolucional (\textit{convolutional neural network})
+	\item[CORAL] \textit{Correlation Alignment}
+	\item[DANN] \textit{Domain-Adversarial Neural Network}
+	\item[dB] Decibel
+	\item[DFT] Transformada discreta de Fourier
+	\item[DIVE] Diretoria de Vigilância Epidemiológica de Santa Catarina
+	\item[DRO] Otimização robusta à distribuição (\textit{distributionally robust optimization})
+	\item[E1] Estágio 1 do detector (``tem mosquito?'')
+	\item[E2] Estágio 2 do detector (``é \textit{Aedes}?'')
+	\item[FFT] Transformada rápida de Fourier
+	\item[FN] Falso negativo
+	\item[FP] Falso positivo
+	\item[FPR] Taxa de falsos positivos (\textit{false positive rate})
+	\item[GELU] \textit{Gaussian Error Linear Unit}
+	\item[GN] Normalização em grupo (\textit{group normalization})
+	\item[GPU] Unidade de processamento gráfico
+	\item[IC] Intervalo de confiança
+	\item[IFSC] Instituto Federal de Santa Catarina
+	\item[INT8] Inteiro de 8 bits
+	\item[LODO] Um dia de fora (\textit{leave-one-day-out})
+	\item[LOSO] Uma fonte de fora (\textit{leave-one-source-out})
+	\item[LSTM] \textit{Long Short-Term Memory}
+	\item[MFCC] Coeficientes cepstrais na escala Mel
+	\item[MLP] Perceptron multicamadas (\textit{multilayer perceptron})
+	\item[MMD] Discrepância máxima da média (\textit{maximum mean discrepancy})
+	\item[OOF] Fora da dobra (\textit{out-of-fold})
+	\item[PCEN] \textit{Per-Channel Energy Normalization}
+	\item[PDM] Modulação por densidade de pulsos
+	\item[PSD] Densidade espectral de potência
+	\item[RIR] Resposta impulsiva de sala (\textit{room impulse response})
+	\item[RMS] Valor eficaz (\textit{root mean square})
+	\item[ROC] Característica de operação do receptor
+	\item[SES] Secretaria de Estado da Saúde
+	\item[STFT] Transformada de Fourier de tempo curto
+	\item[SVM] Máquina de vetores de suporte
+	\item[TinyML] Aprendizado de máquina em microcontroladores
+	\item[USB] \textit{Universal Serial Bus}
+	\item[VN] Verdadeiro negativo
+	\item[VP] Verdadeiro positivo
+	\item[WAV] Formato de arquivo de áudio sem compressão
+\end{siglas}
+
+\begin{simbolos}
+	\item[$f_s$] Taxa de amostragem (8.000~Hz no detector)
+	\item[$N$] Número de amostras de uma janela (7.936, ou 0,992~s)
+	\item[$x\lbrack n\rbrack$] Amostra $n$ de uma janela de áudio
+	\item[$w\lbrack n\rbrack$] Janela de Hann
+	\item[$X\lbrack k,m\rbrack$] Transformada de Fourier de tempo curto na frequência $k$ e no quadro $m$
+	\item[$S\lbrack b,m\rbrack$] Energia em dB na faixa Mel $b$ e no quadro $m$
+	\item[$f_0$] Frequência fundamental do batimento das asas
+	\item[$h$] Ordem do harmônico
+	\item[$\mu_s$, $\sigma_s$] Média e desvio-padrão de referência da fonte ou sessão $s$
+	\item[$z$] Valor calibrado, $(x-\mu_s)/\sigma_s$
+	\item[$p_m$] Nota do estágio 1: probabilidade de haver mosquito
+	\item[$p_a$] Nota do estágio 2: probabilidade de ser \textit{Aedes}, dado que há mosquito
+	\item[$t_d$] Corte do estágio 2 quando o dia $d$ está fora do treino
+	\item[$t_{17}$] Corte usado na prova de 17/11 e em campo
+	\item[$q$] Nota com portão, $p_a\cdot\mathbb{1}[p_m>0{,}5]$
+	\item[$w_i$] Peso do exemplo $i$ no treino
+	\item[$\eta$] Taxa de aprendizado
+	\item[$\lambda$] Decaimento de pesos
+	\item[$\gamma$] Escala de camada (\textit{layer scale}) no bloco ConvNeXt
+\end{simbolos}
+
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+
+% =====================================================================
+% ELEMENTOS TEXTUAIS
+% =====================================================================
+\textual
+
+\include{capitulos/01_introducao}
+\include{capitulos/02_fundamentacao}
+\include{capitulos/03_trabalhos_relacionados}
+\include{capitulos/04_materiais_metodos}
+\include{capitulos/05_trajetoria}
+\include{capitulos/06_detector}
+\include{capitulos/07_resultados}
+\include{capitulos/08_discussao}
+\include{capitulos/09_conclusao}
+
+% =====================================================================
+% ELEMENTOS PÓS-TEXTUAIS
+% =====================================================================
+\postextual
+
+\bibliography{referencias}
+
+\begin{apendicesenv}
+\partapendices
+\include{capitulos/apendices}
+\end{apendicesenv}
+
+\end{document}
