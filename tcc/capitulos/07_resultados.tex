@@ -1,0 +1,291 @@
+% =====================================================================
+% Capítulo 7: Resultados
+% =====================================================================
+\chapter{Resultados}
+\label{cap:resultados}
+
+Este capítulo apresenta os resultados do detector final do \autoref{cap:detector} na prova com um dia inteiro de fora e na prova limpa de 17/11, e as análises complementares sobre a generalização para outros aparelhos e sobre a variação entre treinos. Todos os números vêm da execução publicada do caderno do projeto \cite{ciarallo2026repo}, com os modelos treinados em 28/11/2026 e três sementes por estágio. Como a receita foi escolhida entre muitas variantes testadas nos mesmos quatro dias, os números são exploratórios (\autoref{cap:discussao}).
+
+\section{Resultado principal}
+\label{sec:resultado-principal}
+
+A \autoref{tab:resultado} resume o desempenho. O detector reconheceu 461 das 526 janelas de \textit{Aedes} dos dias de fora (87,6\%, com intervalo de confiança de 95\% entre 83\% e 92\%), com um alarme falso em 215 janelas de ruído (0,5\%) e um em 96 janelas do outro mosquito (1,0\%). A AUROC com portão foi de 0,97, e a acurácia balanceada nas três classes, de 0,870.
+
+\begin{table}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{tab:resultado}Resultado do detector final nos dias de fora e na prova limpa}
+	\centering
+	\begin{tabular}{@{}l l@{}}
+		\toprule
+		\textbf{Medida} & \textbf{Resultado} \\
+		\midrule
+		detecção de \textit{Aedes} (geral) & 461/526 = 87,6\% (IC 95\%: 83\% a 92\%) \\
+		detecção por dia & 05/11: 80,3\% $\cdot$ 21/10: 92,8\% $\cdot$ 30/09: 98,9\% \\
+		ruído $\rightarrow$ alarme & 1/215 (0,5\%) \\
+		outro mosquito $\rightarrow$ alarme & 1/96 (1,0\%) \\
+		AUROC com portão & 0,97 (IC 95\%: 0,96 a 0,99) \\
+		acerto em 3 classes (ruído / outro / \textit{Aedes}) & 95\% / 78\% / 88\% (acurácia balanceada de 0,870) \\
+		som ambiente de 21/10 classificado como ruído & 100\% \\
+		armadilha vazia de 17/11 em alarme & 0/198 (0\%; 96\% como ruído) \\
+		varredura de tom de 17/11 em alarme & 5/129 (3,9\%) \\
+		cinco critérios fixados antes & cumpridos \\
+		\bottomrule
+	\end{tabular}
+	\fonte{Elaborada pelo autor (2026).}
+\end{table}
+
+A \autoref{tab:criterios} compara o resultado com os cinco critérios fixados antes da execução (\autoref{sec:protocolo}). Todos foram cumpridos com folga; o mais próximo do limite é a detecção mínima por dia, em 05/11.
+
+\begin{table}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{tab:criterios}Os cinco critérios fixados antes da execução}
+	\centering
+	\begin{tabular}{@{}l c c c@{}}
+		\toprule
+		\textbf{Critério} & \textbf{Limite} & \textbf{Obtido} & \textbf{Situação} \\
+		\midrule
+		detecção de \textit{Aedes} & $\ge 50\%$ & 87,6\% & cumprido \\
+		ruído $\rightarrow$ alarme & $\le 10\%$ & 0,5\% & cumprido \\
+		outro mosquito $\rightarrow$ alarme & $\le 10\%$ & 1,0\% & cumprido \\
+		detecção em cada dia com \textit{Aedes} & $\ge 30\%$ & 80,3\% (pior dia) & cumprido \\
+		limite inferior do IC da AUROC & $\ge 0{,}70$ & 0,96 & cumprido \\
+		\bottomrule
+	\end{tabular}
+	\fonte{Elaborada pelo autor (2026).}
+\end{table}
+
+A \autoref{fig:resultado} resume a detecção por dia, os alarmes falsos e a matriz de confusão. A detecção é menor em 05/11 (80,3\%) do que em 21/10 (92,8\%) e em 30/09 (98,9\%), e nenhum alarme falso chega perto do teto de 10\%. A \autoref{tab:confusao} traz as contagens. Os erros de \textit{Aedes} vão mais para ``outro mosquito'' (46 janelas) do que para ``ruído'' (19): na maior parte deles, o estágio 1 deixou o \textit{Aedes} passar, mas o estágio 2 não o reconheceu com o corte do dia. O ponto mais fraco é o outro mosquito: 22\% das suas janelas viram ``ruído'' ou ``\textit{Aedes}'', quase todas ``ruído''.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:resultado}Detecção por dia, alarmes falsos e matriz de confusão do detector final}
+	\centering
+	\includegraphics[width=\textwidth]{figuras/nb_resultado_final.png}
+	\fonte{Elaborada pelo autor (2026), no caderno do projeto \cite{ciarallo2026repo}.}
+	\nota{A matriz de confusão está normalizada por linha (classe verdadeira).}
+\end{figure}
+
+\begin{table}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{tab:confusao}Matriz de confusão nos dias de fora (janelas)}
+	\centering
+	\begin{tabular}{@{}l ccc c@{}}
+		\toprule
+		& \multicolumn{3}{c}{\textbf{Resposta do detector}} & \\
+		\cmidrule(lr){2-4}
+		\textbf{Classe verdadeira} & \textbf{Ruído} & \textbf{Outro mosquito} & \textbf{\textit{Aedes}} & \textbf{Total} \\
+		\midrule
+		ruído & 205 (95,3\%) & 9 (4,2\%) & 1 (0,5\%) & 215 \\
+		outro mosquito & 20 (20,8\%) & 75 (78,1\%) & 1 (1,0\%) & 96 \\
+		\textit{Aedes} & 19 (3,6\%) & 46 (8,7\%) & 461 (87,6\%) & 526 \\
+		\bottomrule
+	\end{tabular}
+	\fonte{Elaborada pelo autor (2026).}
+	\nota{As 12 janelas de referência de 30/09, usadas só na calibração, ficam fora da conta.}
+\end{table}
+
+\section{Os cortes escolhidos}
+\label{sec:cortes}
+
+A \autoref{tab:cortes} mostra o corte $t_d$ escolhido para cada dia de fora. Nenhum dia caiu no valor de reserva de 0,50. Os cortes variam bastante, de 0,05 a 0,40, o que indica que o estágio 2 não está calibrado da mesma forma em todos os dias. O corte de campo, escolhido com as notas fora da dobra dos quatro dias, é de 0,05.
+
+\begin{table}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{tab:cortes}Cortes do estágio 2 escolhidos por validação aninhada}
+	\centering
+	\begin{tabular}{@{}l c l@{}}
+		\toprule
+		\textbf{Dia de fora} & \textbf{Corte $t_d$} & \textbf{Observação} \\
+		\midrule
+		05/11 & 0,15 & --- \\
+		07/11 & 0,05 & nenhum dia interno tem outro mosquito \\
+		21/10 & 0,10 & --- \\
+		30/09 & 0,40 & --- \\
+		17/11 e campo ($t_{17}$) & 0,05 & escolhido com os quatro dias \\
+		\bottomrule
+	\end{tabular}
+	\fonte{Elaborada pelo autor (2026).}
+\end{table}
+
+Para medir o otimismo que a validação aninhada evita, a mesma regra de escolha foi aplicada, à parte, aos rótulos do próprio dia de prova, como faria um ``oráculo''. A detecção total subiria de 461 para 462 janelas (de 87,6\% para 87,8\%). A diferença é pequena neste caso, mas ilustra um vazamento sutil: nenhum dado da prova entrou no treino das redes, mas entraria na escolha de um único número \cite{kapoor2023}.
+
+\section{Ordenação das notas}
+\label{sec:ordenacao}
+
+A curva ROC da nota com portão (\autoref{fig:roc}) sobe rápido e depois anda na horizontal. O trecho reto final, que liga o último ponto a (1, 1), corresponde aos \textit{Aedes} barrados pelo portão, que recebem nota 0. O ponto de operação não fica exatamente sobre a curva, porque a regra usa um corte diferente em cada dia, enquanto a curva varia um corte único para todas as janelas.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:roc}Curva ROC da nota com portão nos dias de fora}
+	\centering
+	\includegraphics[width=0.92\textwidth]{figuras/nb_curva_roc.png}
+	\fonte{Elaborada pelo autor (2026), no caderno do projeto \cite{ciarallo2026repo}.}
+\end{figure}
+
+A \autoref{fig:dispersao} mostra as duas notas de cada janela, por dia de fora. A linha vertical é o portão do estágio 1, e o segmento horizontal é o corte $t_d$ do estágio 2; o quadrante de cima à direita é o alarme. Os \textit{Aedes} se concentram com $p_m$ e $p_a$ altos; o outro mosquito de 07/11 passa pelo portão, mas tem $p_a$ baixo; os erros que restam ficam perto das linhas.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:dispersao}Notas dos dois estágios em cada dia de fora}
+	\centering
+	\includegraphics[width=\textwidth]{figuras/nb_dispersao_pm_pa.png}
+	\fonte{Elaborada pelo autor (2026), no caderno do projeto \cite{ciarallo2026repo}.}
+\end{figure}
+
+\section{A prova limpa e a leitura segundo a segundo}
+\label{sec:prova-limpa}
+
+Os dois arquivos de 17/11 nunca entraram em treino nem em escolha de parâmetros. Na armadilha vazia, nenhum dos 198 segundos virou alarme: 191 foram classificados como ruído e 7 como outro mosquito. Esse resultado favorece o detector, porque a armadilha vazia é também a referência da sua própria calibração; o teste de verdade de uma calibração feita com outro arquivo é a varredura de tom, em que 5 dos 129 segundos viraram alarme (3,9\%), 1 virou outro mosquito e 123 ficaram como ruído. A \autoref{fig:varredura} mostra o que segura os alarmes: o estágio 1 mantém $p_m$ baixo na maior parte da varredura; o estágio 2 sozinho, com um corte tão baixo quanto o de campo, deixaria passar muito mais. Os poucos alarmes aparecem nos trechos em que o tom passa pela região dos harmônicos de mosquito.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:varredura}Notas dos dois estágios ao longo da varredura de tom puro de 17/11}
+	\centering
+	\includegraphics[width=\textwidth]{figuras/nb_varredura_17-11.png}
+	\fonte{Elaborada pelo autor (2026), no caderno do projeto \cite{ciarallo2026repo}.}
+	\nota{Linha escura: $p_m$; linha laranja: $p_a$; triângulos: alarmes de \textit{Aedes}; linhas pontilhadas: portão de 0,5 e corte de campo de 0,05.}
+\end{figure}
+
+A \autoref{fig:segundo-a-segundo} mostra a resposta em cada segundo para 30/09, no dia de fora, ao lado do rótulo automático e do rótulo de quem ouviu, e para os dois arquivos de 17/11. Em 30/09, o rótulo automático marcava 51 segundos de mosquito e 26 de ruído espalhados pelo arquivo; o rótulo de quem ouviu marca 87 segundos de enxame a partir de 16~s; e o detector deu alarme em 86 desses 87 segundos, com 1 segundo classificado como ruído. O detector concorda com quem ouviu, e não com a regra automática.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:segundo-a-segundo}Resposta do detector segundo a segundo em 30/09 e em 17/11}
+	\centering
+	\includegraphics[width=\textwidth]{figuras/nb_segundo_a_segundo.png}
+	\fonte{Elaborada pelo autor (2026), no caderno do projeto \cite{ciarallo2026repo}.}
+	\nota{Cada faixa vertical é um segundo. Vermelho: \textit{Aedes} (no rótulo automático, mosquito); rosa: trecho fraco, usado só na calibração; azul-esverdeado: outro mosquito; branco: ruído; cinza: fora da conta.}
+\end{figure}
+
+\section{Generalização para outros aparelhos}
+\label{sec:generalizacao}
+
+Os resultados anteriores valem para o Arduino do laboratório. Quatro análises complementares, feitas em 08/12, perguntaram o que acontece fora dele.
+
+\subsection{\textit{Aedes} de fontes nunca vistas}
+
+Os \textit{Aedes} de quatro bases públicas (Abuzz, HumBug, MosquitoSong+ e UFRGS) ficaram fora do treino de propósito, enquanto os outros mosquitos dessas mesmas bases entraram. Passados pelo estágio 2 do modelo de campo, com a mesma calibração do treino, apenas 9 dos 432 viraram aviso (2,1\%), e a AUROC contra os outros mosquitos de cada base ficou entre 0,48 e 0,58, perto do acaso (\autoref{tab:fontes-novas}). Os \textit{Aedes} de Torres e de Funchal, que estavam no treino, passaram todos. O estágio 2 não reconhece \textit{Aedes} de aparelhos que não viu.
+
+\begin{table}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{tab:fontes-novas}\textit{Aedes} de fontes nunca vistas pelo estágio 2}
+	\centering
+	\begin{tabular}{@{}l c c c@{}}
+		\toprule
+		\textbf{Fonte} & \textbf{\textit{Aedes}} & \textbf{Viraram aviso ($p_a > 0{,}05$)} & \textbf{AUROC contra outro mosquito} \\
+		\midrule
+		Abuzz (Dryad) & 20 & 1 & 0,48 \\
+		HumBug & 40 & 0 & 0,49 \\
+		MosquitoSong+ & 362 & 4 & 0,50 \\
+		UFRGS & 10 & 4 & 0,58 \\
+		\midrule
+		\textbf{Total} & \textbf{432} & \textbf{9 (2,1\%)} & --- \\
+		\bottomrule
+	\end{tabular}
+	\fonte{Elaborada pelo autor (2026).}
+	\nota{Como os outros mosquitos dessas fontes estavam no treino, a AUROC é, se tanto, otimista.}
+\end{table}
+
+\subsection{As condições de gravação de cada fonte}
+
+Para entender por quê, três medidas foram feitas numa amostra de janelas de cada fonte e classe: a frequência fundamental, estimada por um pente harmônico (a média do espectro em $f, 2f, \dots, 5f$ menos a média nos vales $0{,}5f, 1{,}5f, \dots, 4{,}5f$, para candidatos entre 250 e 1.000~Hz); a nitidez harmônica, essa diferença em decibéis no $f_0$ escolhido; e a fração da energia até 4~kHz que fica entre 2 e 4~kHz, faixa em que o zumbido tem pouca energia e onde costuma aparecer a assinatura do microfone ou da gravação (\autoref{tab:condicoes}).
+
+\begin{table}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{tab:condicoes}Condições de gravação de cada fonte}
+	\centering
+	\begin{tabular}{@{}l l r c c c@{}}
+		\toprule
+		\textbf{Fonte} & \textbf{Classe} & \textbf{Janelas} & \textbf{$f_0$ mediana (p25--p75), Hz} & \textbf{Nitidez (dB)} & \textbf{Energia 2--4~kHz} \\
+		\midrule
+		Arduino & \textit{Aedes} & 526 & 591 (524--618) & 12,3 & 0,003 \\
+		& outro mosquito & 96 & 606 (592--624) & 8,1 & 0,004 \\
+		Abuzz (Dryad) & \textit{Aedes} & 120 & 468 (300--582) & 9,0 & 0,047 \\
+		& outro mosquito & 120 & 629 (388--836) & 7,6 & 0,046 \\
+		Funchal & \textit{Aedes} & 120 & 556 (508--632) & 18,6 & 0,044 \\
+		& outro mosquito & 120 & 458 (436--486) & 21,0 & 0,006 \\
+		HumBug & \textit{Aedes} & 120 & 682 (548--838) & 9,9 & 0,000 \\
+		& outro mosquito & 120 & 529 (454--822) & 11,5 & 0,001 \\
+		MosquitoSong+ & \textit{Aedes} & 240 & 766 (508--852) & 12,4 & 0,003 \\
+		& outro mosquito & 240 & 684 (554--842) & 11,1 & 0,006 \\
+		UFRGS & \textit{Aedes} & 120 & 739 (518--784) & 12,1 & 0,052 \\
+		& outro mosquito & 120 & 850 (614--870) & 9,3 & 0,049 \\
+		\bottomrule
+	\end{tabular}
+	\fonte{Elaborada pelo autor (2026).}
+	\nota{Na MosquitoSong+, em que a sessão informa o sexo, a $f_0$ mediana foi de 508~Hz nas fêmeas e 844~Hz nos machos de \textit{Aedes}, e de 572~Hz e 834~Hz nas outras espécies.}
+\end{table}
+
+Três observações se destacam. O sexo pesa mais que a espécie: na MosquitoSong+, as fêmeas de \textit{Aedes} ficam em 508~Hz e os machos em 844~Hz, enquanto as fêmeas das outras espécies ficam em 572~Hz. Em Funchal, as duas classes diferem na energia de 2 a 4~kHz (4,4\% nos \textit{Aedes}, contra 0,6\% no outro mosquito), uma pista de gravação que uma rede pode usar como atalho, e todos os \textit{Aedes} de Funchal vêm de uma única sessão. No Arduino, o ``outro mosquito'' de 07/11 tem fundamental de 606~Hz, igual à dos \textit{Aedes} (591~Hz): a separação ali não vem da frequência da asa, e, como o arquivo foi gravado como ``mosquito indefinido'' e rotulado pela linha de 1,2~kHz, não está confirmado que seja outra espécie.
+
+\subsection{Deixar uma fonte inteira de fora}
+
+Para medir se o estágio 2 aprende ``\textit{Aedes}'' ou aprende a fonte, cada fonte foi deixada inteira de fora do treino, com a mesma rede e o mesmo treino, e a AUROC foi medida na fonte deixada de fora. Como uma fonte nova não traz rótulos, cada fonte foi padronizada pela média e pelo desvio de todas as suas linhas de mosquito, sem olhar quais são \textit{Aedes}. Foram comparadas duas políticas de dados: \textit{Aedes} só de Torres, Funchal e Arduino, como no detector principal, e \textit{Aedes} de todas as outras fontes (\autoref{tab:loso}).
+
+\begin{table}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{tab:loso}AUROC do estágio 2 na fonte deixada de fora}
+	\centering
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabular}{@{}l ccccccc@{}}
+		\toprule
+		\textbf{\textit{Aedes} no treino} & \textbf{Funchal} & \textbf{MosquitoSong+} & \textbf{Abuzz} & \textbf{HumBug} & \textbf{UFRGS} & \textbf{Arduino} & \textbf{Média} \\
+		\midrule
+		só Torres, Funchal e Arduino & 0,50 & 0,41 & 0,61 & 0,51 & 0,64 & 0,70 & 0,56 \\
+		de todas as outras fontes & 0,70 & 0,51 & 0,77 & 0,60 & 0,60 & 0,72 & 0,65 \\
+		\bottomrule
+	\end{tabular}
+	\fonte{Elaborada pelo autor (2026).}
+	\nota{Três sementes por célula.}
+\end{table}
+
+Com os \textit{Aedes} só de Torres, Funchal e Arduino, a média ficou em 0,56; quando Funchal sai do treino, a AUROC nele cai para 0,50, sinal de que a rede tinha aprendido a fonte. Com \textit{Aedes} de todas as outras fontes, a média sobe para 0,65 (Funchal 0,70, Abuzz 0,77), mas a MosquitoSong+ continua perto do acaso (0,51). A variedade de aparelhos no treino ajuda a ordenar as notas em fontes novas, mas não basta.
+
+\subsection{O estágio 2 retreinado com \textit{Aedes} de todas as fontes}
+
+A análise anterior mede a ordem das notas, sem corte. Para saber o que a mudança faz com a regra de decisão no Arduino, o estágio 2 foi refeito exatamente como no \autoref{cap:detector}, mudando uma única coisa: os \textit{Aedes} de todas as fontes públicas entraram no treino. A \autoref{tab:todas-fontes} compara os dois detectores.
+
+\begin{table}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{tab:todas-fontes}Detector principal e estágio 2 retreinado com \textit{Aedes} de todas as fontes}
+	\centering
+	\begin{tabular}{@{}l c c@{}}
+		\toprule
+		\textbf{Medida} & \textbf{Detector principal} & \textbf{\textit{Aedes} de todas as fontes} \\
+		\midrule
+		detecção de \textit{Aedes} & 87,6\% & 80,8\% \\
+		ruído $\rightarrow$ alarme & 0,5\% & 0,9\% \\
+		outro mosquito $\rightarrow$ alarme & 1,0\% & 59,4\% \\
+		AUROC com portão & 0,974 & 0,906 \\
+		detecção em 05/11 / 21/10 / 30/09 & 80\% / 93\% / 99\% & 68\% / 91\% / 99\% \\
+		armadilha vazia de 17/11 em alarme & 0/198 & 2/198 \\
+		varredura de 17/11 em alarme & 5/129 & 4/129 \\
+		cortes $t_d$ (05/11, 07/11, 21/10, 30/09) & 0,15; 0,05; 0,10; 0,40 & 0,50 nos quatro dias \\
+		corte de campo & 0,05 & 0,50 \\
+		\bottomrule
+	\end{tabular}
+	\fonte{Elaborada pelo autor (2026).}
+\end{table}
+
+No Arduino, a mudança piora a regra de decisão: a detecção cai de 87,6\% para 80,8\%, e o outro mosquito de 07/11 em alarme sobe de 1,0\% para 59,4\%. Há duas leituras possíveis, e os dados não decidem entre elas: ou os \textit{Aedes} das outras fontes empurram o estágio 2 para um ``\textit{Aedes}'' mais largo, que engole outras espécies; ou a gravação de 07/11 é, na verdade, de \textit{Aedes}, como sugere a sua fundamental. Por isso, o detector principal foi mantido, e confirmar a espécie de 07/11 com o laboratório é o próximo passo mais barato. Essas quatro análises foram executadas numa GPU NVIDIA L4; uma execução local em CPU no mesmo dia deu os mesmos números para as fontes nunca vistas e variações pequenas nas demais (por exemplo, 86,5\% de detecção e 67,7\% do outro mosquito em alarme no retreino com todas as fontes).
+
+\section{Variação entre treinos}
+\label{sec:variacao}
+
+Os intervalos de confiança da \autoref{tab:resultado} tratam a amostra de janelas e não cobrem a variação entre treinos. Para medi-la, o detector foi retreinado do zero numa GPU NVIDIA A100, com as mesmas sementes e o mesmo código, em cerca de 5 minutos por estágio. Como uma GPU diferente não reproduz os pesos bit a bit, os números mudaram um pouco (\autoref{tab:variacao}): a detecção, o ruído em alarme, a AUROC e a armadilha vazia ficaram praticamente iguais, mas o outro mosquito em alarme passou de 1 para 4 janelas, e o corte de campo subiu de 0,05 para 0,20. A maior sensibilidade está, portanto, na classe ``outro mosquito'' e no corte de campo, justamente os pontos apoiados em uma só gravação.
+
+\begin{table}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{tab:variacao}Execução original e retreino completo em outra GPU}
+	\centering
+	\begin{tabular}{@{}l c c@{}}
+		\toprule
+		\textbf{Medida} & \textbf{GPU AMD (28/11)} & \textbf{GPU NVIDIA A100 (01/12)} \\
+		\midrule
+		detecção de \textit{Aedes} & 87,6\% & 87,5\% \\
+		ruído $\rightarrow$ alarme & 1/215 & 1/215 \\
+		outro mosquito $\rightarrow$ alarme & 1/96 & 4/96 \\
+		AUROC com portão & 0,97 & 0,97 \\
+		acurácia balanceada (3 classes) & 0,870 & 0,851 \\
+		armadilha vazia de 17/11 em alarme & 0/198 & 0/198 \\
+		varredura de 17/11 em alarme & 5/129 & 7/129 \\
+		corte de campo $t_{17}$ & 0,05 & 0,20 \\
+		\bottomrule
+	\end{tabular}
+	\fonte{Elaborada pelo autor (2026).}
+\end{table}

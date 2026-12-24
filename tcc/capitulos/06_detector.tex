@@ -1,0 +1,356 @@
+% =====================================================================
+% Capítulo 6: O detector final
+% =====================================================================
+\chapter{O detector final}
+\label{cap:detector}
+
+Este capítulo descreve a receita que sobreviveu à trajetória do \autoref{cap:trajetoria}: uma cascata de duas redes compactas, calibradas pelo ruído da própria armadilha, com uma regra de decisão escolhida sem olhar a prova. A descrição segue a ordem do processamento, do arquivo de áudio ao alarme.
+
+\section{A cascata em dois estágios}
+\label{sec:cascata}
+
+A probabilidade de uma janela $x$ conter um \textit{Aedes} pode ser fatorada em duas perguntas:
+\begin{equation}
+	P(\textit{Aedes} \mid x) = \underbrace{P(\text{mosquito} \mid x)}_{p_m:\ \text{estágio 1}} \cdot \underbrace{P(\textit{Aedes} \mid x,\ \text{mosquito})}_{p_a:\ \text{estágio 2}}.
+	\label{eq:cascata}
+\end{equation}
+Cada fator virou uma rede binária, com dados, representação e limiar próprios (\autoref{qua:estagios}). Três motivos justificam a separação. Primeiro, os dados disponíveis são diferentes para cada pergunta: as bases públicas têm milhares de janelas longas de mosquitos e de ruídos, mas nenhuma janela longa de \textit{Aedes} (\autoref{sec:corpus}); o estágio 1 aprende ``zumbido de mosquito'' com outras espécies, e o estágio 2 aprende a espécie com resumos espectrais de todas as fontes. Segundo, as perguntas dependem de sinais diferentes: ``tem mosquito?'' depende de haver energia harmônica sustentada no tempo, e ``é \textit{Aedes}?'' depende do timbre desse zumbido. Terceiro, cada limiar pode ser ajustado ao seu custo: o estágio 1 barra ruídos e apitos antes que o estágio 2, com um corte baixo, seja consultado.
+
+\begin{quadro}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{qua:estagios}Os dois estágios do detector}
+	\centering
+	\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.6cm}|X|X|}
+		\hline
+		& \textbf{Estágio 1 (E1)} & \textbf{Estágio 2 (E2)} \\
+		\hline
+		Pergunta & tem mosquito ou é ruído? & entre os mosquitos, é \textit{Aedes}? \\
+		\hline
+		Entrada & espectrograma Log-Mel de $32 \times 63$ & 80 resumos espectrais (5 estatísticas $\times$ 16 faixas) \\
+		\hline
+		Modelo & ConvNeXt 2D compacta, 85.113 parâmetros & CNN 1D, 9.889 parâmetros \\
+		\hline
+		Exemplos de treino & janelas longas reais das bases públicas (outras espécies e ruídos) e dias de treino do Arduino & mosquitos das bases públicas (\textit{Aedes} só de Torres e de Funchal), dias de treino do Arduino e enxames sintéticos \\
+		\hline
+		Limiar & $p_m > 0{,}5$ (portão fixo) & $p_a > t_d$ (corte aninhado) \\
+		\hline
+	\end{tabularx}
+	\fonte{Elaborado pelo autor (2026).}
+\end{quadro}
+
+A \autoref{fig:pipeline} mostra o caminho completo de uma janela. As seções seguintes detalham cada caixa.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:pipeline}O caminho de uma janela de áudio, do arquivo ao alarme}
+	\centering
+	\begin{tikzpicture}[
+		font=\footnotesize,
+		caixa/.style={draw=none, rounded corners=2pt, align=center, text width=5.6cm, minimum height=1.05cm, inner sep=3pt, text=tinta},
+		e1/.style={caixa, fill=azulclaro},
+		e2/.style={caixa, fill=laranja!22},
+		comum/.style={caixa, fill=fundo, text width=7.4cm, minimum height=0.78cm},
+		seta/.style={-{Stealth[length=2.2mm]}, draw=tinta2, line width=0.6pt},
+		node distance=0.32cm
+	]
+		\node[comum] (wav) {arquivo WAV do Arduino (16~kHz, 16 bits)};
+		\node[comum, below=of wav] (prep) {mono, reamostragem polifásica para 8~kHz,\\janelas de 7.936 amostras (0,992~s), uma por segundo};
+		% estágio 1
+		\node[e1, below left=1.25cm and -1.9cm of prep] (s1) {STFT fixa como convolução\\(Hann de 512 pontos, salto de 128)};
+		\node[e1, below=of s1] (m1) {32 filtros Mel de 80~Hz a 4~kHz;\\dB em relação ao pico, em $[-80, 0]$};
+		\node[e1, below=of m1] (c1) {C2 por faixa: $(S - \mu_s)/\sigma_s$,\\recorte em $[-8, 8]$};
+		\node[e1, below=of c1] (r1) {ConvNeXt 2D (85.113 parâmetros),\\média de 3 sementes $\rightarrow$ $p_m$};
+		% estágio 2
+		\node[e2, below right=1.25cm and -1.9cm of prep] (s2) {reamostragem $\times 6$ (48~kHz),\\STFT de 1.024 pontos, salto de 256};
+		\node[e2, below=of s2] (m2) {16 faixas Mel até 4~kHz;\\5 estatísticas no tempo $= 80$ números};
+		\node[e2, below=of m2] (c2) {C2 nos 80 números:\\$(x - \mu_s)/\sigma_s$};
+		\node[e2, below=of c2] (r2) {CNN 1D (9.889 parâmetros),\\média de 3 sementes $\rightarrow$ $p_a$};
+		% títulos das colunas
+		\node[font=\footnotesize\bfseries, text=azulescuro, above=0.1cm of s1] (h1) {Estágio 1: tem mosquito?};
+		\node[font=\footnotesize\bfseries, text=laranja!80!black, above=0.1cm of s2] (h2) {Estágio 2: é \textit{Aedes}?};
+		% referência de ruído
+		\node[caixa, fill=white, draw=cinza, dashed, text width=2.3cm] (vazia) at ($(c1.east)!0.5!(c2.west)$) {armadilha vazia da sessão (referência)};
+		% regra de decisão
+		\node[comum, below=0.9cm of $(r1.south)!0.5!(r2.south)$, fill=verdeagua!28, text width=12.4cm] (regra) {%
+			$p_m \le 0{,}5$ $\rightarrow$ \textbf{ruído} \qquad $p_m > 0{,}5$ e $p_a > t_d$ $\rightarrow$ \textbf{\textit{Aedes}} (alarme)\\
+			$p_m > 0{,}5$ e $p_a \le t_d$ $\rightarrow$ \textbf{outro mosquito}};
+		% setas
+		\draw[seta] (wav) -- (prep);
+		\draw[seta] (prep.south) -- ++(0,-0.3) -| (h1.north);
+		\draw[seta] (prep.south) -- ++(0,-0.3) -| (h2.north);
+		\draw[seta] (s1) -- (m1); \draw[seta] (m1) -- (c1); \draw[seta] (c1) -- (r1);
+		\draw[seta] (s2) -- (m2); \draw[seta] (m2) -- (c2); \draw[seta] (c2) -- (r2);
+		\draw[seta, dashed, draw=cinza] (vazia.west) -- (c1.east);
+		\draw[seta, dashed, draw=cinza] (vazia.east) -- (c2.west);
+		\draw[seta] (r1.south) -- (r1.south |- regra.north);
+		\draw[seta] (r2.south) -- (r2.south |- regra.north);
+	\end{tikzpicture}
+	\fonte{Elaborada pelo autor (2026).}
+\end{figure}
+
+\section{Preparação do áudio}
+\label{sec:preparo}
+
+Todo arquivo, público ou do Arduino, é lido como mono (média dos canais, quando estéreo) e reamostrado para $f_s = 8$~kHz por um filtro polifásico: para ir de $f_{\text{in}}$ para 8.000~Hz, o sinal é interpolado por $L = 8000/g$ e decimado por $M = f_{\text{in}}/g$, com $g = \mathrm{mdc}(8000, f_{\text{in}})$, e um passa-baixas antes da decimação evita o \textit{aliasing}. Arquivos em formato comprimido passam por um decodificador externo, e áudio vazio ou com valores inválidos interrompe o processamento em vez de seguir em silêncio. A gravação é dividida em janelas de $N = 7.936$ amostras (0,992~s), uma por segundo. Uma janela que cairia fora do áudio gera erro: não há preenchimento com zeros nem repetição, porque os dois criariam silêncios ou periodicidades artificiais que uma rede poderia usar como atalho.
+
+\section{Estágio 1: ConvNeXt 2D (``tem mosquito?'')}
+\label{sec:e1}
+
+\subsection{O espectrograma calculado dentro da rede}
+
+No estágio 1, o espectrograma é a primeira camada da rede, com pesos fixos. Cada coluna da DFT é o produto interno do quadro com uma exponencial complexa janelada; logo, a STFT da \autoref{eq:stft} é uma convolução 1D com passo $H = 128$ e núcleos
+\begin{equation}
+	k_{\text{re}}[n] = c\, w[n] \cos\frac{2\pi k n}{512}, \qquad
+	k_{\text{im}}[n] = -c\, w[n] \sin\frac{2\pi k n}{512}, \qquad k = 0, \dots, 256,
+	\label{eq:nucleos}
+\end{equation}
+em que $w[n]$ é a janela de Hann (\autoref{eq:hann}) e $c = 2/\sum_n w[n]$, de modo que um seno de amplitude $A$ produz um pico de altura próxima de $A$. A magnitude é $\sqrt{\mathrm{Re}^2 + \mathrm{Im}^2}$. Um reflexo de 256 amostras em cada ponta centraliza os quadros, e o número de quadros é
+\begin{equation}
+	\left\lfloor \frac{7.936 + 2 \cdot 256 - 512}{128} \right\rfloor + 1 = 63.
+	\label{eq:quadros}
+\end{equation}
+Seguem-se 32 filtros Mel entre 80~Hz e 4~kHz (\autoref{fig:mel-e1}) e a conversão para decibéis relativos ao máximo da janela, recortada em $[-80, 0]$ (\autoref{eq:db}). A entrada da rede tem forma $(1, 32, 63)$: um canal, 32 faixas e 63 quadros. A resolução é de 15,6~Hz por coluna da DFT, com quadros de 64~ms a cada 16~ms.
+
+Calcular a STFT como convolução permite que a conta rode na GPU, no mesmo grafo da rede, e corresponde à ideia de núcleo STFT treinável da VecNet \cite{campos2022}. Aqui, porém, os núcleos ficam congelados: liberá-los derrubou o estágio 1 na ablação (\autoref{sec:ablacao}), porque os núcleos treinados se afastavam das estatísticas fixas da calibração.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:mel-e1}Banco de 32 filtros Mel do estágio 1}
+	\centering
+	\includegraphics[width=\textwidth]{figuras/nb_filtros_mel_e1.png}
+	\fonte{Elaborada pelo autor (2026), no caderno do projeto \cite{ciarallo2026repo}.}
+\end{figure}
+
+A \autoref{fig:logmel-sinteticos} mostra a ``imagem'' que o estágio 1 recebe para três sinais sintéticos: um zumbido harmônico aparece como faixas horizontais paralelas, contínuas no tempo; o ruído é um borrão sem estrutura; o tom puro é uma faixa única. A rede precisa aprender que várias faixas paralelas sustentadas indicam mosquito, e que uma faixa só, não. A \autoref{fig:logmel-reais} mostra janelas reais do Arduino: os harmônicos do \textit{Aedes} aparecem moldados pela resposta do microfone, o outro mosquito de 07/11 tem a linha forte perto de 1,2~kHz, e a varredura de 17/11 é uma faixa única.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:logmel-sinteticos}Entrada do estágio 1 para três sinais sintéticos}
+	\centering
+	\includegraphics[width=\textwidth]{figuras/nb_logmel_sinteticos.png}
+	\fonte{Elaborada pelo autor (2026), no caderno do projeto \cite{ciarallo2026repo}.}
+\end{figure}
+
+\begin{figure}[htbp]
+	\caption{\label{fig:logmel-reais}Entrada do estágio 1 para janelas reais do Arduino}
+	\centering
+	\includegraphics[width=0.95\textwidth]{figuras/nb_logmel_reais.png}
+	\fonte{Elaborada pelo autor (2026), no caderno do projeto \cite{ciarallo2026repo}.}
+\end{figure}
+
+\subsection{A arquitetura}
+
+A rede alterna três convoluções $3 \times 3$ de entrada com blocos ConvNeXt (\autoref{eq:convnext}) de 24, 48 e 64 canais, separados por \textit{max pooling} $2 \times 2$. Depois do último bloco, um \textit{pooling} global calcula, para cada canal, a média e o máximo sobre tempo e frequência, concatenados em 128 números: a média capta energia sustentada, e o máximo, eventos curtos. Um \textit{dropout} de 0,35 e uma camada linear de 128 para 1 produzem o \textit{logit} $z$, e $p_m = \sigma(z)$. A \autoref{tab:convnext} detalha as camadas.
+
+\begin{table}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{tab:convnext}Camadas e parâmetros do estágio 1}
+	\centering
+	\begin{tabular}{@{}l l c r@{}}
+		\toprule
+		\textbf{Camada} & \textbf{Tipo} & \makecell{\textbf{Saída}\\\textbf{(canais $\times$ freq. $\times$ tempo)}} & \textbf{Parâmetros} \\
+		\midrule
+		STFT e Mel & convolução fixa e banco Mel & $1 \times 32 \times 63$ & 0 \\
+		1 & convolução $3\times3$ ($1 \rightarrow 24$) & $24 \times 32 \times 63$ & 240 \\
+		2 & GroupNorm & $24 \times 32 \times 63$ & 48 \\
+		3 & bloco ConvNeXt (24) & $24 \times 32 \times 63$ & 4.248 \\
+		4 & \textit{max pooling} $2\times2$ & $24 \times 16 \times 31$ & 0 \\
+		5 & convolução $3\times3$ ($24 \rightarrow 48$) & $48 \times 16 \times 31$ & 10.416 \\
+		6 & GroupNorm & $48 \times 16 \times 31$ & 96 \\
+		7 & bloco ConvNeXt (48) & $48 \times 16 \times 31$ & 15.408 \\
+		8 & \textit{max pooling} $2\times2$ & $48 \times 8 \times 15$ & 0 \\
+		9 & convolução $3\times3$ ($48 \rightarrow 64$) & $64 \times 8 \times 15$ & 27.712 \\
+		10 & GroupNorm & $64 \times 8 \times 15$ & 128 \\
+		11 & bloco ConvNeXt (64) & $64 \times 8 \times 15$ & 26.688 \\
+		cabeça & \makecell[l]{\textit{pooling} global (média e máximo),\\\textit{dropout} e linear} & 1 & 129 \\
+		\midrule
+		\multicolumn{3}{@{}l}{\textbf{Total}} & \textbf{85.113} \\
+		\bottomrule
+	\end{tabular}
+	\fonte{Elaborada pelo autor (2026).}
+	\nota{O bloco de 24 canais tem a escala $\boldsymbol{\gamma}$ (24 parâmetros), a convolução \textit{depthwise} $5\times5$ (624), a GroupNorm (48) e as duas convoluções $1\times1$ de $24 \rightarrow 72 \rightarrow 24$ canais (1.800 e 1.752).}
+\end{table}
+
+\subsection{Aumento de dados e treino}
+
+Receitas anteriores chamavam de \textit{Aedes} de 60\% a 84\% das janelas de uma varredura de tom puro (\autoref{sec:tons}). Um tom é periódico como o zumbido, mas não tem a escada de harmônicos. Para ensinar ao estágio 1 que ``tom não é mosquito'', 35\% dos exemplos de ruído recebem, no treino, um tom sintético com ganho entre $-5$ e $+25$~dB: a frequência é sorteada entre 150 e 3.800~Hz, uniforme no logaritmo; metade dos tons varre a frequência (até $\pm 600$~Hz/s), e um terço vira bipe, um trecho com rampas de 10~ms (\autoref{fig:tons}). Além dos tons, 30\% dos exemplos de mosquito recebem uma ou duas janelas da mesma fonte, cada uma com ganho entre $-6$ e $+6$~dB, imitando vários mosquitos na armadilha; cada onda é padronizada para média 0 e valor eficaz 1 e deslocada circularmente no tempo, porque o evento pode estar em qualquer ponto da janela.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:tons}Tons sintéticos usados como ruído no treino do estágio 1}
+	\centering
+	\includegraphics[width=0.95\textwidth]{figuras/nb_tons_sinteticos.png}
+	\fonte{Elaborada pelo autor (2026), no caderno do projeto \cite{ciarallo2026repo}.}
+\end{figure}
+
+O treino sorteia 1.536 exemplos por época, com reposição e probabilidade proporcional ao peso por fonte (\autoref{sec:c2}), em 30 épocas de 24 lotes de 64 exemplos (720 passos). A perda é a entropia cruzada binária (\autoref{eq:bce}) com suavização de rótulos: com $\tilde{y} = 0{,}96\,y + 0{,}02$, os alvos passam a 0,02 e 0,98. O otimizador é o AdamW \cite{loshchilov2019}, com taxa inicial de $2 \times 10^{-3}$, decaimento de pesos de $10^{-2}$ e taxa em cosseno até $10^{-5}$ (\autoref{eq:cosseno}); a norma do gradiente é recortada em 3, e a precisão numérica é bf16 nas GPUs com suporte nativo. Não há parada antecipada: o número de épocas é fixo, e nenhum dado de validação escolhe a época.
+
+\section{Estágio 2: CNN 1D (``é \textit{Aedes}?'')}
+\label{sec:e2}
+
+\subsection{Os 80 atributos}
+
+O estágio 2 lê resumos, e não a imagem inteira. Como \citeonline{torres2025} publicaram os seus espectrogramas de \textit{Aedes} já calculados a 48~kHz, com FFT de 1.024 pontos, salto de 256 e 32 faixas Mel de 0 a 24~kHz, as janelas de 8~kHz são reamostradas por seis e passam pelo mesmo banco de filtros, para que o áudio do projeto e os tensores publicados sigam as mesmas contas. Como o áudio de 8~kHz não tem nada acima de 4~kHz, ficam as 16 faixas cujo limite superior é de até 4~kHz, com centros em 80, 169, 268, 378, 501, 638, 791, 961, 1.150, 1.361, 1.596, 1.858, 2.149, 2.474, 2.836 e 3.240~Hz (\autoref{fig:mel-e2}). Abaixo de 1~kHz, as faixas têm poucas dezenas de hertz de largura, o que separa bem a fundamental e o segundo harmônico; perto de 4~kHz, uma faixa cobre centenas de hertz.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:mel-e2}As 16 faixas Mel do estágio 2}
+	\centering
+	\includegraphics[width=\textwidth]{figuras/nb_filtros_mel_e2.png}
+	\fonte{Elaborada pelo autor (2026), no caderno do projeto \cite{ciarallo2026repo}.}
+\end{figure}
+
+A onda é centralizada e dividida pelo seu valor eficaz, e o espectrograma de cada faixa $b$ e quadro $m$ é medido em decibéis relativos ao máximo:
+\begin{equation}
+	S[b,m] = \mathrm{clip}\Big( 10\log_{10} \sum_k F_{b,k} \lvert X[k,m] \rvert^2 - \max_{b',m'}(\cdot),\ -80,\ 0 \Big),
+	\label{eq:mel-e2}
+\end{equation}
+em que $F_{b,k}$ é o peso do filtro $b$ na coluna $k$. Dividir pelo valor eficaz e subtrair o máximo tornam a representação independente do volume. Descartados dois quadros em cada ponta, calculam-se, para cada faixa, cinco estatísticas no tempo: média, desvio padrão e percentis 10, 50 e 90. O vetor final tem $5 \times 16 = 80$ números, na ordem [médias $|$ desvios $|$ p10 $|$ p50 $|$ p90]. Os resumos não dependem de onde o mosquito passa na janela, descrevem o nível típico e a sua variação (a distância entre p10 e p90 é pequena num zumbido constante e grande num estalo) e são compactos, o que permite uma rede minúscula. A \autoref{fig:atributos} mostra os 80 atributos de três sinais sintéticos.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:atributos}Os 80 atributos de um zumbido, de um ruído rosa e de um tom puro}
+	\centering
+	\includegraphics[width=\textwidth]{figuras/nb_atributos_80.png}
+	\fonte{Elaborada pelo autor (2026), no caderno do projeto \cite{ciarallo2026repo}.}
+\end{figure}
+
+\subsection{A rede}
+
+A entrada de 80 números é vista como uma matriz $5 \times 16$: cinco canais (as estatísticas) ao longo de 16 posições (as faixas, do grave ao agudo). Uma convolução 1D de núcleo 3 desliza ao longo da frequência e detecta padrões locais do perfil espectral, como um pico numa faixa com vales nas vizinhas, com os mesmos pesos em qualquer frequência. A rede tem duas convoluções de 32 canais, um \textit{max pooling}, uma convolução de 64 canais, um \textit{max pooling} adaptativo, \textit{dropout} e uma camada linear. A contagem de parâmetros, pesos e vieses, é
+\begin{equation}
+	\underbrace{(5 \cdot 3 \cdot 32 + 32)}_{512} + \underbrace{(32 \cdot 3 \cdot 32 + 32)}_{3.104} + \underbrace{(32 \cdot 3 \cdot 64 + 64)}_{6.208} + \underbrace{(64 + 1)}_{65} = 9.889.
+	\label{eq:parametros-e2}
+\end{equation}
+
+O estágio 2 é treinado só com linhas de mosquito, com alvo 1 para \textit{Aedes} e 0 para outro mosquito, pela entropia cruzada binária ponderada pelos pesos por fonte (\autoref{eq:bce}), com AdamW (taxa de $10^{-3}$ e decaimento de $10^{-3}$), 60 épocas, lotes de 128 e norma do gradiente recortada em 3, sem suavização de rótulos e sem parada antecipada.
+
+\subsection{Enxames sintéticos}
+
+As janelas das bases públicas são quase todas de um mosquito por vez, perto do microfone. Na armadilha pode haver vários ao mesmo tempo: os tons se somam e o espectro fica mais ``cheio''. Cada enxame sintético soma de duas a seis janelas da mesma classe e da mesma fonte, cada uma padronizada, esticada no tempo por um fator entre 0,95 e 1,05 (o que desloca todas as frequências em até 5\%, como se cada mosquito batesse as asas num ritmo um pouco diferente) e com ganho entre $-6$ e $+6$~dB; a soma é normalizada para pico de 0,5. Há enxames de \textit{Aedes} e de outros mosquitos, para que ``som cheio'' não vire sinônimo de \textit{Aedes}. Das bases públicas saem até 300 enxames por fonte, classe e comprimento de janela; do Arduino, até 150 por sessão e classe, e em cada rodada só entram os das sessões de treino. A ideia lembra o \textit{mixup} \cite{zhang2018}, com uma diferença: como só se misturam exemplos da mesma classe, o rótulo não muda. Na \autoref{fig:enxame}, cada harmônico do enxame vira uma faixa mais larga, e os vales entre harmônicos ficam mais rasos.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:enxame}Um zumbido e um enxame sintético}
+	\centering
+	\includegraphics[width=\textwidth]{figuras/nb_enxame_sintetico.png}
+	\fonte{Elaborada pelo autor (2026), no caderno do projeto \cite{ciarallo2026repo}.}
+\end{figure}
+
+\section{Calibração C2 e pesos por fonte}
+\label{sec:c2}
+
+Cada aparelho tem o seu ``sotaque'': resposta em frequência, ganho e ruído de fundo próprios. A defesa central do detector é padronizar cada atributo por fonte $s$,
+\begin{equation}
+	\tilde{x} = \frac{x - \mu_s}{\sigma_s},
+	\label{eq:zscore}
+\end{equation}
+de modo que ``+2'' passe a significar ``dois desvios acima da referência daquela fonte''. O problema é a escolha da referência. Se $\mu_s$ for a média de todas as janelas da fonte, ela depende da proporção de classes: uma fonte com 70\% de \textit{Aedes} tem a média puxada para o \textit{Aedes}, e o mesmo zumbido vira números diferentes em fontes diferentes. Nas bases públicas, a proporção de \textit{Aedes} vai de 0\% a 63\% (Funchal). A calibração C2 faz duas trocas:
+
+\begin{alineas}
+	\item nas fontes públicas, a média de referência é a média das médias de cada classe, e o desvio é o dos resíduos depois de tirar a média da própria classe:
+	\begin{equation}
+		\mu_s = \frac{1}{\lvert C_s \rvert} \sum_{c \in C_s} \bar{x}_{s,c}, \qquad
+		\sigma_s = \mathrm{dp}\big(\{\, x_i - \bar{x}_{s,y_i} : i \in s \,\}\big),
+		\label{eq:c2-base}
+	\end{equation}
+	em que $C_s$ é o conjunto de classes presentes na fonte $s$ e $\bar{x}_{s,c}$ é a média da classe $c$ nessa fonte; usar rótulos aqui é legítimo, porque as bases públicas só entram no treino;
+	\item nas sessões do Arduino, $\mu_s$ e $\sigma_s$ vêm só das janelas de ruído da sessão, isto é, da armadilha sem mosquito; cada atributo passa a dizer quantos desvios acima do ruído daquela armadilha, naquele dia, o som está.
+\end{alineas}
+
+No estágio 1, a mesma ideia é aplicada à imagem: cada fonte recebe uma média e um desvio por faixa Mel, calculados sobre os exemplos e o tempo (nas fontes públicas, balanceados por classe, com até 256 exemplos por classe), e a imagem calibrada é recortada em $[-8, 8]$. Como a primeira camada é fixa, essas estatísticas são calculadas uma vez.
+
+Além da calibração, cada exemplo recebe um peso para que, dentro de cada classe, todas as fontes somem o mesmo peso total:
+\begin{equation}
+	w_i \propto \frac{1}{n_{c_i, s_i}\, S_{c_i}},
+	\label{eq:pesos}
+\end{equation}
+em que $n_{c,s}$ é o número de exemplos da classe $c$ na fonte $s$ e $S_c$ é o número de fontes que têm a classe $c$; os pesos são divididos pela média, que passa a valer 1. Uma fonte com 1.800 exemplos não ``grita'' mais alto que uma com 20, e o modelo é desencorajado a usar a fonte como atalho. A \autoref{tab:c2-demo} ilustra o efeito com duas fontes artificiais: com o \textit{z-score} simples, o mesmo \textit{Aedes} sai com valores bem diferentes nas fontes A e B; com a C2, o \textit{Aedes} fica no mesmo lugar nas duas fontes, e o ruído também.
+
+\begin{table}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{tab:c2-demo}Efeito da calibração e dos pesos em duas fontes artificiais}
+	\centering
+	\begin{tabular}{@{}l l c c@{}}
+		\toprule
+		\textbf{Calibração} & \textbf{Fonte} & \textbf{\textit{Aedes} calibrado (média)} & \textbf{Ruído calibrado (média)} \\
+		\midrule
+		\textit{z-score} simples (média de tudo) & A & 2,27 & $-0{,}25$ \\
+		& B & 0,57 & $-1{,}33$ \\
+		C2 balanceada por classe & A & 1,93 & $-1{,}93$ \\
+		& B & 1,93 & $-1{,}93$ \\
+		\midrule
+		\textbf{Pesos por fonte} & \textbf{Exemplos} & \textbf{Peso de cada exemplo} & \textbf{Peso total} \\
+		\midrule
+		ruído, fonte de ruído & 400 & 2,775 & 1.110 \\
+		mosquito, fonte grande & 1.800 & 0,308 & 555 \\
+		mosquito, fonte pequena & 20 & 27,750 & 555 \\
+		\bottomrule
+	\end{tabular}
+	\fonte{Elaborada pelo autor (2026).}
+\end{table}
+
+Em campo, a C2 pede uma providência simples: gravar alguns segundos da armadilha vazia antes de pôr o mosquito, ou antes de abrir a armadilha. Nos dias de prova, essa referência teve de ser aproximada, como discutido no \autoref{cap:discussao}.
+
+\section{Validação e regra de decisão}
+\label{sec:corte}
+
+\subsection{Dois conjuntos de treinos}
+
+Cada estágio é treinado duas vezes, com três sementes (11, 22 e 33) e com as mesmas receitas:
+
+\begin{alineas}
+	\item externo, para medir: para cada dia $d$, os modelos treinam com as bases públicas e com os outros três dias e pontuam $d$; o resultado são as notas fora da dobra das 849 janelas, cada uma vinda de modelos que não viram o seu dia, promediadas entre as sementes; para a prova limpa de 17/11, os modelos treinam com as bases e os quatro dias;
+	\item interno, para escolher o corte: para cada par de dias $\{d, s\}$ (seis pares), os modelos treinam sem $d$ e sem $s$ e pontuam os dois.
+\end{alineas}
+
+São $3 \times (4 + 1) + 6 \times 3 = 33$ treinos por estágio. A \autoref{fig:portao} mostra as notas fora da dobra do estágio 1: quase todos os mosquitos passam pelo portão (97,7\% dos \textit{Aedes} em 05/11, 93,3\% em 21/10 e 98,9\% em 30/09, e 79,2\% do outro mosquito), e a maior parte do ruído fica abaixo de 0,5 (7,3\% passam em 05/11 e nenhum em 07/11 e 21/10). O estágio 1 não separa espécies, e nem deveria: essa é a pergunta do estágio 2.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:portao}Notas do estágio 1 nos dias de fora e fração que passa pelo portão}
+	\centering
+	\includegraphics[width=\textwidth]{figuras/nb_portao_e1.png}
+	\fonte{Elaborada pelo autor (2026), no caderno do projeto \cite{ciarallo2026repo}.}
+\end{figure}
+
+\subsection{A regra e o corte aninhado}
+
+A regra de decisão separa os dois cortes:
+\begin{equation}
+	\text{resposta}(x) =
+	\begin{cases}
+		\text{ruído}, & \text{se } p_m \le 0{,}5;\\
+		\textit{Aedes}\ \text{(alarme)}, & \text{se } p_m > 0{,}5 \text{ e } p_a > t_d;\\
+		\text{outro mosquito}, & \text{nos demais casos.}
+	\end{cases}
+	\label{eq:regra}
+\end{equation}
+
+O corte $t_d$ do dia de fora $d$ é escolhido por validação aninhada, com o seguinte procedimento:
+
+\begin{alineas}
+	\item usam-se só as notas internas dos outros dias, vindas de modelos que não viram nem $d$ nem o dia pontuado;
+	\item percorre-se a grade $\{0{,}05;\ 0{,}10;\ 0{,}15;\ 0{,}20;\ 0{,}30;\ 0{,}40;\ 0{,}50\}$;
+	\item escolhe-se o menor $t$ com, no máximo, 2\% do ruído e 2\% do outro mosquito em alarme nesses dias;
+	\item se nenhum $t$ cumprir as duas condições, vale 0,50;
+	\item para a prova de 17/11 e para o uso em campo, a mesma regra é aplicada às notas fora da dobra dos quatro dias, o que dá o corte $t_{17}$.
+\end{alineas}
+
+Escolher o menor corte que respeita os dois tetos de alarme falso é maximizar a detecção sujeita a um limite de alarmes, a lógica do lema de Neyman--Pearson \cite{neyman1933}. Se $t_d$ fosse escolhido com os rótulos do próprio dia $d$, o limiar ficaria ajustado à prova e a detecção relatada seria otimista. Quando $d$ é 07/11, nenhum dos dias internos tem outro mosquito, e a condição sobre ele fica vazia; esse caso de borda foi mantido de propósito, por ser o teste honesto diante de uma espécie que o corte nunca viu. A \autoref{fig:corte} mostra a escolha em cada dia: o corte é o primeiro ponto da grade em que as curvas de alarme ficam abaixo de 2\%, e a detecção nos dias internos, mostrada para indicar o preço de cada corte, não entra na escolha.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:corte}Escolha aninhada do corte $t_d$ para cada dia de fora}
+	\centering
+	\includegraphics[width=\textwidth]{figuras/nb_corte_aninhado.png}
+	\fonte{Elaborada pelo autor (2026), no caderno do projeto \cite{ciarallo2026repo}.}
+	\nota{O eixo vertical é linear até 2\% e logarítmico acima, para que as taxas pequenas apareçam.}
+\end{figure}
+
+Para a AUROC, cada janela recebe a nota com portão $q = p_a \cdot \mathbb{1}[p_m > 0{,}5]$: vale $p_a$ se o estágio 1 deixou passar, e 0 se não deixou. Um \textit{Aedes} barrado pelo estágio 1 empata, assim, com todos os não \textit{Aedes} barrados, e a AUROC com portão cobra os erros dos dois estágios.
+
+\section{Uso em uma gravação nova}
+\label{sec:campo}
+
+Para uso em gravações novas, o modelo de campo reúne três sementes de cada estágio, treinadas com as bases públicas e os quatro dias do Arduino, e usa o corte de campo $t_{17} = 0{,}05$. Analisar um arquivo exige dois arquivos da mesma sessão: o áudio que se quer analisar e alguns segundos da armadilha vazia, que dão a referência da C2. O procedimento é:
+
+\begin{alineas}
+	\item separar as janelas limpas de 1~s da referência e do alvo, com os mesmos filtros de qualidade da rotulagem (\autoref{sec:rotulagem});
+	\item no estágio 1, calcular a C2 por faixa Mel com as janelas da referência e tirar a média das três sementes, o que dá $p_m$;
+	\item no estágio 2, calcular os 80 atributos, padronizá-los pela média e pelo desvio da referência e tirar a média das três sementes, o que dá $p_a$;
+	\item aplicar a regra da \autoref{eq:regra} e devolver a contagem por classe e uma tabela segundo a segundo.
+\end{alineas}
+
+Os dois estágios somam cerca de 95 mil parâmetros por semente; com três sementes de cada, cerca de 285 mil. Quantizados para INT8, ocupariam cerca de 95~KB por par de redes, ou 285~KB com as seis, valores a confrontar com o 1~MB de Flash e os 256~KB de SRAM da placa (\autoref{sec:tinyml}). Hoje, porém, a placa grava e transmite o áudio, e a inferência roda num computador: a versão embarcada é um trabalho futuro.

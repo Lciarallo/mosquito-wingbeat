@@ -1,0 +1,318 @@
+% =====================================================================
+% Apêndices
+% =====================================================================
+
+% ---------------------------------------------------------------------
+\chapter{Hiperparâmetros do detector final}
+\label{ap:hiperparametros}
+% ---------------------------------------------------------------------
+
+A \autoref{tab:hiperparametros} reúne, num só lugar, as escolhas dos dois estágios descritas no \autoref{cap:detector}. Os valores são os do caderno publicado \cite{ciarallo2026repo}.
+
+{\ABNTEXfontereduzida
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{6.0cm} >{\raggedright\arraybackslash}p{6.0cm}@{}}
+	\caption{\label{tab:hiperparametros}Hiperparâmetros dos dois estágios do detector final} \\
+	\toprule
+	\textbf{Item} & \textbf{Estágio 1: tem mosquito?} & \textbf{Estágio 2: é \textit{Aedes}?} \\
+	\midrule
+	\endfirsthead
+	\multicolumn{3}{@{}l}{\textit{(continuação)}} \\
+	\toprule
+	\textbf{Item} & \textbf{Estágio 1: tem mosquito?} & \textbf{Estágio 2: é \textit{Aedes}?} \\
+	\midrule
+	\endhead
+	\midrule
+	\multicolumn{3}{r@{}}{\textit{(continua)}} \\
+	\endfoot
+	\bottomrule
+	\endlastfoot
+	Rede & ConvNeXt 2D compacta (blocos de 24, 48 e 64 canais) & CNN 1D (convoluções de 32, 32 e 64 canais) \\
+	Parâmetros treináveis & 85.113 & 9.889 \\
+	Janela & 7.936 amostras a 8~kHz (0,992~s), uma por segundo & a mesma janela \\
+	Entrada & Log-Mel de $32 \times 63$: STFT fixa (Hann de 512 pontos, salto de 128, borda refletida de 256), 32 faixas Mel de 80~Hz a 4~kHz, dB em relação ao máximo, recorte em $[-80, 0]$ & 80 resumos: média, desvio e percentis 10, 50 e 90 de 16 faixas Mel até 4~kHz, após reamostrar por seis (48~kHz) e STFT de 1.024 pontos com salto de 256 \\
+	Calibração & C2 por faixa Mel, recorte em $\pm 8$ & C2 nos 80 atributos \\
+	Pesos por fonte & $w_i \propto 1/(n_{c,s}\,S_c)$, média 1 & os mesmos \\
+	Dados de treino & janelas longas reais das bases públicas e dos dias de treino do Arduino, sem recortes em laço & só linhas de mosquito: até 300 por fonte, classe e duração na base pública e até 150 por sessão e classe no Arduino \\
+	Amostragem & 1.536 exemplos por época, com reposição, proporcional ao peso & todas as linhas, em lotes embaralhados \\
+	Aumento de dados & deslocamento circular; enxames em 30\% dos mosquitos (+1 ou 2 janelas da mesma fonte, $\pm 6$~dB); tons em 35\% do ruído (150 a 3.800~Hz, metade em varredura de até $\pm 600$~Hz/s, um terço em bipes com rampas de 10~ms, ganho de $-5$ a $+25$~dB) & enxames de 2 a 6 janelas da mesma classe e fonte, esticamento de 0,95 a 1,05, ganho de $\pm 6$~dB, pico em 0,5 \\
+	Normalização da onda & média 0 e valor eficaz 1 & --- \\
+	\textit{Pooling} e cabeça & média e máximo globais (128), \textit{dropout} 0,35, linear & \textit{max pooling} adaptativo (64), \textit{dropout} 0,3, linear \\
+	Perda & entropia cruzada binária, rótulos suavizados (0,02 e 0,98) & entropia cruzada binária ponderada, sem suavização \\
+	Otimizador & AdamW, taxa $2 \times 10^{-3}$, decaimento $10^{-2}$ & AdamW, taxa $10^{-3}$, decaimento $10^{-3}$ \\
+	Agenda da taxa & cosseno até $10^{-5}$ & constante \\
+	Duração & 30 épocas $\times$ 24 lotes de 64 (720 passos) & 60 épocas, lotes de 128 \\
+	Recorte do gradiente & norma 3 & norma 3 \\
+	Precisão numérica & bf16 nas GPUs com suporte & 32 bits \\
+	Parada antecipada & não & não \\
+	Sementes & 11, 22 e 33 & 11, 22 e 33 \\
+	Corte & $p_m > 0{,}5$ & $p_a > t_d$, com $t_d \in \{0{,}05;\, 0{,}10;\, 0{,}15;\, 0{,}20;\, 0{,}30;\, 0{,}40;\, 0{,}50\}$ escolhido por validação aninhada (teto de 2\% de alarme no ruído e no outro mosquito; 0,50 se nenhum valor cumprir); corte de campo $t_{17} = 0{,}05$ \\
+\end{longtable}
+\vspace{-1.2\baselineskip}
+\fonte{Elaborada pelo autor (2026).}
+\par}
+
+% ---------------------------------------------------------------------
+\chapter{Catálogo das estratégias testadas}
+\label{ap:catalogo}
+% ---------------------------------------------------------------------
+
+O \autoref{qua:catalogo} lista, em ordem cronológica, as estratégias empregadas ao longo do projeto, com o principal resultado de cada uma e o destino que tiveram. Os números vêm dos relatórios e do caderno de experimentos do repositório, e o contexto de cada linha está no \autoref{cap:trajetoria}; as linhas da Fase 2 indicam, entre parênteses, a etapa correspondente do caderno de experimentos (\autoref{ap:reproducao}). O destino é ``adotada'' quando a estratégia entrou no detector final ou no protocolo; ``descartada'' quando foi testada e abandonada; ``diagnóstico'' quando era uma medida, uma sonda ou uma auditoria; ``controle'' quando servia para conferir outro resultado; e ``correção'' quando consertou um erro encontrado.
+
+{\ABNTEXfontereduzida
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\def\LTcaptype{quadro}
+\begin{longtable}{|c|>{\raggedright\arraybackslash}p{5.0cm}|>{\raggedright\arraybackslash}p{6.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|}
+	\caption{\label{qua:catalogo}Catálogo das estratégias testadas no projeto} \\
+	\hline
+	\textbf{N.º} & \textbf{Estratégia} & \textbf{Principal resultado} & \textbf{Destino} \\
+	\hline
+	\endfirsthead
+	\multicolumn{4}{@{}l}{\textit{(continuação)}} \\
+	\hline
+	\textbf{N.º} & \textbf{Estratégia} & \textbf{Principal resultado} & \textbf{Destino} \\
+	\hline
+	\endhead
+	\multicolumn{4}{r@{}}{\textit{(continua)}} \\
+	\endfoot
+	\endlastfoot
+	\multicolumn{4}{|l|}{\textbf{Fase 1: bases públicas (29/09 a 04/11/2026)}} \\
+	\hline
+	1 & Auditoria do acervo Abuzz completo (tamanho e MD5, duplicatas, cópias, arquivos sem áudio) & de 1.537 arquivos para 820; 23.877 janelas de 20 espécies em 569 grupos & adotada \\
+	\hline
+	2 & 112 atributos manuais (MFCC, espectro de Welch, picos, resumos) com oito métodos, de modelos da fundamental a CNNs & sensibilidade média de 5,0\% a 68,3\% nas 20 espécies & descartada \\
+	\hline
+	3 & Mais 181 atributos e \textit{gradient boosting} & 79,4\% na validação; 19,9\% a 49,6\% com um aparelho inteiro de fora & descartada \\
+	\hline
+	4 & Sonda de aparelho: classificador que vê só o aparelho e a taxa de amostragem & 23,5\% de acurácia balanceada, contra cerca de 5\% do acaso & diagnóstico \\
+	\hline
+	5 & Regressão logística em INT8 e dois \textit{firmwares} (presença e espécie) para a placa & 892 bytes e 97,75\% de concordância; presença: 72,6\% dos trechos com mosquito e 29,2\% dos de ruído marcados; espécie: 3,9\% de cobertura; não testados na placa & descartada \\
+	\hline
+	6 & Revisão do empilhamento de modelos & vazamento em 99,95\% das janelas; acurácia balanceada de 90,6\% para 69,5\% (Abuzz), 95,7\% para 70,6\% (HumBug) e 75,0\% para 49,7\% (UFRGS) & correção \\
+	\hline
+	7 & Comitês e árvores (LightGBM, HistGB, árvores extremamente aleatórias, floresta, votação, empilhamento, super-comitê, comitê congelado, SVM) em 315 enxames sintéticos & 49,9\% de acurácia balanceada com o limiar da calibração (65,55\% com o limiar otimizado no teste) & descartada \\
+	\hline
+	8 & Clipes do sensor óptico (domínio D5) com calibração separada & 54,5\% a 61,25\%, contra 73,5\% sem a separação & descartada \\
+	\hline
+	9 & 670 gravações novas (49.713 janelas) e duas cabeças: presença e espécie condicional & teste novo com precisão de 10,3\% e sensibilidade de 2,7\%; a fatoração em dois estágios permaneceu & adotada em parte \\
+	\hline
+	10 & Árvores regularizadas (terceira rodada) & 216 de 358 \textit{Aedes} (60,3\%), mas 33 de 47 outros mosquitos em alarme & descartada \\
+	\hline
+	11 & Reprodução do MosquitoSong+ com os pesos originais & 0 de 107~s de um enxame do projeto & diagnóstico \\
+	\hline
+	12 & STFT de alta resolução com contraste local, aprendizado contrastivo com MMD condicionado ao táxon e misturas de enxame & precisão de 72,9\% e sensibilidade de 10,3\%; 30 de 107~s do enxame & descartada \\
+	\hline
+	13 & 34 descritores de múltiplos picos, redes de 5,65 milhões de parâmetros & até 78 de 107~s, com especificidade de 62\% a 68\% & descartada \\
+	\hline
+	14 & Uma fonte inteira de fora (LOSO), regressão logística & AUROC de 0,832, 0,671 e 0,628 (média de 0,710) & diagnóstico \\
+	\hline
+	15 & Auditoria de 30 resultados históricos & AUROC de 0,671 com precisão de 7,4\% e sensibilidade de 23,1\% no limiar de 0,5 & diagnóstico \\
+	\hline
+	16 & Três níveis: presença, gênero e espécie & gênero mais fácil que espécie no corpus conhecido; os dois falham fora dele & descartada \\
+	\hline
+	17 & Reforma ternária: blocos PCM idênticos isolados, validação aninhada, Neyman--Pearson, agregação por evento, expurgo da MosquitoSong, 80 estatísticas Mel & 90,03\% de acurácia e 47 de 60 grupos, números inflados por dobras por arquivo; LSTM 86,55\%, Bi-LSTM 85,27\% & adotada em parte \\
+	\hline
+	18 & Versão 2: frente comum, \textit{clusters}, sondas de atalho, pré-registro & fonte decodificável (0,96); AUROC de 0,39 a 0,44 na base externa; 0 de 10 \textit{Aedes} da UFRGS & adotada em parte \\
+	\hline
+	19 & Testes de estresse com sons enganosos e oclusão de bandas & 12 de 26 tons chamados de \textit{Aedes}; a faixa de 130 a 280~Hz pesava mais que o batimento & diagnóstico \\
+	\hline
+	20 & Versão 3: Perch 2.0 congelado com cabeças (logística, MLP com MMD, HistGB) e portão de concordância & 0 de 197 \textit{Aedes} com o portão; 17 de 197 sem ele, com 5,4\% de alarmes falsos & descartada \\
+	\hline
+	21 & Recalibrar as cabeças com 5, 10 ou 20 arquivos por classe do domínio novo & nenhuma detecção & descartada \\
+	\hline
+	22 & Versão 4: CORAL, DANN, bandas acima de 300~Hz, resposta impulsiva de salas e ruído, Perch ajustado em GPU & AUROC por base de 0,41 a 0,69; CORAL 0,535; ajuste fino 0,584 contra 0,590 & descartada \\
+	\hline
+	23 & Versão 5: CNN no dado óptico massivo (Wingbeats) somada ao Perch & AUROC média de 0,675 para 0,746; detecção de 0\% a 12\% com cerca de 2\% de alarme & descartada \\
+	\hline
+	24 & AST, CLAP e BioLingual como representações & abaixo do Perch & descartada \\
+	\hline
+	25 & Alinhamento por MMD (versão 5) & AUROC de 0,536, contra 0,675 da referência & descartada \\
+	\hline
+	26 & Análise de escala de dados & 5\% e 100\% dos arquivos dão a mesma AUROC; 1 a 3 \textit{clusters} do domínio somam de 0,04 a 0,20 & diagnóstico \\
+	\hline
+	27 & Comparação de famílias de modelos nos 80 atributos & AUROC de 0,71 a 0,83 (CORAL 0,51); SVM escolhida como referência & diagnóstico \\
+	\hline
+	28 & Normalização por fonte e dois estágios (HistGB) & AUROC \textit{Aedes} $\times$ \textit{Culex} no mesmo aparelho de 0,357 para 0,668 & adotada \\
+	\hline
+	29 & SVM final da Fase 1 & AUROC de 0,83 e detecção de 52\%, mas fonte nova no acaso (0,51) & descartada \\
+	\hline
+	30 & Agrupamento ``8khz'' e ``48khz'' em Funchal & dois aparelhos separados corretamente & correção \\
+	\hline
+	\multicolumn{4}{|l|}{\textbf{Fase 2: o Arduino no laboratório (05/11 a 27/11/2026)}} \\
+	\hline
+	31 & Rotulagem automática pela soma harmônica (19.1) & 259 janelas de mosquito e 137 de ruído em 05/11 & adotada \\
+	\hline
+	32 & Modelos da Fase 1 sem retreino (19.2) & SVM com 100\% do ruído em alarme; com calibração por armadilha, 24\% de detecção & descartada \\
+	\hline
+	33 & Treinar com 05/11 e provar em outubro (19.3) & ajudou pouco & descartada \\
+	\hline
+	34 & Limiar próprio para o Arduino (19.4) & 48\% de detecção com 1\% de alarme; de 0--10\% a 97--98\% conforme o arquivo & descartada \\
+	\hline
+	35 & Ajuste fino das redes da Fase 1 (19.5) & LSTM com 53\%; outros mosquitos em alarme de 12\% para 28--40\% & descartada \\
+	\hline
+	36 & Perch 2.0 com SVM (19.6) & AUROC de 0,81 em 05/11, mas nenhuma janela acima de 0,5 & descartada \\
+	\hline
+	37 & Nota ``mosquito'' do AST, sem treino (19.6) & AUROC de 0,84 a 0,96 entre mosquito e ruído & descartada \\
+	\hline
+	38 & Híbrido: AST no estágio 1 e 80 atributos no estágio 2 (19.6) & 61\% de detecção com 3\% do ruído em alarme & descartada \\
+	\hline
+	39 & Simular o microfone do Arduino nas bases (19.7) & híbrido de 61\% para 64\%; SVM de 0,75 para 0,85 & descartada \\
+	\hline
+	40 & Dividir cada gravação no tempo (19.8) & acurácia balanceada de 0,59 a 0,89, otimista & descartada \\
+	\hline
+	41 & Sonda de origem só com ruído (19.9) & AUROC de 1,000 entre sessões & diagnóstico \\
+	\hline
+	42 & Um grupo inteiro de fora (19.10) & acurácia balanceada de 0,36 a 0,55 & diagnóstico \\
+	\hline
+	43 & Teste ``por eliminação'' (19.11) & 17\% a 30\% de detecção & descartada \\
+	\hline
+	44 & Auditoria de todas as sessões (19.12) & 31\% das janelas descartadas pela rotulagem; linha de 1,2~kHz sob suspeita & diagnóstico \\
+	\hline
+	45 & Protocolo congelado, S1 a S6, 23 combinações (19.13) & nenhuma aprovada; melhor: CNN em S2, 54\% com 7\% do ruído em alarme & descartada \\
+	\hline
+	46 & S7 a S9, DANN, CORAL, LSTM, Bi-LSTM e suavização temporal, 40 combinações (19.14) & nenhuma aprovada & descartada \\
+	\hline
+	47 & Rótulos embaralhados (19.14 e 19.17) & AUROC de 0,87 para 0,59 e de 0,93 para 0,55 & controle \\
+	\hline
+	48 & Níveis de mistura entre treino e prova (19.15) & SVM de 0,81 (mesma gravação) para 0,45 (outro dia); CNN com AUROC de 0,86 a 0,90 & diagnóstico \\
+	\hline
+	49 & C1: cada sessão normalizada pelo seu ruído (19.16) & CNN em S2 com 66\% & descartada \\
+	\hline
+	50 & C2: C1 e fontes públicas balanceadas por classe (19.16) & CNN em S2 de 54\% para 62\%, ruído de 7\% para 2\%, AUROC de 0,87 para 0,93 & adotada \\
+	\hline
+	51 & Enxames sintéticos (19.17) & de 62\% para 69\%, com 2\% do ruído em alarme e AUROC de 0,94 & adotada \\
+	\hline
+	52 & Otimização do pior grupo, Group DRO (19.17) & 66\% contra 62\%, AUROC de 0,90 & descartada \\
+	\hline
+	53 & Medidas no som e escuta de 30/09 (19.18 e 19.19) & 22 de 26 janelas de ``ruído'' com mosquito; de 51 para 87 janelas de \textit{Aedes} & adotada \\
+	\hline
+	54 & CNN com C2 e enxames, com o rótulo de ouvido (19.19) & 81\% (IC 95\%: 74\% a 86\%), 3\% do ruído e 0\% do outro mosquito em alarme & adotada \\
+	\hline
+	55 & Gabarito conferido por contraste local (19.20) & ``mosquito'' na armadilha vazia de 45\% para 1\%; no treino, nenhuma de 4 combinações aprovada & descartada \\
+	\hline
+	56 & Armadilha vazia de 17/11 como ruído no treino (19.20) & quase nenhuma mudança & descartada \\
+	\hline
+	57 & Varredura como ruído no treino (19.20) & regressão logística em S1 de 54\% para 41\% & descartada \\
+	\hline
+	58 & Tons sintéticos no estágio 1 (19.21) & varredura de 60\% para 6\% em alarme; detecção de 79\%; AUROC de 0,97 & adotada \\
+	\hline
+	59 & Curva do microfone medida, aplicada à base inteira (19.21) & na triagem com a regressão logística, AUROC do estágio 1 de 0,76 para 0,57--0,69 & descartada \\
+	\hline
+	60 & Curva do microfone só no estágio 2 (19.21) & 79\%, sem ganho; 05/11 sobe e 21/10 cai & descartada \\
+	\hline
+	61 & Curva com intensidade sorteada (19.21) & 68\% de detecção & descartada \\
+	\hline
+	62 & Limiar próprio do estágio 1 por validação aninhada (19.22) & não resolveu sozinho o ruído chamado de ``outro mosquito'' & descartada \\
+	\hline
+	63 & AST como estágio 1 (19.22) & 93\% do ruído na classe certa, mas 52\% de detecção & descartada \\
+	\hline
+	64 & Três juízes: logística sobre AST e dois estágios 1 da CNN (19.22) & 74\% de detecção, nenhum alarme no ruído e no outro mosquito, 28\% da varredura em alarme & descartada \\
+	\hline
+	65 & Três juízes com veto de tom (19.22) & 73\%, acurácia balanceada de 0,88, 4\% de um tom em alarme; AST com 87 milhões de parâmetros & descartada \\
+	\hline
+	66 & ConvNeXt-Tiny (28,1 milhões de parâmetros) sem C2 (19.23) & AUROC de 0,46 a 0,60 no Arduino & descartada \\
+	\hline
+	67 & ConvNeXt 2D com C2 como estágio 2 (19.23) & não generalizou com 07/11 de fora & descartada \\
+	\hline
+	68 & ConvNeXt 2D compacta como estágio 1 (19.23) & acurácia balanceada de 0,838 nas três classes; 2 de 129~s da varredura & adotada \\
+	\hline
+	69 & SpecAugment (19.23) & 0,819; 7 de 129~s & descartada \\
+	\hline
+	70 & PCEN duplo treinável (19.23) & 0,849; 9 de 129~s, dentro da incerteza & descartada \\
+	\hline
+	71 & Ruído externo, OpenSLR-28 (19.23) & 0,768; outro mosquito de 82\% para 61\% de acerto & descartada \\
+	\hline
+	72 & Núcleo STFT treinável (19.23) & 0,444, queda de 0,324 & descartada \\
+	\hline
+	73 & C2 com até 20 janelas de ruído por sessão (19.23) & de 0,838 para 0,835 & diagnóstico \\
+	\hline
+	74 & Sem recortes repetidos em laço (19.23) & 0,833; 3 de 129~s; \textit{Aedes} que passam o estágio 1 de 94,5\% para 96,4\% & adotada \\
+	\hline
+	75 & Cortes separados nos dois estágios (19.24) & de 75,3\% para 78,1\% & adotada \\
+	\hline
+	76 & Corte $t_d$ do estágio 2 por validação aninhada (19.24) & de 80,8\% para 87,6\% (ganho de 6,8 pontos; IC 95\%: +2,5 a +11,1) & adotada \\
+	\hline
+	77 & O mesmo corte com o estágio 1 anterior (19.24) & 86\%, mas 5\% do ruído e 81 de 129~s da varredura em alarme & descartada \\
+	\hline
+	78 & \textit{Aedes} das quatro outras fontes públicas no estágio 2 (19.24) & 80,8\% de detecção e 59,4\% do outro mosquito em alarme & descartada \\
+	\hline
+	\multicolumn{4}{|l|}{\textbf{Fase 3: consolidação (28/11 a 08/12/2026)}} \\
+	\hline
+	79 & Modelos finais treinados do zero numa GPU AMD e caderno enxuto & 87,6\% de detecção; cinco critérios cumpridos & adotada \\
+	\hline
+	80 & Dados no Zenodo e execução no Google Colab com os modelos guardados & números reproduzidos & adotada \\
+	\hline
+	81 & Retreino completo numa GPU NVIDIA A100 & 87,5\%; outro mosquito 4 de 96 e varredura 7 de 129 em alarme & diagnóstico \\
+	\hline
+	82 & \textit{Aedes} de quatro fontes nunca vistas no estágio 2 & 9 de 432 viraram aviso; AUROC de 0,48 a 0,58 & diagnóstico \\
+	\hline
+	83 & Fundamental, nitidez harmônica e energia entre 2 e 4~kHz por fonte & condições de gravação muito diferentes entre as fontes & diagnóstico \\
+	\hline
+	84 & Uma fonte inteira de fora no estágio 2, com duas políticas de dados & AUROC média de 0,56 (\textit{Aedes} de 3 fontes) e 0,65 (de todas) & diagnóstico \\
+	\hline
+\end{longtable}
+\vspace{-1.2\baselineskip}
+\fonte{Elaborado pelo autor (2026).}
+\par}
+
+% ---------------------------------------------------------------------
+\chapter{Reprodução, dados e licenças}
+\label{ap:reproducao}
+% ---------------------------------------------------------------------
+
+\section{Código e caderno}
+
+Todo o pipeline final está num caderno Jupyter do repositório público do projeto \cite{ciarallo2026repo}, na pasta \codigo{notebooks/}, com o nome:
+\begin{center}
+\codigo{detector\_ternario\_treinamento\_teste\_aplicacao.ipynb}
+\end{center}
+ O caderno foi testado com Python 3.11 e PyTorch 2.9.1 (ROCm 6.4) numa GPU AMD, e com Python 3.13 e PyTorch 2.14 (CUDA 13.0) numa GPU NVIDIA A100, no Google Colab; também roda em CPU, mais devagar. As dependências mínimas estão no arquivo \codigo{requirements.txt} (NumPy, SciPy, pandas, Matplotlib, scikit-learn, soundfile e PyTorch), e o programa \codigo{ffmpeg} é necessário para ler os arquivos \codigo{.m4a} do Dryad. Para reproduzir:
+
+\begin{alineas}
+	\item instalar as dependências com \codigo{pip install -r requirements.txt} e, para GPU, a versão do PyTorch da plataforma (CUDA ou ROCm);
+	\item abrir o caderno e executar todas as células; no Google Colab, a primeira célula clona o repositório e baixa os dados do Zenodo;
+	\item com a opção \codigo{RETREINAR = False}, o caderno usa os modelos guardados na pasta \codigo{cache\_notebook/} e reproduz os números deste trabalho; com \codigo{RETREINAR = True}, treina tudo do zero, com a variação descrita na \autoref{sec:variacao};
+	\item para classificar uma gravação nova segundo a segundo, a seção 7 do caderno treina e salva o modelo de campo e oferece a função \codigo{prever\_wav\_arduino(caminho\_wav, caminho\_ruido\_vazia)}, que recebe o áudio e alguns segundos da armadilha vazia da mesma sessão.
+\end{alineas}
+
+O histórico completo dos experimentos está no controle de versão. Os relatórios da Fase 1 e o código das versões 1 a 5 foram retirados da versão atual em 04/11/2026 (\textit{commit} \codigo{2a18b8a}) e continuam acessíveis no histórico. O caderno com as 24 etapas da Fase 2, citadas no \autoref{qua:catalogo}, é o do \textit{commit} \codigo{592fef0}, de 27/11/2026; a partir do \textit{commit} \codigo{924a657}, do mesmo dia, o caderno passou a conter só o caminho que funcionou. Os protocolos registrados antes das rodadas têm o seu resumo SHA-256 impresso no próprio caderno.
+
+\section{Dados}
+
+Os áudios das bases públicas, as gravações do Arduino e os caches do caderno foram publicados no Zenodo, no registro 24720733, com DOI 10.5281/zenodo.24720733 \cite{ciarallo2026dados}. São 2,1~GB, divididos em partes de um arquivo \codigo{.tar.zst}, acompanhadas de um arquivo de somas SHA-256 para conferência. O \autoref{qua:licencas} resume as licenças: cada base pública continua sob a licença da fonte original, e quem reutilizar os arquivos deve citar a fonte e seguir essa licença.
+
+\begin{quadro}[htbp]
+	\ABNTEXfontereduzida
+	\caption{\label{qua:licencas}Licenças dos dados publicados}
+	\centering
+	\renewcommand{\arraystretch}{1.2}
+	\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{4.6cm}|}
+		\hline
+		\textbf{Base} & \textbf{Fonte original} & \textbf{Licença} \\
+		\hline
+		Abuzz (Dryad) & \citeonline{mukundarajan2017}; doi:10.5061/dryad.98d7s & CC0 1.0 (padrão do Dryad) \\
+		\hline
+		HumBugDB & \citeonline{kiskin2021}; doi:10.5281/zenodo.4904800 & conforme o registro no Zenodo \\
+		\hline
+		ESC-50 & \citeonline{piczak2015} & CC BY-NC 3.0 (uso não comercial) \\
+		\hline
+		Funchal & \citeonline{vasconcelos2020}; figshare & conforme o registro no figshare \\
+		\hline
+		MosquitoSong+ & \citeonline{supratak2024}; repositório dos autores & conforme o repositório original \\
+		\hline
+		UFRGS & \citeonline{paim2023}; repositório dos autores & conforme o repositório original \\
+		\hline
+		Torres & \citeonline{torres2025}; repositório dos autores & conforme o repositório original \\
+		\hline
+		Gravações do Arduino & este trabalho & CC BY 4.0, com autorização do laboratório \\
+		\hline
+		Caches do caderno & este trabalho & CC BY 4.0; o que deriva de uma base segue também a licença dela \\
+		\hline
+	\end{tabularx}
+	\fonte{Elaborado pelo autor (2026), com base no arquivo \codigo{DADOS.md} do repositório.}
+\end{quadro}
+
+\section{Fonte deste documento}
+
+Este documento foi escrito em \LaTeX{} com a classe abn\TeX{}2, que implementa as normas da ABNT para trabalhos acadêmicos, e está na pasta \codigo{tcc/} do repositório, com as figuras e as referências. Os gráficos foram desenhados com TikZ e PGFPlots a partir dos números do caderno, e as demais figuras são fotos do laboratório e saídas do próprio caderno.

@@ -1,0 +1,107 @@
+% =====================================================================
+% Capítulo 1: Introdução
+% =====================================================================
+\chapter{Introdução}
+\label{cap:introducao}
+
+Zzzz\ldots{} é \textit{Aedes}? A pergunta parece simples para quem já ouviu um mosquito perto do ouvido, mas é difícil para uma máquina. Este trabalho conta como um microcontrolador de baixo custo, um Arduino colocado dentro de uma garrafa cortada, foi ensinado a responder a essa pergunta segundo a segundo, e por que a maior parte das tentativas falhou antes que uma delas funcionasse. O texto registra todas as estratégias empregadas ao longo de três meses de projeto, inclusive as que foram descartadas, porque são elas que explicam as escolhas da solução final.
+
+\section{Contextualização}
+\label{sec:contexto}
+
+O mosquito \aedes{} é o principal vetor urbano de três arboviroses: dengue, zika e chikungunya. A espécie está presente em praticamente todas as regiões tropicais e subtropicais do planeta, e a sua distribuição acompanha as cidades, onde encontra recipientes com água parada para depositar os ovos \cite{kraemer2015}. Em Santa Catarina, as três doenças são acompanhadas pela vigilância estadual em informes epidemiológicos periódicos \cite{dive2026}.
+
+Em Florianópolis, a dengue deixou de ser um problema distante. Segundo a Secretaria Municipal de Saúde, entre janeiro e outubro de 2024 a cidade confirmou 11.740 casos da doença, com 283 internações e 23 mortes; no mesmo período de 2025, foram 1.867 casos, 140 internações e 3 mortes \cite{loureiro2025}. A queda de um ano para o outro não significa que o risco passou. Em novembro de 2026, Santa Catarina registrou 727 casos prováveis nas três primeiras semanas do mês, contra 331 no mesmo período do ano anterior, um aumento de cerca de 120\%, e o secretário de Estado da Saúde, Diogo Demarchi, alertou para o efeito do fenômeno El Niño: ``é muito provável que tenhamos uma temporada muito pesada'' \cite{dalberto2026}.
+
+Saber cedo onde e quando o \textit{Aedes} aparece dá tempo de agir: eliminar criadouros, intensificar visitas, orientar a população. Hoje, em Florianópolis, essa informação vem principalmente das ovitrampas, armadilhas de oviposição propostas há seis décadas \cite{fay1966}. A ovitrampa é um recipiente escuro com água e uma palheta onde as fêmeas depositam os ovos. Em novembro de 2025, a prefeitura ampliou a rede para cerca de 1.200 ovitrampas, aproximadamente uma a cada 300~m, lidas uma vez por mês: as palhetas são recolhidas e os ovos são contados manualmente, sob lupa, no laboratório da Vigilância \cite{loureiro2025,florianopolis2025}. A \autoref{fig:vigilancia} mostra essas etapas.
+
+\begin{figure}[htbp]
+	\caption{\label{fig:vigilancia}A vigilância por ovitrampas em Florianópolis}
+	\centering
+	\begin{subfigure}[b]{0.25\textwidth}
+		\centering
+		\includegraphics[height=5.8cm]{figuras/vigilancia_palhetas.jpg}
+		\caption{palhetas recolhidas no Sul da Ilha}
+	\end{subfigure}\hfill
+	\begin{subfigure}[b]{0.20\textwidth}
+		\centering
+		\includegraphics[height=5.8cm]{figuras/vigilancia_lupa.jpg}
+		\caption{palheta sob a lupa (4×)}
+	\end{subfigure}\hfill
+	\begin{subfigure}[b]{0.50\textwidth}
+		\centering
+		\includegraphics[height=5.8cm]{figuras/vigilancia_contagem.jpg}
+		\caption{contagem manual no laboratório}
+	\end{subfigure}
+	\fonte{Acervo do autor. As imagens foram recortadas e os nomes de servidores foram desfocados para preservar a identidade das pessoas.}
+\end{figure}
+
+A ovitrampa é barata, robusta e consolidada, mas tem três limitações que motivam este trabalho. Ela mede ovos, e não o mosquito adulto que pica; a espécie só é confirmada depois, no laboratório; e o resultado chega no ciclo mensal de leitura, quando os adultos daquela geração já podem ter se dispersado. Uma armadilha capaz de ouvir o voo do adulto inverteria essas três características, como resume o \autoref{qua:ovitrampa}.
+
+\begin{quadro}[htbp]
+	\caption{\label{qua:ovitrampa}Ovitrampa e armadilha que ouve}
+	\centering
+	\begin{tabular}{|p{3.6cm}|p{5.2cm}|p{5.2cm}|}
+		\hline
+		\textbf{Pergunta} & \textbf{Ovitrampa (hoje)} & \textbf{Armadilha que ouve (proposta)} \\
+		\hline
+		O que mede & ovos depositados na palheta & o som do voo do mosquito adulto \\
+		\hline
+		Qual mosquito & só depois, na contagem em laboratório & na hora, pelo timbre do zumbido \\
+		\hline
+		Quando avisa & no ciclo mensal de leitura & em segundos, 24 horas por dia \\
+		\hline
+		Trabalho humano & recolher e contar palhetas & instalar e manter o sensor \\
+		\hline
+	\end{tabular}
+	\fonte{Elaborado pelo autor (2026), com dados de \citeonline{loureiro2025} e \citeonline{florianopolis2025}.}
+\end{quadro}
+
+\section{Problema de pesquisa}
+\label{sec:problema}
+
+Um mosquito bate as asas centenas de vezes por segundo, e esse movimento produz o zumbido característico: uma frequência fundamental acompanhada de harmônicos. \citeonline{mukundarajan2017} mostraram que até telefones celulares comuns gravam esse som com qualidade suficiente para a vigilância, e desde então vários estudos relataram classificadores acústicos de mosquitos com acerto acima de 90\% \cite{fernandes2021,supratak2024,joelianto2024}.
+
+Dois obstáculos, porém, separam esses números de uma armadilha real. O primeiro é físico: o tom do zumbido não basta. Nas gravações públicas reunidas neste trabalho, a mediana da frequência fundamental foi de 408~Hz para o \textit{Aedes} e de 379~Hz para os outros mosquitos, e cerca de oito em cada dez gravações caem na faixa comum às duas classes. A máquina precisa ouvir o som inteiro, com os harmônicos e o seu equilíbrio, e não apenas a nota. O segundo obstáculo é estatístico: os modelos aprendem com gravações de um microfone, de uma sala e de um ruído de fundo, e são usados em outros. Quando a prova muda de lugar, o acerto despenca. No desafio BioDCASE 2026, o modelo de referência caiu de 0,88 para 0,18 de acurácia balanceada em domínios nunca vistos, e a melhor de treze equipes chegou a 0,31 \cite{hou2026biodcase}. Neste projeto, um modelo publicado com 92,8\% de acerto reconheceu 0 de 107 segundos de um enxame de \textit{Aedes} gravado no laboratório (\autoref{sec:auditoria}).
+
+Uma armadilha com microcontrolador é sempre um lugar novo: outro microfone, outra caixa acústica, outro ruído. O problema de pesquisa deste trabalho é, portanto:
+
+\begin{quote}
+Como construir e avaliar, sem vazamento de informação entre treino e prova, um detector acústico de \aedes{} que funcione no microfone de baixo custo de uma armadilha com Arduino, com poucos alarmes falsos diante do ruído de fundo e de outras espécies de mosquito?
+\end{quote}
+
+\section{Justificativa}
+\label{sec:justificativa}
+
+Do ponto de vista da saúde pública, um sensor que reconhece o \textit{Aedes} adulto no momento em que ele entra na armadilha pode complementar a rede de ovitrampas: algumas armadilhas poderiam virar sentinelas que avisam em segundos, em vez de esperar o ciclo mensal. Do ponto de vista da computação científica voltada à indústria, o problema reúne processamento digital de sinais, aprendizado de máquina sob mudança de domínio, sistemas embarcados de baixo consumo e reprodutibilidade, num produto cujo custo de hardware é o de uma placa de desenvolvimento.
+
+Há também uma justificativa metodológica. Boa parte dos resultados publicados em classificação acústica de mosquitos foi medida em provas que repetem, no teste, gravações já vistas no treino, ou em bases de um único equipamento. Este trabalho documenta, com números, o que acontece quando essas receitas são levadas a um microfone novo, e propõe um protocolo de avaliação que deixa um dia inteiro de gravações de fora, escolhe limiares sem olhar a prova e informa a incerteza de cada número. Os resultados negativos, que raramente são publicados, ocupam aqui um capítulo próprio (\autoref{cap:trajetoria}).
+
+\section{Objetivos}
+\label{sec:objetivos}
+
+\subsection{Objetivo geral}
+
+Desenvolver e avaliar um detector acústico ternário, que classifica cada segundo de áudio em ruído, outro mosquito ou \aedes, para armadilhas com Arduino, capaz de reconhecer o \textit{Aedes} no microfone do próprio aparelho com baixa taxa de alarmes falsos e avaliado por um protocolo que evite vazamento e otimismo.
+
+\subsection{Objetivos específicos}
+
+\begin{alineas}
+	\item revisar a física do som de voo dos mosquitos e os trabalhos de classificação acústica, reproduzindo e auditando estudos publicados;
+	\item montar uma armadilha de baixo custo com o Arduino Nano 33 BLE Sense e gravar, no laboratório, sessões com \textit{Aedes}, outro mosquito e ruído;
+	\item construir um corpus a partir de sete bases públicas e das gravações do Arduino, com regras de agrupamento que impeçam a mesma gravação de aparecer no treino e na prova;
+	\item comparar estratégias de atributos, modelos, adaptação de domínio e aumento de dados, registrando também as que falharam;
+	\item propor uma calibração por sessão e uma arquitetura em cascata compacta o bastante para, no futuro, ser executada no microcontrolador;
+	\item avaliar o detector com um dia inteiro de fora por vez, limiar escolhido por validação aninhada, intervalos de confiança por \textit{bootstrap} em blocos e uma prova limpa nunca usada no treino;
+	\item publicar o código, um caderno didático e os dados de forma reproduzível.
+\end{alineas}
+
+\section{Delimitação do trabalho}
+\label{sec:delimitacao}
+
+As gravações do Arduino foram feitas em laboratório, com mosquitos de colônia, em quatro dias de prova (30/09, 21/10, 05/11 e 07/11 de 2026) e um dia guardado para a prova limpa (17/11/2026). A classe ``outro mosquito'' do aparelho vem de uma única gravação, de espécie não confirmada. A placa grava e transmite o áudio; a inferência das redes é feita num computador, e a execução embarcada no microcontrolador (TinyML) é um trabalho futuro. Não foi feita validação em campo. Por esses motivos, os números do detector final são tratados como exploratórios, e o \autoref{cap:discussao} discute o que ainda falta para confirmá-los.
+
+\section{Estrutura do trabalho}
+\label{sec:estrutura}
+
+O \autoref{cap:fundamentacao} apresenta a fundamentação teórica: a biologia do vetor, a física do som do voo, o processamento de sinais, os modelos de aprendizado de máquina e os métodos de avaliação. O \autoref{cap:relacionados} discute os trabalhos relacionados e as bases públicas. O \autoref{cap:metodos} descreve os materiais e métodos: a armadilha, o trabalho no laboratório, as sessões de gravação, a rotulagem, o corpus e o protocolo de avaliação. O \autoref{cap:trajetoria} narra a trajetória experimental, com todas as estratégias empregadas, das cinco versões reprovadas nas bases públicas até a receita final. O \autoref{cap:detector} detalha o detector final, e o \autoref{cap:resultados} apresenta os resultados. O \autoref{cap:discussao} discute o que funcionou, o que não funcionou e as limitações, e o \autoref{cap:conclusao} conclui e propõe os próximos passos. Os apêndices reúnem os hiperparâmetros, um catálogo de todas as estratégias testadas e as instruções de reprodução.
