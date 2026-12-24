@@ -1078,8 +1078,20 @@ body.mostra-nav .nav,.nav:focus-within{opacity:1}
 </g>
 <g class="rise" style="--d:5"><circle cx="1248" cy="33" r="9" fill="#fffaf0" stroke="#1d2433" stroke-width="3"/><text x="1266" y="40" font-family="Space Grotesk" font-size="20" fill="#4a5163">bases públicas</text><circle cx="1440" cy="33" r="9" fill="#2f7f86" stroke="#1d2433" stroke-width="3"/><text x="1458" y="40" font-family="Space Grotesk" font-size="20" fill="#4a5163">Arduino, 1 dia fora</text></g>
 </svg>
-  <div class="postit rise abs" style="--d:6;left:120px;top:862px;width:1680px;font-size:31px;text-align:center;transform:rotate(-.4deg)">Nas bases públicas, quase todos empatam perto de 0,8. No Arduino, só a CNN sobe: por isso a cascata final.</div>
-  <div class="foot"><span><svg><use href="#mini"/></svg>versão completa do caderno, §10, §19.6 e §19.13 a §19.24 · árvores (0,81 na base) e AST foram medidos no Arduino com outra métrica</span><span class="pn"></span></div>
+  <div class="card rise abs" style="--d:5.5;left:1446px;top:492px;width:354px;padding:14px 12px 12px">
+    <div class="hand teal" style="font-size:31px;line-height:1;padding-left:8px">em condições iguais</div>
+    <p style="font-size:19px;line-height:1.2;margin:4px 0 6px;padding-left:8px">receita final, só muda o estágio 2</p>
+    <table style="width:100%;border-collapse:collapse;font-family:var(--sans);font-size:20px;line-height:1.3;color:var(--ink)">
+      <tr style="font-size:17px;line-height:1.1;color:var(--ink2);vertical-align:bottom"><td></td><th scope="col" style="text-align:right;font-weight:500;padding-bottom:4px">detecta</th><th scope="col" style="text-align:right;font-weight:500;padding:0 8px 4px 0">outro mosquito<br>vira aviso</th></tr>
+      <tr style="background:#fdf1d2;font-weight:700"><th scope="row" style="padding:3px 0;line-height:26px;vertical-align:middle;padding-left:8px;text-align:left;font-weight:700">CNN 1D</th><td style="padding:3px 0;line-height:26px;vertical-align:middle;text-align:right;font-family:'JetBrains Mono';font-size:19px">87,6%</td><td style="padding:3px 0;line-height:26px;vertical-align:middle;padding-right:8px;text-align:right;font-family:'JetBrains Mono';font-size:19px">1/96</td></tr>
+      <tr style="font-weight:500"><th scope="row" style="padding:3px 0;line-height:26px;vertical-align:middle;padding-left:8px;text-align:left;font-weight:700">MLP</th><td style="padding:3px 0;line-height:26px;vertical-align:middle;text-align:right;font-family:'JetBrains Mono';font-size:19px">71,3%</td><td style="padding:3px 0;line-height:26px;vertical-align:middle;padding-right:8px;text-align:right;font-family:'JetBrains Mono';font-size:19px">64/96</td></tr>
+      <tr style="font-weight:500"><th scope="row" style="padding:3px 0;line-height:26px;vertical-align:middle;padding-left:8px;text-align:left;font-weight:700">SVM (RBF)</th><td style="padding:3px 0;line-height:26px;vertical-align:middle;text-align:right;font-family:'JetBrains Mono';font-size:19px">70,9%</td><td style="padding:3px 0;line-height:26px;vertical-align:middle;padding-right:8px;text-align:right;font-family:'JetBrains Mono';font-size:19px">75/96</td></tr>
+      <tr style="font-weight:500"><th scope="row" style="padding:3px 0;line-height:26px;vertical-align:middle;padding-left:8px;text-align:left;font-weight:700">Logística</th><td style="padding:3px 0;line-height:26px;vertical-align:middle;text-align:right;font-family:'JetBrains Mono';font-size:19px">66,9%</td><td style="padding:3px 0;line-height:26px;vertical-align:middle;padding-right:8px;text-align:right;font-family:'JetBrains Mono';font-size:19px">8/96</td></tr>
+      <tr style="font-weight:500"><th scope="row" style="padding:3px 0;line-height:26px;vertical-align:middle;padding-left:8px;text-align:left;font-weight:700">Árvores</th><td style="padding:3px 0;line-height:26px;vertical-align:middle;text-align:right;font-family:'JetBrains Mono';font-size:19px">62,9%</td><td style="padding:3px 0;line-height:26px;vertical-align:middle;padding-right:8px;text-align:right;font-family:'JetBrains Mono';font-size:19px">75/96</td></tr>
+    </table>
+  </div>
+  <div class="postit rise abs" style="--d:6;left:120px;top:862px;width:1680px;font-size:29px;text-align:center;transform:rotate(-.4deg)">Nas bases públicas, quase todos empatam perto de 0,8. No Arduino, em condições iguais, a CNN detecta mais e confunde menos: por isso a cascata final.</div>
+  <div class="foot"><span><svg><use href="#mini"/></svg>versão completa do caderno, §10, §19.6 e §19.13 a §19.24 · árvores (0,81 na base) e AST: outra métrica no Arduino · quadro: conferência de 23/12/2026</span><span class="pn"></span></div>
 </section>
 
 <section data-parte="3" class="slide" data-title="Do pote para a armadilha">
@@ -1133,7 +1145,7 @@ body.mostra-nav .nav,.nav:focus-within{opacity:1}
   <div class="tec rise" style="--d:6"><b>termos técnicos</b><span>calibração C2: z = (x − μ<sub>vazia</sub>) / σ<sub>vazia</sub> por faixa Mel (recorte ±8) · corte aninhado: limiar t<sub>d</sub> só nos dias de treino (falso alarme ≤ 2%)</span></div>
   <h2>A escada no Arduino: <span class="hl">de 25% a 88%</span></h2>
   <svg class="abs rise" style="--d:2;left:120px;top:222px" width="1680" height="620" viewBox="0 0 1680 620" id="escadaSvg"></svg>
-  <p class="lead abs rise" style="--d:6;left:120px;top:860px;width:1680px;max-width:none;font-size:32px;color:var(--ink)">Mesma prova em todos os degraus: <b>um dia inteiro de fora</b>.</p>
+  <p class="lead abs rise" style="--d:6;left:120px;top:860px;width:1680px;max-width:none;font-size:30px;color:var(--ink)">Em todos os degraus, a prova é <b>um dia inteiro de fora</b>. De 69% para 81%, mudou só o <b>rótulo de 30/09</b>, não o método.</p>
   <div class="foot"><span><svg><use href="#mini"/></svg>detecção de <i>Aedes</i> no dia de fora · versão completa do caderno, §19</span><span class="pn"></span></div>
 </section>
 
@@ -1220,12 +1232,12 @@ body.mostra-nav .nav,.nav:focus-within{opacity:1}
 </section>
 
 <section data-parte="5" class="slide" data-title="Sem mosquito, ela fica quieta?">
-  <div class="tec rise" style="--d:6"><b>termo técnico</b><span>prova limpa: dados nunca usados em treino nem em escolhas</span></div>
+  <div class="tec rise" style="--d:6"><b>termo técnico</b><span>prova limpa: 17/11 não treinou o modelo final, mas ajudou a escolher a receita (os apitos sintéticos vieram do erro neste teste)</span></div>
   <h2>Sem mosquito, ela <span class="hl">fica quieta</span>?</h2>
   <svg class="abs" style="left:120px;top:278px" width="1680" height="560" viewBox="0 0 1680 560" id="dia17Svg"></svg>
   <p class="lead abs step" style="left:120px;top:868px;width:1680px;max-width:none;font-size:42px;color:var(--ink);text-align:center">Nenhum aviso com a armadilha vazia. E um apito <b>quase não engana</b>.</p>
   <div class="stephint">clique</div>
-  <div class="foot"><span><svg><use href="#mini"/></svg>17/11 nunca entrou no estudo · caderno, §7</span><span class="pn"></span></div>
+  <div class="foot"><span><svg><use href="#mini"/></svg>gravações de 17/11 · caderno, §0.5 e §7</span><span class="pn"></span></div>
 </section>
 
 <section data-parte="5" class="slide" data-title="Uma placa do tamanho de um dedo">
@@ -1338,7 +1350,7 @@ body.mostra-nav .nav,.nav:focus-within{opacity:1}
       </circle>
     </svg>
   </div>
-  <div class="postit rise abs" style="--d:8;left:120px;top:790px;width:1680px;font-size:38px;text-align:center;transform:rotate(-.5deg)">O piloto provou a viabilidade no laboratório. O TCC fecha o teste às cegas e coloca a rede na placa.</div>
+  <div class="postit rise abs" style="--d:8;left:120px;top:790px;width:1680px;font-size:38px;text-align:center;transform:rotate(-.5deg)">O piloto indica que é viável no laboratório. O TCC fecha o teste às cegas e coloca a rede na placa.</div>
   <div class="foot"><span><svg><use href="#mini"/></svg>escopo da proposta de TCC · caderno, §8</span><span class="pn"></span></div>
 </section>
 

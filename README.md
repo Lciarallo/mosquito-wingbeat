@@ -11,7 +11,7 @@ Detector ternário de mosquitos pelo som para armadilhas com Arduino: dada uma g
 | Pasta / arquivo | Conteúdo |
 |---|---|
 | `notebooks/detector_ternario_treinamento_teste_aplicacao.ipynb` | **Caderno didático, para a pós-graduação, com o pipeline enxuto e completo da dupla campeã** (`ConvNeXt 2D` sem laço no Estágio 1 + `CNN 1D E2-ref` no Estágio 2, calibração `C2` pelo ruído da armadilha, corte aninhado `t_d`, avaliação e aplicação a um WAV novo). Cada seção explica a ideia, a teoria (com as fórmulas), o código e o que observar na saída; há células didáticas com figuras, exercícios, referências e um índice de termos. Roda em GPU NVIDIA (CUDA) ou AMD (ROCm), em CPU e no Google Colab. Tudo que reprovou ou era legado foi removido; o histórico experimental completo segue salvo no Git (commit `924a657` e anteriores). |
-| `apresentacao/` | Os slides ("Zzzz… é Aedes?", 26 slides para 15 minutos, HTML e PDF), em cinco partes: o problema em Florianópolis, os trabalhos anteriores e por que os números deles enganam, a trajetória do projeto (com validação LODO no Arduino), a solução final (dados, artigos e o detector em 4 passos com hiperparâmetros de treinamento) e o resultado no Arduino (com matriz de confusão VP/FN/FP/VN), a vigilância e o plano do TCC, com notas técnicas de pós-graduação. |
+| `apresentacao/` | Os slides ("Zzzz… é Aedes?", 19 slides para 15 minutos e 4 de apêndice, HTML e PDF), em cinco partes: o problema em Florianópolis, os trabalhos anteriores e por que os números deles enganam, a trajetória do projeto (com validação LODO no Arduino), a solução final (dados, artigos e o detector em 4 passos com hiperparâmetros de treinamento) e o resultado no Arduino (com matriz de confusão VP/FN/FP/VN), a vigilância e o plano do TCC, com notas técnicas de pós-graduação. |
 | `data/` | Os áudios (não publicados no Git) e os metadados em `data/metadata/`. |
 | `requirements.txt` | Dependências mínimas do caderno (sem `onnxruntime`, `transformers` ou `huggingface_hub`). |
 
@@ -33,8 +33,8 @@ Detector ternário de mosquitos pelo som para armadilhas com Arduino: dada uma g
 | AUROC com portão (`p_m > 0,5`) | **0,97** (IC 95%: 0,96–0,99) |
 | 3 classes (ruído / outro / *Aedes*) | **95%** / **78%** / **88%** (acurácia balanceada **0,870**) |
 | Som ambiente `21/10` → "ruído" | **100%** |
-| Armadilha vazia `17/11` (nunca vista) | **0,0%** em alarme (**96%** como ruído) |
-| Varredura de tom puro `17/11` (nunca vista) | **5/129** (**3,9%**) em alarme |
+| Armadilha vazia `17/11` (fora do treino) | **0,0%** em alarme (**96%** como ruído) |
+| Varredura de tom puro `17/11` (fora do treino) | **5/129** (**3,9%**) em alarme |
 
 Cortes `t_d` escolhidos por validação aninhada: `05/11` **0,15** · `07/11` **0,05** · `21/10` **0,10** · `30/09` **0,40** · `17/11` e campo **0,05**.
 
@@ -63,7 +63,7 @@ Os dados ficam fora do Git, num dataset público no **Zenodo** ([registro 247207
 
 ## Ressalvas
 
-- **Exploratório nos mesmos 4 dias:** a validação aninhada protege os valores de `t_d`, mas não a escolha da arquitetura, da grade nem do teto de 2%. Falta confirmação cega num dia novo.
+- **Exploratório nos mesmos 4 dias:** a validação aninhada protege os valores de `t_d`, mas não a escolha da arquitetura, da grade nem do teto de 2%. A prova de `17/11` também não é cega: ela não treinou o modelo final, mas ajudou a escolher a receita (§0.5 do caderno). Falta confirmação cega num dia novo.
 - **Espécies não vistas:** toda a classe "outro mosquito" do Arduino vem de uma única gravação (`07/11`), e o corte de campo é baixo (`p_a > 0,05`).
 - **Variação entre treinos:** retreinar numa A100 mudou o corte de campo para 0,20 e alguns acertos (ver acima); o IC por bootstrap não cobre essa variação.
 - **Calibração em campo:** cada nova sessão precisa gravar alguns segundos de **armadilha vazia** (sem mosquitos) em arquivo separado para a calibração `C2`.
